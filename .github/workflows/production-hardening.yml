@@ -115,6 +115,7 @@ jobs:
             ghcr.io/${{ steps.image-repository.outputs.repository }}/${{ matrix.image }}:${{ github.sha }}
             ghcr.io/${{ steps.image-repository.outputs.repository }}/${{ matrix.image }}:latest
       - name: Generate signed provenance
+        if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@v1
         with:
           subject-name: ghcr.io/${{ steps.image-repository.outputs.repository }}/${{ matrix.image }}
