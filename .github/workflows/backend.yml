@@ -10,6 +10,15 @@ on:
       - 'services/core-backend/**'
       - 'packages/java-shared/**'
       - '.github/workflows/backend.yml'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'pom.xml'
+      - 'services/core-backend/**'
+      - 'packages/java-shared/**'
+      - '.github/workflows/backend.yml'
 
 permissions:
   contents: read
