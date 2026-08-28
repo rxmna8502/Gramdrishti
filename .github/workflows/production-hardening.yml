@@ -119,3 +119,4 @@ jobs:
         with:
           subject-name: ghcr.io/${{ steps.image-repository.outputs.repository }}/${{ matrix.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
