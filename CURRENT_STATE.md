@@ -29,7 +29,7 @@ This score reflects the resolved dependency blocker, resolved Docker runtime blo
 | JPA entities              | 191                                                                                                      |
 | Spring repositories       | 186                                                                                                      |
 | Backend Java test classes | 43                                                                                                       |
-| Flyway migrations         | 23                                                                                                       |
+| Flyway migrations         | 34                                                                                                       |
 | Frontend apps             | `apps/web-portal`, `apps/admin-portal`                                                                   |
 | Python services           | `ai-inference-service`, `rag-service`, `agent-orchestrator`, `notification-service`, `reporting-service` |
 | Shared Java event package | `packages/java-shared`                                                                                   |
@@ -82,13 +82,13 @@ This score reflects the resolved dependency blocker, resolved Docker runtime blo
 
 | Runtime                                      | Status                 | Notes                                                                                   |
 | -------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
-| Spring Boot backend                          | WORKING under test     | H2 PostgreSQL-compatibility tests start the Spring context and apply all 23 migrations. |
+| Spring Boot backend                          | WORKING under test     | H2 tests cover the Spring context; the dedicated CI contract applies all 34 migrations on PostgreSQL. |
 | Web portal                                   | WORKING build artifact | Production Next.js build succeeds; browser E2E not yet implemented.                     |
 | Admin portal                                 | WORKING build artifact | Production Next.js build succeeds.                                                      |
 | Python services                              | WORKING under tests    | Five FastAPI service health suites pass.                                                |
 | Docker Compose topology                      | WORKING                | Full stack starts locally.                                                              |
 | Docker runtime                               | WORKING                | Docker Desktop Linux engine responds and runs containers.                               |
-| PostgreSQL runtime                           | VERIFIED               | Live container has Flyway V23 applied successfully.                                     |
+| PostgreSQL runtime                           | CI VALIDATION PENDING  | Testcontainers verifier targets a clean PostgreSQL instance with Flyway V1 through V34; local Windows Docker pipe discovery is blocked. |
 | PostGIS runtime                              | NOT VERIFIED           | Current Compose database is PostgreSQL; PostGIS-specific proof remains future work.     |
 | Kafka/Redpanda, Redis, Qdrant, MinIO, Ollama | WORKING                | Compose services start and readiness endpoints respond where available.                 |
 
@@ -115,8 +115,8 @@ Observed result:
 ## Remaining P0/P1 Work
 
 1. Add browser E2E coverage for the dashboard path.
-2. Add PostgreSQL/Testcontainers migration verification for the 23 Flyway migrations in CI.
-3. Add endpoint-permission contract tests for the broad Spring Security mapping.
+2. Complete CI verification of the PostgreSQL/Testcontainers contract for all 34 Flyway migrations.
+3. Complete CI verification of the endpoint-permission contract tests for the broad Spring Security mapping.
 4. Integrate production Qdrant-backed RAG before expanding AI claims.
 5. Validate Kubernetes/Terraform deployment in a real environment.
 6. Add load/performance test execution reports.

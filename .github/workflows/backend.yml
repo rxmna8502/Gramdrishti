@@ -27,5 +27,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      - name: Verify Java modules
+      - name: Verify Docker engine
+        run: docker info
+      - name: Verify Java modules and integration contracts
         run: sh ./mvnw -B -DskipTests=false verify

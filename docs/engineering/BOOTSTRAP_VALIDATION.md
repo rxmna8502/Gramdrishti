@@ -35,7 +35,7 @@ Current source-of-truth recovery documents:
 - Docker Compose validation: `docker compose config --quiet`
 - Application image builds for backend, portals, and Python services
 - Full Docker Compose startup
-- Live PostgreSQL Flyway verification through V23
+- Flyway migration inventory verified through V34; dedicated PostgreSQL/Testcontainers CI verification is pending
 - Live core API workflow through the running stack
 
 ## Improvements Applied
@@ -76,7 +76,8 @@ The live core workflow completed:
 ## Remaining Exceptions
 
 - Browser E2E tests are not implemented yet.
-- CI Testcontainers coverage for PostgreSQL migration parity is still missing.
+- CI Testcontainers coverage for PostgreSQL migration parity is implemented and awaiting the validation run.
+- Local Testcontainers execution is blocked by Docker Desktop's Windows named-pipe discovery in this environment.
 - PostGIS-specific proof remains incomplete.
 - Production vector-backed RAG remains incomplete.
 - Production model training, fine-tuning, optimization, and certified serving are outside the current implemented runtime.
