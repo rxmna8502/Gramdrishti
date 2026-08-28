@@ -1,7 +1,9 @@
 # P0/P1 CI Validation Report
 
-Date: 2026-08-28  
-Branch: `main`  
+Date: 2026-08-28
+
+Branch: `main`
+
 Repository: `SAIRAMANALADI/root-cause-detector`
 
 ## Commits
