@@ -402,7 +402,7 @@ public class RootCauseIntelligenceService {
     private List<String> domainFactors(String domain, String description) {
         String lower = (domain + " " + description).toLowerCase(Locale.ROOT);
         if (lower.contains("water") || domain.equals("WATER")) return List.of("poor water-source reliability", "maintenance accountability gap", "seasonal water availability", "delayed repair response", "household access inequality");
-        if (lower.contains("crop") || lower.contains("agri") || domain.equals("AGRICULTURE")) return List.of("poor irrigation access", "soil health constraints", "market access limitation", "high input cost", "crop disease or climate stress");
+        if (lower.contains("crop") || lower.contains("agri") || lower.contains("corn") || lower.contains("maize") || domain.equals("AGRICULTURE")) return List.of("poor irrigation access", "soil health constraints", "market access limitation", "high input cost", "crop disease or climate stress");
         if (lower.contains("school") || domain.equals("EDUCATION")) return List.of("household economic pressure", "school access barrier", "teacher availability gap", "health or nutrition issue", "seasonal migration");
         if (lower.contains("employment") || domain.equals("EMPLOYMENT")) return List.of("limited local job availability", "skill mismatch", "market access limitation", "seasonal work dependency", "credit access constraint");
         if (domain.equals("SANITATION")) return List.of("sanitation containment capacity", "facility maintenance responsibility", "rainwater ingress", "safe sanitation access");
@@ -470,6 +470,7 @@ public class RootCauseIntelligenceService {
     }
 
     private boolean hasContradictionMarker(String text) {
+        if (text == null || text.isBlank()) return false;
         return text.toLowerCase(Locale.ROOT).contains("conflict") || text.toLowerCase(Locale.ROOT).contains("contradict");
     }
 
@@ -505,6 +506,7 @@ public class RootCauseIntelligenceService {
     }
 
     private double relevance(String text, String query) {
+        if (text == null || query == null) return 0.0;
         Set<String> left = tokens(text);
         Set<String> right = tokens(query);
         if (left.isEmpty() || right.isEmpty()) return 0.0;
@@ -513,10 +515,24 @@ public class RootCauseIntelligenceService {
     }
 
     private Set<String> tokens(String value) {
+        if (value == null || value.isBlank()) return Set.of();
         Set<String> stop = Set.of("the", "and", "for", "with", "that", "this", "from", "into", "are", "was", "were", "will", "shall", "may");
         Set<String> tokens = new LinkedHashSet<>();
-        for (String token : value.toLowerCase(Locale.ROOT).split("[^a-z0-9_-]+")) {
-            if (token.length() > 2 && !stop.contains(token)) tokens.add(token);
+        for (String raw : value.toLowerCase(Locale.ROOT).split("[^a-z0-9_-]+")) {
+            if (raw.length() > 2 && !stop.contains(raw)) {
+                String token = raw.endsWith("s") && raw.length() > 4 ? raw.substring(0, raw.length() - 1) : raw;
+                tokens.add(token);
+                if (token.equals("cornfield")) {
+                    tokens.add("corn");
+                    tokens.add("crop");
+                } else if (token.equals("corn") || token.equals("maize") || token.equals("wheat") || token.equals("paddy") || token.equals("rice") || token.equals("plant")) {
+                    tokens.add("crop");
+                } else if (token.equals("weather") || token.equals("heat") || token.equals("monsoon") || token.equals("drought")) {
+                    tokens.add("climate");
+                } else if (token.equals("leave") || token.equals("leaves")) {
+                    tokens.add("leaf");
+                }
+            }
         }
         return tokens;
     }

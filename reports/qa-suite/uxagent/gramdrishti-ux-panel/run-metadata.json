@@ -1,0 +1,20 @@
+{
+  "runName": "GramDrishti Civic UX Assessment",
+  "runId": "gramdrishti-ux-panel",
+  "targetUrl": "http://127.0.0.1:3000",
+  "mode": "demo",
+  "startedAt": "2026-10-26T07:45:14.296Z",
+  "environment": {
+    "node": "v22.22.0",
+    "platform": "win32"
+  },
+  "counts": {
+    "personas": 3,
+    "tasks": 3,
+    "sessions": 9
+  },
+  "contracts": {
+    "userAgent": "Role: simulated user.\nDrive the rendered browser page through visible interactions only.\nReturn actions, task outcome, and think-aloud notes.\nDo not produce UX critique findings; that belongs to the reviewer role.",
+    "reviewer": "Role: UX reviewer.\nReview immutable evidence artifacts after the simulated user session is complete.\nProduce severity, affected journey, evidence references, and suggested fixes.\nDo not drive browser actions or modify session evidence."
+  }
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="icon-grad" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#1A4438" />
+      <stop offset="50%" stop-color="#14392F" />
+      <stop offset="100%" stop-color="#0B211B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Rounded App Icon Background -->
+  <rect width="512" height="512" rx="112" fill="url(#icon-grad)" />
+
+  <!-- Centered Emblem -->
+  <g transform="translate(256, 262) scale(0.96) translate(-215, -125)">
+    
+  <defs>
+    <linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D9C694" />
+      <stop offset="50%" stop-color="#B7A16A" />
+      <stop offset="100%" stop-color="#8C7745" />
+    </linearGradient>
+    <clipPath id="iris-clip">
+      <circle cx="216.4" cy="142.9" r="78.5" />
+    </clipPath>
+  </defs>
+
+  <!-- 5 Crown Rays (Capsule Pills) -->
+  <g fill="url(#gold-grad)">
+    <rect x="-3" y="-11" width="6" height="22" rx="3" transform="translate(138, 44) rotate(-42)" />
+    <rect x="-3.25" y="-13" width="6.5" height="26" rx="3.25" transform="translate(172, 26) rotate(-22)" />
+    <rect x="-3.5" y="-15" width="7" height="30" rx="3.5" transform="translate(216.4, 16)" />
+    <rect x="-3.25" y="-13" width="6.5" height="26" rx="3.25" transform="translate(260.8, 26) rotate(22)" />
+    <rect x="-3" y="-11" width="6" height="22" rx="3" transform="translate(294.8, 44) rotate(42)" />
+  </g>
+
+  <!-- Upper Eyelid (Calligraphic Arch) -->
+  <path d="M 11,146 C 50,90 120,53 216.4,53 C 312.8,53 382.8,90 419,146 C 375,98 310,88 216.4,88 C 122.8,88 57.8,98 11,146 Z" fill="#FFFFFF" />
+
+  <!-- Lower Eyelid (Calligraphic Arch) -->
+  <path d="M 11,146 C 55,200 125,233 216.4,233 C 307.8,233 377.8,200 419,146 C 375,188 310,198 216.4,198 C 122.8,198 57.8,188 11,146 Z" fill="#FFFFFF" />
+
+  <!-- Iris Medallion Outer Gold Ring -->
+  <circle cx="216.4" cy="142.9" r="82.5" fill="#0D2720" stroke="url(#gold-grad)" stroke-width="7.5" />
+
+  <!-- Clipped Iris Elements -->
+  <g clip-path="url(#iris-clip)">
+    <rect x="130" y="55" width="175" height="175" fill="#0D2720" />
+
+    <!-- AI Neural Network Concentric Arches -->
+    <path d="M 154,142.9 A 62.4,62.4 0 0,1 278.8,142.9" fill="none" stroke="#B7A16A" stroke-width="2.5" opacity="0.9" />
+    <path d="M 174,142.9 A 42.4,42.4 0 0,1 258.8,142.9" fill="none" stroke="#B7A16A" stroke-width="2.0" opacity="0.8" />
+
+    <!-- Neural Spokes -->
+    <line x1="216.4" y1="80.5" x2="216.4" y2="100.5" stroke="#B7A16A" stroke-width="2.2" />
+    <line x1="172" y1="98" x2="186" y2="114" stroke="#B7A16A" stroke-width="2.0" />
+    <line x1="261" y1="98" x2="247" y2="114" stroke="#B7A16A" stroke-width="2.0" />
+    <line x1="156" y1="126" x2="174" y2="132" stroke="#B7A16A" stroke-width="2.0" />
+    <line x1="277" y1="126" x2="259" y2="132" stroke="#B7A16A" stroke-width="2.0" />
+
+    <!-- White Node Dots (Stars) -->
+    <circle cx="216.4" cy="80.5" r="4.6" fill="#FFFFFF" />
+    <circle cx="172" cy="98" r="4.2" fill="#FFFFFF" />
+    <circle cx="261" cy="98" r="4.2" fill="#FFFFFF" />
+    <circle cx="156" cy="126" r="3.8" fill="#FFFFFF" />
+    <circle cx="277" cy="126" r="3.8" fill="#FFFFFF" />
+    <circle cx="216.4" cy="100.5" r="3.8" fill="#FFFFFF" />
+    <circle cx="186" cy="114" r="3.5" fill="#FFFFFF" />
+    <circle cx="247" cy="114" r="3.5" fill="#FFFFFF" />
+
+    <!-- Terraced Agricultural Contours (Bottom) -->
+    <path d="M 130,174 C 160,152 220,158 300,190 L 300,230 L 130,230 Z" fill="#B7A16A" />
+    <path d="M 130,188 C 168,166 230,172 300,205 L 300,230 L 130,230 Z" fill="#0D2720" />
+    <path d="M 130,202 C 176,182 240,188 300,218 L 300,230 L 130,230 Z" fill="#E8E5D9" />
+
+    <!-- Seedling (Sprout) -->
+    <path d="M 216.4,196 L 216.4,136" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" />
+    <path d="M 216.4,158 C 202,150 184,138 188,124 C 198,122 212,138 216.4,150 Z" fill="#FFFFFF" />
+    <path d="M 216.4,158 C 231,150 249,138 245,124 C 235,122 221,138 216.4,150 Z" fill="#FFFFFF" />
+  </g>
+
+  </g>
+</svg>

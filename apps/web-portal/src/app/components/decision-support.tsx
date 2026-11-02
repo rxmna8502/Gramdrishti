@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react';
+import { useTranslation } from '../i18n/context';
 
 export type EvidenceSnapshot = {
   originalFileName: string;
@@ -220,10 +221,13 @@ export function MultimodalInspectionLab({
   onFileSelected?: (file: File | null) => void;
   onQuestionChange?: (question: string) => void;
 }>) {
+  const { t } = useTranslation();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [question, setQuestion] = useState('');
-  const [analysisState, setAnalysisState] = useState<'idle' | 'ready' | 'processing' | 'completed' | 'failed'>('idle');
+  const [analysisState, setAnalysisState] = useState<
+    'idle' | 'ready' | 'processing' | 'completed' | 'failed'
+  >('idle');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -240,6 +244,14 @@ export function MultimodalInspectionLab({
       onFileSelected?.(null);
       setAnalysisState('idle');
       setError('Select an image file. No non-image file was sent or stored.');
+      return;
+    }
+    if (candidate.size > 25 * 1024 * 1024) {
+      setFile(null);
+      setPreviewUrl('');
+      onFileSelected?.(null);
+      setAnalysisState('idle');
+      setError('Image exceeds the 25 MB limit. Please select a smaller photo.');
       return;
     }
     setFile(candidate);
@@ -279,15 +291,128 @@ export function MultimodalInspectionLab({
     }
   }
 
-  const stages: InspectionStageDefinition[] = [
-    { label: 'Upload', status: file ? 'completed' : 'pending', detail: file ? 'Selected locally' : 'Waiting for image' },
-    { label: 'Vision', status: analysisState === 'failed' ? 'failed' : analysisState === 'processing' ? 'processing' : result ? 'completed' : 'pending', detail: analysisState === 'failed' ? 'Unavailable or invalid' : result ? `${result.vision.model} returned observations` : analysisState === 'processing' ? 'Analyzing image' : 'Not run' },
-    { label: 'Observations', status: result ? 'completed' : analysisState === 'failed' ? 'failed' : 'pending', detail: result ? `${result.vision.observations.length} visible observations` : 'Requires vision output' },
-    { label: 'Retrieval', status: result?.rag ? 'completed' : result ? 'failed' : 'pending', detail: result?.rag ? 'Governed evidence retrieved' : result ? 'No governed evidence' : 'Requires observations' },
-    { label: 'Evidence validation', status: result?.rag?.citations.length ? 'completed' : result ? 'failed' : 'pending', detail: result?.rag?.citations.length ? 'Citations validated' : result ? 'Insufficient governed evidence' : 'Requires retrieval' },
-    { label: 'Root cause', status: result?.rootCause ? 'completed' : result ? 'failed' : 'pending', detail: result?.rootCause ? 'Evidence-supported analysis' : result ? 'Stopped upstream' : 'Blocked upstream' },
-    { label: 'Recommendation', status: result?.recommendations ? 'completed' : result?.rootCause ? 'failed' : 'pending', detail: result?.recommendations ? 'Options generated' : result?.rootCause ? 'No validated result' : 'Blocked upstream' },
-    { label: 'Source trace', status: result?.recommendations ? 'completed' : 'pending', detail: result?.recommendations ? 'Recommendation to source links available' : 'Blocked upstream' },
+    const validatedCitations = (result?.rag?.citations ?? []).filter(
+      (citation) =>
+        Boolean(citation && citation.sourceId && citation.excerpt) &&
+        (citation.score == null || citation.score >= 0.07),
+    );
+    const isEvidenceValidated =
+      validatedCitations.length > 0 &&
+      (!result?.rag?.citationValidationStatus ||
+        result.rag.citationValidationStatus === 'VALIDATED') &&
+      (!result?.rag?.supportStatus || result.rag.supportStatus === 'SUPPORTED');
+
+    const stages: InspectionStageDefinition[] = [
+    {
+      label: t('common.stage_upload', undefined, 'Upload'),
+      status: file ? 'completed' : 'pending',
+      detail: file
+        ? t('common.selected_locally', undefined, 'Selected locally')
+        : t('common.waiting_image', undefined, 'Waiting for image'),
+    },
+    {
+      label: t('common.stage_vision', undefined, 'Vision'),
+      status:
+        result?.vision?.observations?.length
+          ? 'completed'
+          : analysisState === 'failed'
+            ? 'failed'
+            : analysisState === 'processing'
+              ? 'processing'
+              : 'pending',
+      detail:
+        result?.vision?.observations?.length
+          ? `${result.vision.model} ${t('common.returned_obs', undefined, 'returned observations')}`
+          : analysisState === 'failed'
+            ? t('common.unavailable_or_invalid', undefined, 'Unavailable or invalid')
+            : analysisState === 'processing'
+              ? t('common.analyzing_image', undefined, 'Analyzing image')
+              : t('common.not_run', undefined, 'Not run'),
+    },
+    {
+      label: t('common.stage_observations', undefined, 'Observations'),
+      status:
+        result?.vision?.observations?.length
+          ? 'completed'
+          : analysisState === 'failed'
+            ? 'failed'
+            : 'pending',
+      detail: result?.vision?.observations?.length
+        ? `${result.vision.observations.length} ${t('common.visible_observations', undefined, 'visible observations')}`
+        : t('common.requires_vision_output', undefined, 'Requires vision output'),
+    },
+    {
+      label: t('common.stage_retrieval', undefined, 'Retrieval'),
+      status:
+        result?.rag
+          ? 'completed'
+          : result?.vision?.observations?.length && analysisState === 'failed'
+            ? 'failed'
+            : 'pending',
+      detail: result?.rag
+        ? t('common.gov_evidence_retrieved', undefined, 'Governed evidence retrieved')
+        : result?.vision?.observations?.length && analysisState === 'failed'
+          ? t('common.retrieval_failed', undefined, 'Retrieval failed or unavailable')
+          : t('common.requires_observations', undefined, 'Requires observations'),
+    },
+    {
+      label: t('common.stage_validation', undefined, 'Evidence validation'),
+      status: isEvidenceValidated
+        ? 'completed'
+        : result?.rag
+          ? 'failed'
+          : 'pending',
+      detail: isEvidenceValidated
+        ? `${validatedCitations.length} ${t('common.citations_validated', undefined, 'citations validated')}`
+        : result?.rag
+          ? t('common.insufficient_evidence', undefined, 'Insufficient governed evidence')
+          : t('common.requires_retrieval', undefined, 'Requires retrieval'),
+    },
+    {
+      label: t('common.stage_root_cause', undefined, 'Root cause'),
+      status:
+        result?.rootCause?.validatedRootCauses?.length
+          ? 'completed'
+          : result?.rootCause
+            ? 'failed'
+            : 'pending',
+      detail: result?.rootCause?.validatedRootCauses?.length
+        ? `${result.rootCause.validatedRootCauses.length} ${t('common.validated_rc', undefined, 'validated root causes')}`
+        : result?.rootCause
+          ? t('common.no_validated_rc', undefined, 'No validated root causes')
+          : t('common.blocked_upstream', undefined, 'Blocked upstream'),
+    },
+    {
+      label: t('common.stage_recommendation', undefined, 'Recommendation'),
+      status:
+        result?.recommendations?.options?.length
+          ? 'completed'
+          : result?.recommendations
+            ? 'failed'
+            : result?.rootCause?.validatedRootCauses?.length && analysisState === 'failed'
+              ? 'failed'
+              : 'pending',
+      detail: result?.recommendations?.options?.length
+        ? `${result.recommendations.options.length} ${t('common.options_generated', undefined, 'options generated')}`
+        : result?.recommendations
+          ? t('common.no_rec_generated', undefined, 'No recommendations generated')
+          : result?.rootCause?.validatedRootCauses?.length && analysisState === 'failed'
+            ? t('common.no_rec_generated', undefined, 'No recommendations generated')
+            : t('common.blocked_upstream', undefined, 'Blocked upstream'),
+    },
+    {
+      label: t('common.stage_source_trace', undefined, 'Source trace'),
+      status: result?.recommendations?.options?.length
+        ? 'completed'
+        : result?.recommendations
+          ? 'failed'
+          : 'pending',
+      detail: result?.recommendations?.options?.length
+        ? t('common.rec_links_available', undefined, 'Recommendation to source links available')
+        : result?.recommendations
+          ? t('common.no_rec_sources', undefined, 'No recommendation sources')
+          : t('common.blocked_upstream', undefined, 'Blocked upstream'),
+    },
   ];
 
   return (
@@ -301,7 +426,9 @@ export function MultimodalInspectionLab({
             converted into a governed retrieval query and evidence-backed decision.
           </p>
         </div>
-        <span className={`status ${result ? 'statusGood' : 'statusWarning'}`}>{result ? 'Analysis available' : 'Awaiting image'}</span>
+        <span className={`status ${result ? 'statusGood' : 'statusWarning'}`}>
+          {result ? 'Analysis available' : 'Awaiting image'}
+        </span>
       </div>
 
       <div className="inspectionGrid">
@@ -320,7 +447,11 @@ export function MultimodalInspectionLab({
           >
             <input type="file" accept="image/*" onChange={handleFileChange} />
             <strong>{file ? 'Replace image' : 'Drop an image here'}</strong>
-            <span>{file ? 'Choose another image or drag it over this area.' : 'PNG, JPEG, WEBP, or another browser-recognized image type.'}</span>
+            <span>
+              {file
+                ? 'Choose another image or drag it over this area.'
+                : 'PNG, JPEG, WEBP, or another browser-recognized image type.'}
+            </span>
           </label>
           {file ? (
             <div className="inspectionFileMeta">
@@ -344,11 +475,23 @@ export function MultimodalInspectionLab({
               rows={4}
             />
           </label>
-          <button type="button" disabled={!file || !authenticated || busy || analysisState === 'processing'} onClick={() => void analyzeImage()}>
+          <button
+            type="button"
+            disabled={!file || !authenticated || busy || analysisState === 'processing'}
+            onClick={() => void analyzeImage()}
+          >
             {analysisState === 'processing' || busy ? 'Analyzing...' : 'Analyze Image'}
           </button>
-          {!authenticated ? <p className="mutedCopy">Sign in with an AI operator account before analyzing an image.</p> : null}
-          {error ? <p className="inspectionError" role="alert">{error}</p> : null}
+          {!authenticated ? (
+            <p className="mutedCopy">
+              Sign in with an AI operator account before analyzing an image.
+            </p>
+          ) : null}
+          {error ? (
+            <p className="inspectionError" role="alert">
+              {error}
+            </p>
+          ) : null}
         </article>
 
         <article className="panel inspectionPreviewPanel">
@@ -361,7 +504,10 @@ export function MultimodalInspectionLab({
           </div>
           {previewUrl ? (
             <div className="inspectionPreviewFrame">
-              <img src={previewUrl} alt={file ? `Selected inspection image: ${file.name}` : 'Selected inspection image'} />
+              <img
+                src={previewUrl}
+                alt={file ? `Selected inspection image: ${file.name}` : 'Selected inspection image'}
+              />
             </div>
           ) : (
             <div className="inspectionEmptyPreview">
@@ -372,70 +518,175 @@ export function MultimodalInspectionLab({
         </article>
       </div>
 
-      <article className="panel inspectionPipelinePanel">
-        <div className="sectionHeading">
-          <div>
-            <p className="eyebrow">Live pipeline</p>
-            <h3>Image to decision trace</h3>
-          </div>
-          <span className="sectionMeta">Observations are not evidence</span>
-        </div>
-        <div className="inspectionPipeline" aria-label="Multimodal inspection pipeline">
-          {stages.map((stage) => (
-            <div className={`inspectionStage inspectionStage-${stage.status}`} key={stage.label}>
-              <span className="inspectionStageMarker" aria-hidden="true">
-                {stage.status === 'completed' ? 'OK' : stage.status === 'failed' ? '!' : '.'}
-              </span>
-              <strong>{stage.label}</strong>
-              <span>{stage.detail}</span>
+      {result ? (
+        <>
+          <article className="panel inspectionPipelinePanel">
+            <div className="sectionHeading">
+              <div>
+                <p className="eyebrow">{t('common.live_pipeline', undefined, 'Live pipeline')}</p>
+                <h3>{t('common.image_to_decision_trace', undefined, 'Image to decision trace')}</h3>
+              </div>
+              <span className="sectionMeta">{t('common.obs_not_evidence', undefined, 'Observations are not evidence')}</span>
             </div>
-          ))}
+            <div className="inspectionPipeline" aria-label="Multimodal inspection pipeline">
+              {stages.map((stage) => (
+                <div className={`inspectionStage inspectionStage-${stage.status}`} key={stage.label}>
+                  <span className="inspectionStageMarker" aria-hidden="true">
+                    {stage.status === 'completed' ? 'OK' : stage.status === 'failed' ? '!' : '.'}
+                  </span>
+                  <strong>{stage.label}</strong>
+                  <span>{stage.detail}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <div className="inspectionOutputGrid">
+            <article className="panel inspectionOutputPanel">
+              <p className="eyebrow">{t('common.model_observations', undefined, 'MODEL OBSERVATIONS')}</p>
+              <h3>
+                {result?.vision?.observations?.length
+                  ? `${result.vision.observations.length} observations`
+                  : analysisState === 'failed'
+                    ? t('common.unavailable', undefined, 'Unavailable')
+                    : t('common.not_produced', undefined, 'Not produced')}
+              </h3>
+              {result?.vision?.observations?.length ? (
+                <ul>
+                  {result.vision.observations.map((item, index) => (
+                    <li key={`${item.type}-${index}`}>
+                      <strong>{item.type}</strong>: {item.description}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  {analysisState === 'failed'
+                    ? t('common.no_validated_obs', undefined, 'No validated observations were returned.')
+                    : t('common.no_obs_shown', undefined, 'No observation is shown until the real vision model returns one.')}
+                </p>
+              )}
+              {result?.vision ? <p className="mutedCopy">Uncertainty: {result.vision.uncertainty}</p> : null}
+            </article>
+            <article className="panel inspectionOutputPanel">
+              <p className="eyebrow">{t('common.retrieved_evidence', undefined, 'RETRIEVED EVIDENCE')}</p>
+              <h3>
+                {result?.rag
+                  ? `${result.rag.citations?.length ?? 0} ${t('common.sources', undefined, 'sources')}`
+                  : t('common.not_retrieved', undefined, 'Not retrieved')}
+              </h3>
+              {result?.rag ? (
+                <div className="detailStack">
+                  {result.rag.citations?.map((citation) => (
+                    <details key={citation.citationId ?? citation.sourceId}>
+                      <summary>
+                        {citation.sourceId} {citation.title ? `· ${citation.title}` : ''}
+                      </summary>
+                      <p>{citation.excerpt}</p>
+                      <small>
+                        Score: {citation.score} · {citation.citationId ?? 'No citation ID'}
+                      </small>
+                    </details>
+                  ))}
+                </div>
+              ) : (
+                <p>{t('common.gov_retrieval_starts', undefined, 'Governed retrieval starts only after validated observations.')}</p>
+              )}
+            </article>
+            <article className="panel inspectionOutputPanel">
+              <p className="eyebrow">{t('common.root_cause', undefined, 'ROOT CAUSE')}</p>
+              <h3>
+                {result?.rootCause
+                  ? t('common.evidence_supported_finding', undefined, 'Evidence-supported finding')
+                  : t('common.blocked_upstream', undefined, 'Blocked upstream')}
+              </h3>
+              {result?.rootCause ? (
+                <RootCauseView rootCause={result.rootCause} compact />
+              ) : (
+                <p>{t('common.rc_stops_insufficient', undefined, 'Root cause generation stops when governed evidence is insufficient.')}</p>
+              )}
+            </article>
+            <article className="panel inspectionOutputPanel">
+              <p className="eyebrow">{t('common.recommendation', undefined, 'RECOMMENDATION')}</p>
+              <h3>
+                {result?.recommendations?.options?.length
+                  ? t('common.grounded_options', undefined, 'Grounded options')
+                  : t('common.blocked', undefined, 'Blocked')}
+              </h3>
+              {result?.recommendations?.options?.length ? (
+                <RecommendationWorkspace recommendation={result.recommendations} />
+              ) : (
+                <>
+                  <p>
+                    {t('common.rec_require_evidence', undefined, 'Recommendations require an evidence-supported root cause and scenario-specific supporting evidence. No fallback output is used.')}
+                  </p>
+                  {result?.rootCause ? (
+                    <div className="traceFailure" role="status">
+                      <strong>{t('common.grounding_blocked', undefined, 'Grounding link blocked')}</strong>
+                      <span>
+                        {t('common.grounding_blocked_desc', undefined, 'The root cause or intervention options did not pass semantic evidence grounding.')}
+                      </span>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </article>
+          </div>
+        </>
+      ) : null}
+
+      {result ? (
+        <div className="inspectionOutputGrid">
+          <article className="panel inspectionOutputPanel">
+            <p className="eyebrow">RETRIEVAL QUERY</p>
+            <pre>{result.retrievalQuery}</pre>
+          </article>
+          <article className="panel inspectionOutputPanel">
+            <p className="eyebrow">SOURCE TRACE</p>
+            <p>Recommendation → Root Cause → Evidence → Source IDs</p>
+            <p className="mutedCopy">
+              {result.recommendations
+                ? result.recommendations.options.flatMap((option) => option.evidence).join(', ') ||
+                  'No option evidence recorded.'
+                : 'Not available until a recommendation is generated.'}
+            </p>
+          </article>
         </div>
-      </article>
-
-      <div className="inspectionOutputGrid">
-        <article className="panel inspectionOutputPanel">
-          <p className="eyebrow">MODEL OBSERVATIONS</p>
-          <h3>{result ? `${result.vision.observations.length} observations` : analysisState === 'failed' ? 'Unavailable' : 'Not produced'}</h3>
-          {result ? <ul>{result.vision.observations.map((item, index) => <li key={`${item.type}-${index}`}><strong>{item.type}</strong>: {item.description}</li>)}</ul> : <p>{analysisState === 'failed' ? 'No validated observations were returned.' : 'No observation is shown until the real vision model returns one.'}</p>}
-          {result ? <p className="mutedCopy">Uncertainty: {result.vision.uncertainty}</p> : null}
-        </article>
-        <article className="panel inspectionOutputPanel">
-          <p className="eyebrow">RETRIEVED EVIDENCE</p>
-          <h3>{result?.rag ? `${result.rag.citations.length} sources` : 'Not retrieved'}</h3>
-          {result?.rag ? <div className="detailStack">{result.rag.citations.map((citation) => <details key={citation.citationId ?? citation.sourceId}><summary>{citation.sourceId} {citation.title ? `· ${citation.title}` : ''}</summary><p>{citation.excerpt}</p><small>Score: {citation.score} · {citation.citationId ?? 'No citation ID'}</small></details>)}</div> : <p>Governed retrieval starts only after validated observations.</p>}
-        </article>
-        <article className="panel inspectionOutputPanel">
-          <p className="eyebrow">ROOT CAUSE</p>
-          <h3>{result?.rootCause ? 'Evidence-supported finding' : 'Blocked upstream'}</h3>
-          {result?.rootCause ? <RootCauseView rootCause={result.rootCause} compact /> : <p>Root cause generation stops when governed evidence is insufficient.</p>}
-        </article>
-        <article className="panel inspectionOutputPanel">
-          <p className="eyebrow">RECOMMENDATION</p>
-          <h3>{result?.recommendations ? 'Grounded options' : 'Blocked'}</h3>
-          {result?.recommendations ? <RecommendationWorkspace recommendation={result.recommendations} /> : (
-            <>
-              <p>Recommendations require an evidence-supported root cause and scenario-specific supporting evidence. No fallback output is used.</p>
-              {result?.rootCause ? <div className="traceFailure" role="status"><strong>Grounding link blocked</strong><span>The root cause or intervention options did not pass semantic evidence grounding.</span></div> : null}
-            </>
-          )}
-        </article>
-      </div>
-
-      {result ? <div className="inspectionOutputGrid"><article className="panel inspectionOutputPanel"><p className="eyebrow">RETRIEVAL QUERY</p><pre>{result.retrievalQuery}</pre></article><article className="panel inspectionOutputPanel"><p className="eyebrow">SOURCE TRACE</p><p>Recommendation → Root Cause → Evidence → Source IDs</p><p className="mutedCopy">{result.recommendations ? result.recommendations.options.flatMap((option) => option.evidence).join(', ') || 'No option evidence recorded.' : 'Not available until a recommendation is generated.'}</p></article></div> : null}
+      ) : null}
 
       <details className="panel inspectionTracePanel">
         <summary>Technical Trace</summary>
         <dl>
-          <dt>Model</dt><dd>{result?.vision.model ?? 'moondream:1.8b'}</dd>
-          <dt>Model capability</dt><dd>Local image observation model</dd>
-          <dt>Endpoint</dt><dd>Backend /api/v1/ai/vision/analyze</dd>
-          <dt>Image input</dt><dd>{file ? `${file.type}, ${formatBytes(file.size)}` : 'Not selected'}</dd>
-          <dt>Question</dt><dd>{question || 'None provided'}</dd>
-          <dt>Retrieval query</dt><dd>{result?.retrievalQuery ?? 'Not produced'}</dd>
-          <dt>Source IDs</dt><dd>{result?.rag?.citations.map((citation) => citation.sourceId).join(', ') || 'None'}</dd>
-          <dt>Validation</dt><dd>{result ? 'Vision observations and governed evidence validated' : analysisState === 'failed' ? 'Vision request failed before downstream inference' : 'Not run'}</dd>
-          <dt>Latency</dt><dd>{result?.totalLatencyMs ? `${result.totalLatencyMs} ms total; ${result.vision.latency_ms} ms vision` : 'Not measured'}</dd>
+          <dt>Model</dt>
+          <dd>{result?.vision.model ?? 'moondream:1.8b'}</dd>
+          <dt>Model capability</dt>
+          <dd>Local image observation model</dd>
+          <dt>Endpoint</dt>
+          <dd>Backend /api/v1/ai/vision/analyze</dd>
+          <dt>Image input</dt>
+          <dd>{file ? `${file.type}, ${formatBytes(file.size)}` : 'Not selected'}</dd>
+          <dt>Question</dt>
+          <dd>{question || 'None provided'}</dd>
+          <dt>Retrieval query</dt>
+          <dd>{result?.retrievalQuery ?? 'Not produced'}</dd>
+          <dt>Source IDs</dt>
+          <dd>
+            {result?.rag?.citations?.map((citation) => citation.sourceId).join(', ') || 'None'}
+          </dd>
+          <dt>Validation</dt>
+          <dd>
+            {result
+              ? 'Vision observations and governed evidence validated'
+              : analysisState === 'failed'
+                ? 'Vision request failed before downstream inference'
+                : 'Not run'}
+          </dd>
+          <dt>Latency</dt>
+          <dd>
+            {result?.totalLatencyMs
+              ? `${result.totalLatencyMs} ms total; ${result.vision.latency_ms} ms vision`
+              : 'Not measured'}
+          </dd>
         </dl>
       </details>
     </section>
@@ -511,7 +762,10 @@ export type MultimodalReviewPayload = {
   rubricVersion: string;
   scores: Record<MultimodalEvaluationScoreKey, number | null>;
   failureClassification: string;
-  unsupportedClaimFlags: Record<'observation' | 'evidence' | 'rootCause' | 'recommendation', boolean>;
+  unsupportedClaimFlags: Record<
+    'observation' | 'evidence' | 'rootCause' | 'recommendation',
+    boolean
+  >;
   reviewerComments?: string;
 };
 
@@ -527,14 +781,15 @@ const multimodalEvaluationDomains = [
   'Livelihoods',
   'Water & sanitation',
 ];
-const multimodalEvaluationScoreFields: Array<{ key: MultimodalEvaluationScoreKey; label: string }> = [
-  { key: 'observationQuality', label: 'Observation quality' },
-  { key: 'evidenceRelevance', label: 'Evidence relevance' },
-  { key: 'rootCauseQuality', label: 'Root-cause quality' },
-  { key: 'recommendationQuality', label: 'Recommendation quality' },
-  { key: 'grounding', label: 'Grounding' },
-  { key: 'overallUsefulness', label: 'Overall usefulness' },
-];
+const multimodalEvaluationScoreFields: Array<{ key: MultimodalEvaluationScoreKey; label: string }> =
+  [
+    { key: 'observationQuality', label: 'Observation quality' },
+    { key: 'evidenceRelevance', label: 'Evidence relevance' },
+    { key: 'rootCauseQuality', label: 'Root-cause quality' },
+    { key: 'recommendationQuality', label: 'Recommendation quality' },
+    { key: 'grounding', label: 'Grounding' },
+    { key: 'overallUsefulness', label: 'Overall usefulness' },
+  ];
 const multimodalFailureClasses = [
   ['NONE', 'No failure classified'],
   ['VISION_OBSERVATION_FAILURE', 'Vision observation failure'],
@@ -561,7 +816,10 @@ const emptyMultimodalScores = (): Record<MultimodalEvaluationScoreKey, number | 
   overallUsefulness: null,
 });
 
-const emptyMultimodalFlags = (): Record<'observation' | 'evidence' | 'rootCause' | 'recommendation', boolean> => ({
+const emptyMultimodalFlags = (): Record<
+  'observation' | 'evidence' | 'rootCause' | 'recommendation',
+  boolean
+> => ({
   observation: false,
   evidence: false,
   rootCause: false,
@@ -583,6 +841,7 @@ function createEvaluationArtifactId() {
  */
 export function MultimodalEvaluationLab({
   authenticated,
+  canAnalyze = false,
   busy = false,
   result,
   domain,
@@ -598,6 +857,7 @@ export function MultimodalEvaluationLab({
   onSubmitServerReview,
 }: Readonly<{
   authenticated: boolean;
+  canAnalyze?: boolean;
   busy?: boolean;
   result?: VisionInspectionResult;
   domain: string;
@@ -612,6 +872,7 @@ export function MultimodalEvaluationLab({
   onLoadServerTraces: () => Promise<void>;
   onSubmitServerReview: (payload: MultimodalReviewPayload) => Promise<void>;
 }>) {
+  const { t } = useTranslation();
   const [artifacts, setArtifacts] = useState<MultimodalEvaluationArtifact[]>([]);
   const [scores, setScores] = useState(emptyMultimodalScores);
   const [failureClass, setFailureClass] = useState('NONE');
@@ -650,10 +911,11 @@ export function MultimodalEvaluationLab({
       setSaveMessage('Run a real image analysis before saving an evaluation artifact.');
       return;
     }
-    const reviewed = Object.values(scores).some((score) => score !== null)
-      || failureClass !== 'NONE'
-      || Object.values(flags).some(Boolean)
-      || comments.trim().length > 0;
+    const reviewed =
+      Object.values(scores).some((score) => score !== null) ||
+      failureClass !== 'NONE' ||
+      Object.values(flags).some(Boolean) ||
+      comments.trim().length > 0;
     const artifact: MultimodalEvaluationArtifact = {
       id: createEvaluationArtifactId(),
       createdAt: new Date().toISOString(),
@@ -681,7 +943,9 @@ export function MultimodalEvaluationLab({
     URL.revokeObjectURL(url);
   }
 
-  const selectedServerTrace = serverQueue?.traces.find((trace) => trace.traceId === selectedTraceId);
+  const selectedServerTrace = serverQueue?.traces.find(
+    (trace) => trace.traceId === selectedTraceId,
+  );
 
   async function submitServerReview() {
     if (!selectedServerTrace || !serverQueue) {
@@ -716,7 +980,8 @@ export function MultimodalEvaluationLab({
           <h3>Multimodal Evaluation Lab</h3>
           <p>
             Run real images through the existing vision, retrieval, root-cause, and recommendation
-            path. Trace drafts remain local to this browser; human scores are saved only through the authenticated server workflow.
+            path. Trace drafts remain local to this browser; human scores are saved only through the
+            authenticated server workflow.
           </p>
         </div>
         <span className="status statusGood">No automatic scoring</span>
@@ -734,7 +999,9 @@ export function MultimodalEvaluationLab({
           <label>
             Evaluation domain
             <select value={domain} onChange={(event) => onDomainChange(event.target.value)}>
-              {multimodalEvaluationDomains.map((option) => <option key={option}>{option}</option>)}
+              {multimodalEvaluationDomains.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
             </select>
           </label>
           <label>
@@ -746,17 +1013,27 @@ export function MultimodalEvaluationLab({
             />
           </label>
         </div>
-        <p className="mutedCopy">The selected domain is an evaluation label only. The model must derive observations from the uploaded image.</p>
+        <p className="mutedCopy">
+          The selected domain is an evaluation label only. The model must derive observations from
+          the uploaded image.
+        </p>
       </article>
 
-      <MultimodalInspectionLab
-        authenticated={authenticated}
-        busy={busy}
-        result={result}
-        onAnalyze={onAnalyze}
-        onFileSelected={onFileSelected}
-        onQuestionChange={onQuestionChange}
-      />
+      {canAnalyze ? (
+        <MultimodalInspectionLab
+          authenticated={authenticated}
+          busy={busy}
+          result={result}
+          onAnalyze={onAnalyze}
+          onFileSelected={onFileSelected}
+          onQuestionChange={onQuestionChange}
+        />
+      ) : (
+        <p className="emptyState">
+          You can review saved traces below. Running a new image analysis requires AI operator
+          access.
+        </p>
+      )}
 
       <article className="panel evaluationReviewPanel">
         <div className="sectionHeading">
@@ -772,13 +1049,19 @@ export function MultimodalEvaluationLab({
               {label}
               <select
                 value={scores[key] ?? ''}
-                onChange={(event) => setScores((current) => ({
-                  ...current,
-                  [key]: event.target.value ? Number(event.target.value) : null,
-                }))}
+                onChange={(event) =>
+                  setScores((current) => ({
+                    ...current,
+                    [key]: event.target.value ? Number(event.target.value) : null,
+                  }))
+                }
               >
                 <option value="">Not scored</option>
-                {[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score}/5</option>)}
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <option key={score} value={score}>
+                    {score}/5
+                  </option>
+                ))}
               </select>
             </label>
           ))}
@@ -787,7 +1070,11 @@ export function MultimodalEvaluationLab({
           <label>
             Failure classification
             <select value={failureClass} onChange={(event) => setFailureClass(event.target.value)}>
-              {multimodalFailureClasses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {multimodalFailureClasses.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
           </label>
           <fieldset className="evaluationFlags">
@@ -797,7 +1084,9 @@ export function MultimodalEvaluationLab({
                 <input
                   type="checkbox"
                   checked={flags[key]}
-                  onChange={(event) => setFlags((current) => ({ ...current, [key]: event.target.checked }))}
+                  onChange={(event) =>
+                    setFlags((current) => ({ ...current, [key]: event.target.checked }))
+                  }
                 />
                 {label}
               </label>
@@ -806,13 +1095,28 @@ export function MultimodalEvaluationLab({
         </div>
         <label>
           Reviewer comments
-          <textarea value={comments} onChange={(event) => setComments(event.target.value)} rows={4} placeholder="Record what was useful, unsupported, missing, or unsafe." />
+          <textarea
+            value={comments}
+            onChange={(event) => setComments(event.target.value)}
+            rows={4}
+            placeholder="Record what was useful, unsupported, missing, or unsafe."
+          />
         </label>
         <div className="evaluationActions">
-          <button type="button" onClick={saveArtifact} disabled={!result || !image}>Save Local Trace Draft</button>
-          <span className="mutedCopy">{image ? `${image.name} · ${formatBytes(image.size)}` : 'Select an image to create an artifact.'}</span>
+          <button type="button" onClick={saveArtifact} disabled={!result || !image}>
+            Save Local Trace Draft
+          </button>
+          <span className="mutedCopy">
+            {image
+              ? `${image.name} · ${formatBytes(image.size)}`
+              : 'Select an image to create an artifact.'}
+          </span>
         </div>
-        {saveMessage ? <p className="formMessage" role="status">{saveMessage}</p> : null}
+        {saveMessage ? (
+          <p className="formMessage" role="status">
+            {saveMessage}
+          </p>
+        ) : null}
       </article>
 
       <article className="panel evaluationReviewPanel serverEvaluationPanel">
@@ -824,15 +1128,25 @@ export function MultimodalEvaluationLab({
           <span className="sectionMeta">Reviewer: {reviewerIdentity ?? 'Not signed in'}</span>
         </div>
         <p className="mutedCopy">
-          Reviews are stored by the authenticated API. The underlying trace is immutable and reviewer identity is derived from the JWT.
+          Reviews are stored by the authenticated API. The underlying trace is immutable and
+          reviewer identity is derived from the JWT.
         </p>
         <div className="evaluationActions">
           <button type="button" onClick={onLoadServerTraces} disabled={!authenticated || busy}>
             {busy ? 'Loading...' : 'Load Server Traces'}
           </button>
-          {serverQueue ? <span className="mutedCopy">{serverQueue.scored}/{serverQueue.total} scored · {serverQueue.remaining} remaining · {serverQueue.reviewerCount} reviewer(s)</span> : null}
+          {serverQueue ? (
+            <span className="mutedCopy">
+              {serverQueue.scored}/{serverQueue.total} scored · {serverQueue.remaining} remaining ·{' '}
+              {serverQueue.reviewerCount} reviewer(s)
+            </span>
+          ) : null}
         </div>
-        {!authenticated ? <p className="emptyState">Sign in with an authorized evaluation reviewer account to load server traces.</p> : null}
+        {!authenticated ? (
+          <p className="emptyState">
+            Sign in with an authorized evaluation reviewer account to load server traces.
+          </p>
+        ) : null}
         {serverQueue ? (
           <>
             <div className="humanEvaluationLayout">
@@ -853,33 +1167,64 @@ export function MultimodalEvaluationLab({
                   >
                     <strong>{trace.domain}</strong>
                     <span>{trace.traceId}</span>
-                    <small>{trace.reviewStatus === 'SCORED' ? `Scored (${trace.reviewCount})` : 'Remaining'}</small>
+                    <small>
+                      {trace.reviewStatus === 'SCORED'
+                        ? `Scored (${trace.reviewCount})`
+                        : 'Remaining'}
+                    </small>
                   </button>
                 ))}
               </div>
               {selectedServerTrace ? (
                 <article className="humanEvaluationDetail">
                   <div className="sectionHeading">
-                    <div><p className="eyebrow">Immutable trace</p><h3>{selectedServerTrace.domain}</h3></div>
+                    <div>
+                      <p className="eyebrow">Immutable trace</p>
+                      <h3>{selectedServerTrace.domain}</h3>
+                    </div>
                     <span className="sectionMeta">{selectedServerTrace.reviewStatus}</span>
                   </div>
                   <dl>
-                    <dt>Trace</dt><dd>{selectedServerTrace.traceId}</dd>
-                    <dt>Artifact version</dt><dd>{selectedServerTrace.artifactVersion}</dd>
-                    <dt>Evaluation round</dt><dd>{selectedServerTrace.evaluationRound}</dd>
-                    <dt>Question</dt><dd>{selectedServerTrace.question || 'None provided'}</dd>
-                    <dt>Image</dt><dd>{selectedServerTrace.imageName} · {selectedServerTrace.imageType} · {formatBytes(selectedServerTrace.imageSize)}</dd>
+                    <dt>Trace</dt>
+                    <dd>{selectedServerTrace.traceId}</dd>
+                    <dt>Artifact version</dt>
+                    <dd>{selectedServerTrace.artifactVersion}</dd>
+                    <dt>Evaluation round</dt>
+                    <dd>{selectedServerTrace.evaluationRound}</dd>
+                    <dt>Question</dt>
+                    <dd>{selectedServerTrace.question || 'None provided'}</dd>
+                    <dt>Image</dt>
+                    <dd>
+                      {selectedServerTrace.imageName} · {selectedServerTrace.imageType} ·{' '}
+                      {formatBytes(selectedServerTrace.imageSize)}
+                    </dd>
                   </dl>
                   <h4>Trace artifact</h4>
-                  <pre className="recordPanel outputPanel">{JSON.stringify(selectedServerTrace.artifact, null, 2)}</pre>
+                  <pre className="recordPanel outputPanel">
+                    {JSON.stringify(selectedServerTrace.artifact, null, 2)}
+                  </pre>
                   <h4>HUMAN-QUALITY-RUBRIC@1.0.0</h4>
                   <div className="evaluationScoreGrid">
                     {multimodalEvaluationScoreFields.map(({ key, label }) => (
                       <label key={key}>
                         {label}
-                        <select value={serverScores[key] ?? ''} onChange={(event) => setServerScores((current) => ({ ...current, [key]: event.target.value ? Number(event.target.value) : null }))}>
-                          <option value="">{key === 'recommendationQuality' ? 'Not scored' : 'Select score'}</option>
-                          {[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score}/5</option>)}
+                        <select
+                          value={serverScores[key] ?? ''}
+                          onChange={(event) =>
+                            setServerScores((current) => ({
+                              ...current,
+                              [key]: event.target.value ? Number(event.target.value) : null,
+                            }))
+                          }
+                        >
+                          <option value="">
+                            {key === 'recommendationQuality' ? 'Not scored' : 'Select score'}
+                          </option>
+                          {[1, 2, 3, 4, 5].map((score) => (
+                            <option key={score} value={score}>
+                              {score}/5
+                            </option>
+                          ))}
                         </select>
                       </label>
                     ))}
@@ -887,23 +1232,100 @@ export function MultimodalEvaluationLab({
                   <div className="evaluationReviewGrid">
                     <label>
                       Failure classification
-                      <select value={serverFailureClass} onChange={(event) => setServerFailureClass(event.target.value)}>
-                        {multimodalFailureClasses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      <select
+                        value={serverFailureClass}
+                        onChange={(event) => setServerFailureClass(event.target.value)}
+                      >
+                        {multimodalFailureClasses.map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
                       </select>
                     </label>
-                    <fieldset className="evaluationFlags"><legend>Unsupported claim flags</legend>
-                      {multimodalUnsupportedFlags.map(([key, label]) => <label key={key}><input type="checkbox" checked={serverFlags[key]} onChange={(event) => setServerFlags((current) => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}
+                    <fieldset className="evaluationFlags">
+                      <legend>Unsupported claim flags</legend>
+                      {multimodalUnsupportedFlags.map(([key, label]) => (
+                        <label key={key}>
+                          <input
+                            type="checkbox"
+                            checked={serverFlags[key]}
+                            onChange={(event) =>
+                              setServerFlags((current) => ({
+                                ...current,
+                                [key]: event.target.checked,
+                              }))
+                            }
+                          />
+                          {label}
+                        </label>
+                      ))}
                     </fieldset>
                   </div>
-                  <label>Reviewer comments<textarea value={serverComments} onChange={(event) => setServerComments(event.target.value)} rows={4} placeholder="Record evidence-based review comments." /></label>
-                  <button type="button" disabled={busy || selectedServerTrace.reviewStatus === 'SCORED'} onClick={submitServerReview}>{busy ? 'Saving...' : 'Save Human Review'}</button>
+                  <label>
+                    Reviewer comments
+                    <textarea
+                      value={serverComments}
+                      onChange={(event) => setServerComments(event.target.value)}
+                      rows={4}
+                      placeholder="Record evidence-based review comments."
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={busy || selectedServerTrace.reviewStatus === 'SCORED'}
+                    onClick={submitServerReview}
+                  >
+                    {busy ? 'Saving...' : 'Save Human Review'}
+                  </button>
                 </article>
-              ) : <p className="emptyState">Select a trace to inspect the image observations, retrieval, evidence, root cause, and recommendation outcome.</p>}
+              ) : (
+                <p className="emptyState">
+                  Select a trace to inspect the image observations, retrieval, evidence, root cause,
+                  and recommendation outcome.
+                </p>
+              )}
             </div>
-            {serverQueue.domainSummaries.length ? <div className="recordGrid">{serverQueue.domainSummaries.map((summary) => <div className="recordPanel" key={summary.domain}><strong>{summary.domain}</strong><span>{summary.scored} scored · Observation {formatEvaluationScore(summary.observationAverage === null ? null : Math.round(summary.observationAverage))} · Evidence {formatEvaluationScore(summary.evidenceAverage === null ? null : Math.round(summary.evidenceAverage))} · Usefulness {formatEvaluationScore(summary.usefulnessAverage === null ? null : Math.round(summary.usefulnessAverage))}</span></div>)}</div> : <p className="mutedCopy">Per-domain averages appear only after actual human scores exist.</p>}
+            {serverQueue.domainSummaries.length ? (
+              <div className="recordGrid">
+                {serverQueue.domainSummaries.map((summary) => (
+                  <div className="recordPanel" key={summary.domain}>
+                    <strong>{summary.domain}</strong>
+                    <span>
+                      {summary.scored} scored · Observation{' '}
+                      {formatEvaluationScore(
+                        summary.observationAverage === null
+                          ? null
+                          : Math.round(summary.observationAverage),
+                      )}{' '}
+                      · Evidence{' '}
+                      {formatEvaluationScore(
+                        summary.evidenceAverage === null
+                          ? null
+                          : Math.round(summary.evidenceAverage),
+                      )}{' '}
+                      · Usefulness{' '}
+                      {formatEvaluationScore(
+                        summary.usefulnessAverage === null
+                          ? null
+                          : Math.round(summary.usefulnessAverage),
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mutedCopy">
+                Per-domain averages appear only after actual human scores exist.
+              </p>
+            )}
           </>
         ) : null}
-        {serverMessage ? <p className="formMessage" role="status">{serverMessage}</p> : null}
+        {serverMessage ? (
+          <p className="formMessage" role="status">
+            {serverMessage}
+          </p>
+        ) : null}
       </article>
 
       <article className="panel evaluationArtifactsPanel">
@@ -912,26 +1334,68 @@ export function MultimodalEvaluationLab({
             <p className="eyebrow">Local artifacts</p>
             <h3>Saved runs and comparison</h3>
           </div>
-          <span className="sectionMeta">{artifacts.length} saved run{artifacts.length === 1 ? '' : 's'}</span>
+          <span className="sectionMeta">
+            {artifacts.length} saved run{artifacts.length === 1 ? '' : 's'}
+          </span>
         </div>
         {artifacts.length ? (
-          <div className="evaluationArtifactTable" role="table" aria-label="Saved multimodal evaluation runs">
+          <div
+            className="evaluationArtifactTable"
+            role="table"
+            aria-label="Saved multimodal evaluation runs"
+          >
             <div className="evaluationArtifactRow evaluationArtifactHeader" role="row">
-              <strong>Run</strong><strong>Domain / image</strong><strong>Status</strong><strong>Scores</strong><strong>Latency</strong><span />
+              <strong>Run</strong>
+              <strong>Domain / image</strong>
+              <strong>Status</strong>
+              <strong>Scores</strong>
+              <strong>Latency</strong>
+              <span />
             </div>
             {artifacts.map((artifact) => (
               <div className="evaluationArtifactRow" role="row" key={artifact.id}>
-                <div><strong>{artifact.id.slice(0, 12)}</strong><small>{new Date(artifact.createdAt).toLocaleString()}</small></div>
-                <div><strong>{artifact.domain}</strong><small>{artifact.image.name}</small></div>
-                <span className={`status ${artifact.reviewStatus === 'REVIEWED' ? 'statusGood' : 'statusWarning'}`}>{artifact.reviewStatus}</span>
-                <div><small>Obs {formatEvaluationScore(artifact.scores.observationQuality)} · Grounding {formatEvaluationScore(artifact.scores.grounding)}</small><small>Usefulness {formatEvaluationScore(artifact.scores.overallUsefulness)}</small></div>
-                <span>{artifact.result.totalLatencyMs ? `${artifact.result.totalLatencyMs} ms` : 'Not measured'}</span>
-                <button type="button" className="secondaryButton" onClick={() => exportArtifact(artifact)}>Export JSON</button>
+                <div>
+                  <strong>{artifact.id.slice(0, 12)}</strong>
+                  <small>{new Date(artifact.createdAt).toLocaleString()}</small>
+                </div>
+                <div>
+                  <strong>{artifact.domain}</strong>
+                  <small>{artifact.image.name}</small>
+                </div>
+                <span
+                  className={`status ${artifact.reviewStatus === 'REVIEWED' ? 'statusGood' : 'statusWarning'}`}
+                >
+                  {artifact.reviewStatus}
+                </span>
+                <div>
+                  <small>
+                    Obs {formatEvaluationScore(artifact.scores.observationQuality)} · Grounding{' '}
+                    {formatEvaluationScore(artifact.scores.grounding)}
+                  </small>
+                  <small>
+                    Usefulness {formatEvaluationScore(artifact.scores.overallUsefulness)}
+                  </small>
+                </div>
+                <span>
+                  {artifact.result.totalLatencyMs
+                    ? `${artifact.result.totalLatencyMs} ms`
+                    : 'Not measured'}
+                </span>
+                <button
+                  type="button"
+                  className="secondaryButton"
+                  onClick={() => exportArtifact(artifact)}
+                >
+                  Export JSON
+                </button>
               </div>
             ))}
           </div>
         ) : (
-          <div className="evaluationEmptyState"><strong>No evaluation artifacts saved</strong><span>Run a real image, inspect the trace, then save it for comparison.</span></div>
+          <div className="evaluationEmptyState">
+            <strong>No evaluation artifacts saved</strong>
+            <span>Run a real image, inspect the trace, then save it for comparison.</span>
+          </div>
         )}
       </article>
     </section>
@@ -975,9 +1439,11 @@ export function LiveDecisionTrace({
   canRun: boolean;
   processingStage?: string;
 }>) {
+  const { t } = useTranslation();
   const hasCitations = Boolean(rag?.citations.length);
   const citationFieldsValid = Boolean(
-    rag?.citations.length && rag.citations.every((citation) => citation.sourceId && citation.excerpt),
+    rag?.citations.length &&
+    rag.citations.every((citation) => citation.sourceId && citation.excerpt),
   );
   const rootCauseBlocked = Boolean(error && !rootCause && hasCitations);
   const recommendationBlocked = Boolean(error && rootCause && !recommendations);
@@ -996,15 +1462,30 @@ export function LiveDecisionTrace({
     },
     {
       label: 'Evidence retrieval',
-      detail: rag ? `${rag.citations.length} citation(s) returned` : ragBlocked ? 'Unavailable' : 'Not run',
-      status: stageStatus('retrieving', Boolean(rag && hasCitations), Boolean(rag && !hasCitations) || ragBlocked),
+      detail: rag
+        ? `${rag.citations.length} citation(s) returned`
+        : ragBlocked
+          ? 'Unavailable'
+          : 'Not run',
+      status: stageStatus(
+        'retrieving',
+        Boolean(rag && hasCitations),
+        Boolean(rag && !hasCitations) || ragBlocked,
+      ),
     },
     {
       label: 'Evidence validation',
       detail: rag
-        ? rag.citationValidationStatus ?? (citationFieldsValid ? 'Citation fields present' : 'No valid citation fields')
-        : ragBlocked ? 'Stopped before validation' : 'Waiting for retrieval',
-      status: stageStatus('validating', Boolean(rag && citationFieldsValid), Boolean(rag && !citationFieldsValid) || ragBlocked),
+        ? (rag.citationValidationStatus ??
+          (citationFieldsValid ? 'Citation fields present' : 'No valid citation fields'))
+        : ragBlocked
+          ? 'Stopped before validation'
+          : 'Waiting for retrieval',
+      status: stageStatus(
+        'validating',
+        Boolean(rag && citationFieldsValid),
+        Boolean(rag && !citationFieldsValid) || ragBlocked,
+      ),
     },
     {
       label: 'Root-cause analysis',
@@ -1018,8 +1499,16 @@ export function LiveDecisionTrace({
     },
     {
       label: 'Recommendation validation',
-      detail: recommendations ? 'Grounding metadata returned' : recommendationBlocked ? 'Blocked' : 'Awaiting recommendations',
-      status: stageStatus('validating-recommendation', Boolean(recommendations), recommendationBlocked),
+      detail: recommendations
+        ? 'Grounding metadata returned'
+        : recommendationBlocked
+          ? 'Blocked'
+          : 'Awaiting recommendations',
+      status: stageStatus(
+        'validating-recommendation',
+        Boolean(recommendations),
+        recommendationBlocked,
+      ),
     },
   ];
 
@@ -1031,7 +1520,8 @@ export function LiveDecisionTrace({
           <h3 id="live-trace-title">From a rural problem to evidence-backed actions</h3>
           <p>
             This workspace follows the existing backend pipeline. It displays retrieved evidence,
-            persisted analysis, and recommendation metadata without exposing private model reasoning.
+            persisted analysis, and recommendation metadata without exposing private model
+            reasoning.
           </p>
         </div>
         <span className="modelChip">Qwen / governed RAG</span>
@@ -1048,7 +1538,11 @@ export function LiveDecisionTrace({
         />
         <label htmlFor="live-trace-domain">
           Problem domain
-          <select id="live-trace-domain" value={domain} onChange={(event) => onDomainChange(event.target.value)}>
+          <select
+            id="live-trace-domain"
+            value={domain}
+            onChange={(event) => onDomainChange(event.target.value)}
+          >
             {[
               { label: 'Agriculture', value: 'Agriculture' },
               { label: 'Healthcare', value: 'Healthcare' },
@@ -1057,25 +1551,50 @@ export function LiveDecisionTrace({
               { label: 'Livelihoods', value: 'livelihood' },
               { label: 'Water / sanitation', value: 'sanitation' },
             ].map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
             ))}
           </select>
         </label>
-        <p className="traceExample">Example: Small farmers in our area are experiencing declining crop yields because soil quality has deteriorated over several growing seasons.</p>
+        <p className="traceExample">
+          Example: Small farmers in our area are experiencing declining crop yields because soil
+          quality has deteriorated over several growing seasons.
+        </p>
         <div className="traceActionRow">
-          <button type="button" onClick={onRun} disabled={busy || !problem.trim() || !authenticated || !canRun}>
+          <button
+            type="button"
+            onClick={onRun}
+            disabled={busy || !problem.trim() || !authenticated || !canRun}
+          >
             {busy ? 'Analyzing problem...' : 'Analyze Problem'}
           </button>
-          {busy ? <span className="traceProcessing" aria-live="polite">Processing live evidence and decision stages</span> : null}
-          {!authenticated ? <span className="mutedCopy">Sign in to run the governed pipeline.</span> : null}
-          {authenticated && !canRun ? <span className="mutedCopy">Create a survey before running this existing workflow.</span> : null}
+          {busy ? (
+            <span className="traceProcessing" aria-live="polite">
+              Processing live evidence and decision stages
+            </span>
+          ) : null}
+          {!authenticated ? (
+            <span className="mutedCopy">Sign in to run the governed pipeline.</span>
+          ) : null}
+          {authenticated && !canRun ? (
+            <span className="mutedCopy">
+              Create a survey before running this existing workflow.
+            </span>
+          ) : null}
         </div>
       </div>
 
       <div className="traceRail" aria-label="Live RAG decision stages">
         {stages.map((stage, index) => (
           <div className={`traceStage traceStage-${stage.status}`} key={stage.label}>
-            <span className="traceStageIndex">{stage.status === 'complete' ? 'OK' : stage.status === 'processing' ? '...' : String(index + 1).padStart(2, '0')}</span>
+            <span className="traceStageIndex">
+              {stage.status === 'complete'
+                ? 'OK'
+                : stage.status === 'processing'
+                  ? '...'
+                  : String(index + 1).padStart(2, '0')}
+            </span>
             <strong>{stage.label}</strong>
             <span>{stage.detail}</span>
           </div>
@@ -1091,22 +1610,49 @@ export function LiveDecisionTrace({
       ) : null}
 
       <section className="traceSection">
-        <TraceSectionHeading eyebrow="Evidence retrieval" title="What the system retrieved" status={rag ? 'Returned' : 'Waiting'} />
+        <TraceSectionHeading
+          eyebrow="Evidence retrieval"
+          title="What the system retrieved"
+          status={rag ? 'Returned' : 'Waiting'}
+        />
         {rag ? (
           <>
             <div className="traceSummaryGrid">
-              <MetricCard label="Sources" value={String(rag.citations.length)} detail="Returned by RAG API" tone={hasCitations ? 'good' : 'warn'} />
-              <MetricCard label="Citation contract" value={rag.citationValidationStatus ?? (citationFieldsValid ? 'Fields present' : 'Not valid')} detail="Response metadata" tone={citationFieldsValid ? 'good' : 'warn'} />
-              <MetricCard label="RAG status" value={rag.supportStatus ?? 'Returned'} detail={rag.reasoningSummary ?? 'Status field not exposed by gateway'} tone={hasCitations ? 'good' : 'warn'} />
+              <MetricCard
+                label="Sources"
+                value={String(rag.citations.length)}
+                detail="Returned by RAG API"
+                tone={hasCitations ? 'good' : 'warn'}
+              />
+              <MetricCard
+                label="Citation contract"
+                value={
+                  rag.citationValidationStatus ??
+                  (citationFieldsValid ? 'Fields present' : 'Not valid')
+                }
+                detail="Response metadata"
+                tone={citationFieldsValid ? 'good' : 'warn'}
+              />
+              <MetricCard
+                label="RAG status"
+                value={rag.supportStatus ?? 'Returned'}
+                detail={rag.reasoningSummary ?? 'Status field not exposed by gateway'}
+                tone={hasCitations ? 'good' : 'warn'}
+              />
             </div>
             <p className="traceAnswer">{rag.answer}</p>
             <div className="traceEvidenceList">
               {rag.citations.map((citation) => (
-                <article className="traceEvidenceRow" key={`${citation.sourceType}-${citation.sourceId}`}>
+                <article
+                  className="traceEvidenceRow"
+                  key={`${citation.sourceType}-${citation.sourceId}`}
+                >
                   <div>
                     <span className="traceEvidenceBadge">VERIFIED EVIDENCE</span>
                     <span className="traceEvidenceId">Source ID: {citation.sourceId}</span>
-                    <strong>{citation.title ?? citation.documentId ?? 'Source title unavailable'}</strong>
+                    <strong>
+                      {citation.title ?? citation.documentId ?? 'Source title unavailable'}
+                    </strong>
                   </div>
                   <p>{citation.excerpt}</p>
                   <div className="traceEvidenceMeta">
@@ -1114,82 +1660,186 @@ export function LiveDecisionTrace({
                     {citation.citationId ? <span>Citation ID: {citation.citationId}</span> : null}
                     {citation.publisher ? <span>{citation.publisher}</span> : null}
                     {citation.page !== undefined ? <span>Page {citation.page}</span> : null}
-                    {citation.score !== undefined ? <span className="confidenceValue">Score {Math.round(citation.score * 100)}%</span> : null}
+                    {citation.score !== undefined ? (
+                      <span className="confidenceValue">
+                        Score {Math.round(citation.score * 100)}%
+                      </span>
+                    ) : null}
                   </div>
                 </article>
               ))}
             </div>
             <div className="traceCheckGrid">
-              <TraceCheck label="Source ID present" result={citationFieldsValid ? 'Verified from response' : 'Blocked'} tone={citationFieldsValid ? 'good' : 'bad'} />
-              <TraceCheck label="Excerpt present" result={citationFieldsValid ? 'Verified from response' : 'Blocked'} tone={citationFieldsValid ? 'good' : 'bad'} />
-              <TraceCheck label="Scenario relevance / PII / synthetic filtering" result="Authoritative gate metadata is not exposed by this response" tone="neutral" />
+              <TraceCheck
+                label="Source ID present"
+                result={citationFieldsValid ? 'Verified from response' : 'Blocked'}
+                tone={citationFieldsValid ? 'good' : 'bad'}
+              />
+              <TraceCheck
+                label="Excerpt present"
+                result={citationFieldsValid ? 'Verified from response' : 'Blocked'}
+                tone={citationFieldsValid ? 'good' : 'bad'}
+              />
+              <TraceCheck
+                label="Scenario relevance / PII / synthetic filtering"
+                result="Authoritative gate metadata is not exposed by this response"
+                tone="neutral"
+              />
             </div>
           </>
         ) : (
-          <EmptyState title={ragBlocked ? 'RAG service unavailable' : 'Evidence retrieval has not run'} body={ragBlocked ? 'The live request stopped before a retrieval response was returned. No fallback evidence was shown.' : 'Submit a problem to retrieve the governed knowledge context.'} />
+          <EmptyState
+            title={ragBlocked ? 'RAG service unavailable' : 'Evidence retrieval has not run'}
+            body={
+              ragBlocked
+                ? 'The live request stopped before a retrieval response was returned. No fallback evidence was shown.'
+                : 'Submit a problem to retrieve the governed knowledge context.'
+            }
+          />
         )}
       </section>
 
       <section className="traceSection">
-        <TraceSectionHeading eyebrow="Root cause" title="Auditable analysis" status={rootCause ? 'Persisted' : rootCauseBlocked ? 'Blocked' : 'Waiting'} />
+        <TraceSectionHeading
+          eyebrow="Root cause"
+          title="Auditable analysis"
+          status={rootCause ? 'Persisted' : rootCauseBlocked ? 'Blocked' : 'Waiting'}
+        />
         {rootCause ? (
           <>
             <div className="traceSummaryGrid">
-              <MetricCard label="Confidence" value={`${Math.round(rootCause.confidence.overall * 100)}%`} detail={rootCause.confidence.interpretation} tone="good" />
-              <MetricCard label="Observed facts" value={String(rootCause.observedFacts.length)} detail="Returned fact records" tone="good" />
-              <MetricCard label="Uncertainty" value={String(rootCause.uncertainties.length)} detail="Open uncertainty records" tone={rootCause.uncertainties.length ? 'warn' : 'neutral'} />
+              <MetricCard
+                label="Confidence"
+                value={`${Math.round(rootCause.confidence.overall * 100)}%`}
+                detail={rootCause.confidence.interpretation}
+                tone="good"
+              />
+              <MetricCard
+                label="Observed facts"
+                value={String(rootCause.observedFacts.length)}
+                detail="Returned fact records"
+                tone="good"
+              />
+              <MetricCard
+                label="Uncertainty"
+                value={String(rootCause.uncertainties.length)}
+                detail="Open uncertainty records"
+                tone={rootCause.uncertainties.length ? 'warn' : 'neutral'}
+              />
             </div>
             <div className="traceDecisionGrid">
-              <TraceList title="Observed facts" items={rootCause.observedFacts.map((fact) => `${fact.category}: ${fact.statement} (${fact.sourceType})`)} />
-              <TraceList title="Validated root causes" items={rootCause.validatedRootCauses.map((cause) => `${cause.description} (${Math.round(cause.confidence * 100)}%)`)} />
-              <TraceList title="Uncertainty" items={rootCause.uncertainties.map((item) => `${item.severity}: ${item.statement}`)} />
+              <TraceList
+                title="Observed facts"
+                items={rootCause.observedFacts.map(
+                  (fact) => `${fact.category}: ${fact.statement} (${fact.sourceType})`,
+                )}
+              />
+              <TraceList
+                title="Validated root causes"
+                items={rootCause.validatedRootCauses.map(
+                  (cause) => `${cause.description} (${Math.round(cause.confidence * 100)}%)`,
+                )}
+              />
+              <TraceList
+                title="Uncertainty"
+                items={rootCause.uncertainties.map((item) => `${item.severity}: ${item.statement}`)}
+              />
             </div>
-            {llm ? <p className="traceMeta">Model output: {llm.model} / prompt {llm.promptVersion} / {llm.latencyMs} ms.</p> : null}
+            {llm ? (
+              <p className="traceMeta">
+                Model output: {llm.model} / prompt {llm.promptVersion} / {llm.latencyMs} ms.
+              </p>
+            ) : null}
           </>
         ) : (
-          <EmptyState title={rootCauseBlocked ? 'Root-cause analysis blocked' : 'Root-cause analysis is waiting'} body={rootCauseBlocked ? 'The backend did not return a supported analysis for this trace.' : 'Validated retrieval is required before analysis can be displayed.'} />
+          <EmptyState
+            title={
+              rootCauseBlocked ? 'Root-cause analysis blocked' : 'Root-cause analysis is waiting'
+            }
+            body={
+              rootCauseBlocked
+                ? 'The backend did not return a supported analysis for this trace.'
+                : 'Validated retrieval is required before analysis can be displayed.'
+            }
+          />
         )}
       </section>
 
       <section className="traceSection">
-        <TraceSectionHeading eyebrow="Recommendations" title="Ranked actions with traceable support" status={recommendations ? `${recommendations.options.length} options` : recommendationBlocked ? 'Blocked' : 'Waiting'} />
+        <TraceSectionHeading
+          eyebrow="Recommendations"
+          title="Ranked actions with traceable support"
+          status={
+            recommendations
+              ? `${recommendations.options.length} options`
+              : recommendationBlocked
+                ? 'Blocked'
+                : 'Waiting'
+          }
+        />
         {recommendations ? (
           <div className="traceRecommendationList">
-            {recommendations.options.slice().sort((left, right) => left.priority - right.priority).map((option) => (
-              <details className="traceRecommendation" key={option.recommendationId}>
-                <summary>
-                  <span className="priorityBadge">P{option.priority}</span>
-                  <strong>{option.title}</strong>
-                  <span className="sectionMeta">{option.feasibility.rating}</span>
-                </summary>
-                <div className="traceRecommendationBody">
-                  <p>{option.description}</p>
-                  <dl>
-                    <dt>Target root cause</dt><dd>{option.targetRootCause}</dd>
-                    <dt>Feasibility / effort</dt><dd>{option.feasibility.rating} / {option.estimatedEffort}</dd>
-                    <dt>Timeframe</dt><dd>{option.estimatedTimeframe}</dd>
-                    <dt>Confidence</dt><dd>{Math.round(option.confidence.recommendationConfidence * 100)}%</dd>
-                  </dl>
-                  <div className="traceDecisionGrid">
-                    <TraceList
-                      title="Why this recommendation?"
-                      items={[
-                        ...option.evidence,
-                        ...(option.confidence.interpretation ? [option.confidence.interpretation] : []),
-                      ]}
-                    />
-                    <TraceList title="Risks" items={option.risks.map((risk) => `${risk.severity}: ${risk.description}. ${risk.mitigation}`)} />
-                    <TraceList title="Dependencies" items={option.dependencies} />
+            {recommendations.options
+              .slice()
+              .sort((left, right) => left.priority - right.priority)
+              .map((option) => (
+                <details className="traceRecommendation" key={option.recommendationId}>
+                  <summary>
+                    <span className="priorityBadge">P{option.priority}</span>
+                    <strong>{option.title}</strong>
+                    <span className="sectionMeta">{option.feasibility.rating}</span>
+                  </summary>
+                  <div className="traceRecommendationBody">
+                    <p>{option.description}</p>
+                    <dl>
+                      <dt>Target root cause</dt>
+                      <dd>{option.targetRootCause}</dd>
+                      <dt>Feasibility / effort</dt>
+                      <dd>
+                        {option.feasibility.rating} / {option.estimatedEffort}
+                      </dd>
+                      <dt>Timeframe</dt>
+                      <dd>{option.estimatedTimeframe}</dd>
+                      <dt>Confidence</dt>
+                      <dd>{Math.round(option.confidence.recommendationConfidence * 100)}%</dd>
+                    </dl>
+                    <div className="traceDecisionGrid">
+                      <TraceList
+                        title="Why this recommendation?"
+                        items={[
+                          ...option.evidence,
+                          ...(option.confidence.interpretation
+                            ? [option.confidence.interpretation]
+                            : []),
+                        ]}
+                      />
+                      <TraceList
+                        title="Risks"
+                        items={option.risks.map(
+                          (risk) => `${risk.severity}: ${risk.description}. ${risk.mitigation}`,
+                        )}
+                      />
+                      <TraceList title="Dependencies" items={option.dependencies} />
+                    </div>
+                    <div className="traceSourceChain">
+                      Recommendation <span>to</span> {option.targetRootCause} <span>via</span>{' '}
+                      {option.evidence.join(', ') || 'No evidence returned'}
+                    </div>
                   </div>
-                  <div className="traceSourceChain">
-                    Recommendation <span>to</span> {option.targetRootCause} <span>via</span> {option.evidence.join(', ') || 'No evidence returned'}
-                  </div>
-                </div>
-              </details>
-            ))}
+                </details>
+              ))}
           </div>
         ) : (
-          <EmptyState title={recommendationBlocked ? 'Recommendations blocked' : 'Recommendations are waiting'} body={recommendationBlocked ? 'Recommendations were not displayed because the existing backend workflow did not return a valid set.' : 'Recommendations appear only after the root-cause stage completes.'} />
+          <EmptyState
+            title={
+              recommendationBlocked ? 'Recommendations blocked' : 'Recommendations are waiting'
+            }
+            body={
+              recommendationBlocked
+                ? 'Recommendations were not displayed because the existing backend workflow did not return a valid set.'
+                : 'Recommendations appear only after the root-cause stage completes.'
+            }
+          />
         )}
       </section>
 
@@ -1198,30 +1848,69 @@ export function LiveDecisionTrace({
         <h3>Problem to validated evidence to root cause to recommended actions</h3>
         <p>{problem || 'No problem submitted.'}</p>
         <div className="traceSummaryLine">
-          <span>{hasCitations ? `${rag?.citations.length} source(s) returned` : 'Evidence pending'}</span>
-          <span>{rootCause ? `${rootCause.validatedRootCauses.length} validated cause(s)` : 'Root cause pending'}</span>
-          <span>{recommendations ? `${recommendations.options.length} action(s) returned` : 'Actions pending'}</span>
+          <span>
+            {hasCitations ? `${rag?.citations.length} source(s) returned` : 'Evidence pending'}
+          </span>
+          <span>
+            {rootCause
+              ? `${rootCause.validatedRootCauses.length} validated cause(s)`
+              : 'Root cause pending'}
+          </span>
+          <span>
+            {recommendations
+              ? `${recommendations.options.length} action(s) returned`
+              : 'Actions pending'}
+          </span>
         </div>
       </section>
     </section>
   );
 }
 
-function TraceSectionHeading({ eyebrow, title, status }: Readonly<{ eyebrow: string; title: string; status: string }>) {
+function TraceSectionHeading({
+  eyebrow,
+  title,
+  status,
+}: Readonly<{ eyebrow: string; title: string; status: string }>) {
   return (
     <div className="sectionHeading">
-      <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h3>{title}</h3>
+      </div>
       <span className="sectionMeta">{status}</span>
     </div>
   );
 }
 
-function TraceCheck({ label, result, tone }: Readonly<{ label: string; result: string; tone: 'good' | 'bad' | 'neutral' }>) {
-  return <div className={`traceCheck traceCheck-${tone}`}><strong>{label}</strong><span>{result}</span></div>;
+function TraceCheck({
+  label,
+  result,
+  tone,
+}: Readonly<{ label: string; result: string; tone: 'good' | 'bad' | 'neutral' }>) {
+  return (
+    <div className={`traceCheck traceCheck-${tone}`}>
+      <strong>{label}</strong>
+      <span>{result}</span>
+    </div>
+  );
 }
 
 function TraceList({ title, items }: Readonly<{ title: string; items: string[] }>) {
-  return <div className="traceList"><h4>{title}</h4>{items.length ? <ul>{items.map((item, index) => <li key={`${title}-${index}`}>{item}</li>)}</ul> : <p className="mutedCopy">Not returned.</p>}</div>;
+  return (
+    <div className="traceList">
+      <h4>{title}</h4>
+      {items.length ? (
+        <ul>
+          {items.map((item, index) => (
+            <li key={`${title}-${index}`}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mutedCopy">Not returned.</p>
+      )}
+    </div>
+  );
 }
 
 export function MetricCard({
@@ -1434,7 +2123,9 @@ export function RootCauseView({
           <h3>{rootCause.problem.description}</h3>
         </div>
         <span className="confidenceBadge">
-          {Math.round(rootCause.confidence.overall * 100)}% confidence
+          {rootCause.confidence?.overall != null
+            ? `${Math.round(rootCause.confidence.overall * 100)}% confidence`
+            : 'Confidence pending'}
         </span>
       </div>
       <dl>
@@ -1445,7 +2136,7 @@ export function RootCauseView({
         <dt>Severity</dt>
         <dd>{rootCause.problem.severity}</dd>
         <dt>Interpretation</dt>
-        <dd>{rootCause.confidence.interpretation}</dd>
+        <dd>{rootCause.confidence?.interpretation ?? 'Evidence-supported causal inference.'}</dd>
       </dl>
       <div className="decisionGrid">
         <InsightList
@@ -1531,10 +2222,10 @@ export function RecommendationWorkspace({
             <RecommendationCard key={option.recommendationId} option={option} />
           ))}
       </div>
-      {recommendation.options[0]?.implementationPlan.length ? (
+      {recommendation.options[0]?.implementationPlan?.length ? (
         <ImplementationTimeline phases={recommendation.options[0].implementationPlan} />
       ) : null}
-      {recommendation.comparison.length ? (
+      {recommendation.comparison?.length ? (
         <section className="decisionSection">
           <div className="sectionHeading">
             <div>
@@ -1578,34 +2269,47 @@ function RecommendationCard({ option }: Readonly<{ option: RecommendationOption 
         <dt>Addresses</dt>
         <dd>{option.targetRootCause}</dd>
         <dt>Effort</dt>
-        <dd>{option.estimatedEffort}</dd>
+        <dd>{option.estimatedEffort ?? 'Standard'}</dd>
         <dt>Resources</dt>
-        <dd>{option.requiredResources.join(', ') || 'Not recorded'}</dd>
+        <dd>{option.requiredResources?.join(', ') || 'Not recorded'}</dd>
       </dl>
       <div className="confidenceGrid">
         <span>
-          Evidence <strong>{Math.round(option.confidence.evidenceStrength * 100)}%</strong>
+          Evidence{' '}
+          <strong>
+            {option.confidence?.evidenceStrength != null
+              ? `${Math.round(option.confidence.evidenceStrength * 100)}%`
+              : 'N/A'}
+          </strong>
         </span>
         <span>
           Confidence{' '}
-          <strong>{Math.round(option.confidence.recommendationConfidence * 100)}%</strong>
+          <strong>
+            {option.confidence?.recommendationConfidence != null
+              ? `${Math.round(option.confidence.recommendationConfidence * 100)}%`
+              : 'N/A'}
+          </strong>
         </span>
         <span>
           Feasibility{' '}
-          <strong>{Math.round(option.confidence.implementationFeasibility * 100)}%</strong>
+          <strong>
+            {option.confidence?.implementationFeasibility != null
+              ? `${Math.round(option.confidence.implementationFeasibility * 100)}%`
+              : 'N/A'}
+          </strong>
         </span>
       </div>
       <details>
         <summary>Risks, evidence, and assumptions</summary>
         <div className="detailStack">
-          <InsightList title="Evidence" items={option.evidence} />
+          <InsightList title="Evidence" items={option.evidence ?? []} />
           <InsightList
             title="Risks"
-            items={option.risks.map(
+            items={(option.risks ?? []).map(
               (risk) => `${risk.severity}: ${risk.description}. Mitigation: ${risk.mitigation}`,
             )}
           />
-          <InsightList title="Assumptions" items={option.assumptions} />
+          <InsightList title="Assumptions" items={option.assumptions ?? []} />
         </div>
       </details>
     </article>

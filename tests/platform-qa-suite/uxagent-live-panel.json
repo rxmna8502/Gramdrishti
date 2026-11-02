@@ -1,0 +1,55 @@
+{
+  "runName": "GramDrishti Live AI Panel",
+  "runId": "gramdrishti-live-panel",
+  "targetUrl": "http://127.0.0.1:3000",
+  "mode": "live",
+  "limits": {
+    "maxSteps": 10,
+    "actionDelayMs": 300,
+    "navigationTimeoutMs": 30000,
+    "recordVideo": false
+  },
+  "personas": [
+    {
+      "id": "first_time_visitor",
+      "name": "First-Time Civic Stakeholder",
+      "profile": "Citizen visiting GramDrishti to understand rural root cause discovery.",
+      "goals": ["Understand platform mission", "Locate decision workspace entrance"],
+      "constraints": ["Needs clear landing page hierarchy and responsive CTA"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "public_overview_discovery",
+      "title": "Explore public overview and workspace entry",
+      "description": "Inspect the public landing page and click the decision workspace CTA.",
+      "successCriteria": [
+        "GramDrishti heading is visible",
+        "Public overview sections are displayed",
+        "Enter decision workspace control is found"
+      ]
+    }
+  ],
+  "reviewer": {
+    "minSeverity": "low"
+  },
+  "live": {
+    "provider": "openai",
+    "model": "gpt-5.5",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "allowedOrigins": ["http://127.0.0.1:3000"],
+    "includeScreenshots": true,
+    "maxActionRepairs": 1,
+    "permissions": {
+      "allowClicks": true,
+      "allowTyping": true,
+      "allowFormSubmit": false,
+      "allowExternalNavigation": false,
+      "allowDestructiveClicks": false
+    },
+    "testData": {
+      "email": "synthetic.analyst@example.test",
+      "name": "Synthetic Analyst"
+    }
+  }
+}

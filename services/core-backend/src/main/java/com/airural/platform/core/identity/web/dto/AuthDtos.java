@@ -22,11 +22,11 @@ public final class AuthDtos {
     /** User registration request. */
     public record RegisterRequest(
             @NotBlank @Size(max = 80) String username,
-            @Email @NotBlank String email,
+            @Email @NotBlank @Size(max = 254) String email,
             @NotBlank @Size(max = 180) String fullName,
             @Size(max = 40) String phoneNumber,
             @NotBlank @Size(min = 12, max = 128) String password,
-            @NotBlank String organizationCode) {
+            @NotBlank @Size(max = 120) String organizationCode) {
     }
 
     /** Refresh token request. */

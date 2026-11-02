@@ -1,0 +1,71 @@
+{
+  "runName": "GramDrishti Civic UX Assessment",
+  "runId": "gramdrishti-ux-panel",
+  "targetUrl": "http://127.0.0.1:3000",
+  "mode": "demo",
+  "limits": {
+    "maxSteps": 10,
+    "actionDelayMs": 200,
+    "navigationTimeoutMs": 30000,
+    "recordVideo": false
+  },
+  "personas": [
+    {
+      "id": "first_time_visitor",
+      "name": "First-Time Civic Stakeholder",
+      "profile": "Citizen or civic stakeholder visiting GramDrishti to understand rural root cause discovery.",
+      "goals": ["Understand platform mission", "Locate decision workspace entrance"],
+      "constraints": ["Needs clear landing page hierarchy and responsive CTA"]
+    },
+    {
+      "id": "returning_officer",
+      "name": "Field Surveyor / Officer",
+      "profile": "Field officer who conducts rural surveys and submits observational data.",
+      "goals": ["Sign in to rural decision workspace", "Access survey tools"],
+      "constraints": ["Requires explicit form feedback and error validation"]
+    },
+    {
+      "id": "policy_analyst",
+      "name": "Policy Analyst & Reviewer",
+      "profile": "Government official reviewing evidence traces, recommendations, and system health.",
+      "goals": ["Examine protected workspace security gate", "Verify system telemetry"],
+      "constraints": ["Demands hard-gated authentication and reliable health status"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "public_overview_discovery",
+      "title": "Explore public overview and workspace entry",
+      "description": "Inspect the public landing page and click the decision workspace CTA.",
+      "successCriteria": [
+        "GramDrishti heading is visible",
+        "Public overview sections are displayed",
+        "Enter decision workspace control is found"
+      ]
+    },
+    {
+      "id": "account_sign_in_journey",
+      "title": "Attempt account sign in",
+      "startPath": "/signin",
+      "description": "Navigate to sign in page, inspect input fields for email and password, and submit the authentication form.",
+      "successCriteria": [
+        "Sign in heading is visible",
+        "Email and password inputs are accessible",
+        "Sign in feedback is presented"
+      ]
+    },
+    {
+      "id": "protected_workspace_access_gate",
+      "title": "Navigate to protected workspace",
+      "startPath": "/app",
+      "description": "Access the protected workspace route and verify role-aware authentication gating.",
+      "successCriteria": [
+        "Protected route redirects to signin when unauthenticated",
+        "Access gate state is visible"
+      ]
+    }
+  ],
+  "reviewer": {
+    "minSeverity": "low"
+  }
+}

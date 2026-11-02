@@ -1,0 +1,133 @@
+﻿
+         /\      Grafana   /ΓÇ╛ΓÇ╛/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ΓÇ╛ΓÇ╛\ 
+  /          \   |   (  |  (ΓÇ╛)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: -
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 50s max duration (incl. graceful stop):
+              * default: 1 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   5% ] 1 VUs  01.0s/20s
+
+running (02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  10% ] 1 VUs  02.0s/20s
+
+running (03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  15% ] 1 VUs  03.0s/20s
+
+running (04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  04.0s/20s
+
+running (05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [  25% ] 1 VUs  05.0s/20s
+
+running (06.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  30% ] 1 VUs  06.0s/20s
+
+running (07.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  35% ] 1 VUs  07.0s/20s
+
+running (08.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  08.0s/20s
+
+running (09.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  45% ] 1 VUs  09.0s/20s
+
+running (10.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  50% ] 1 VUs  10.0s/20s
+
+running (11.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  55% ] 1 VUs  11.0s/20s
+
+running (12.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  12.0s/20s
+
+running (13.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  65% ] 1 VUs  13.0s/20s
+
+running (14.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  70% ] 1 VUs  14.0s/20s
+
+running (15.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  75% ] 1 VUs  15.0s/20s
+
+running (16.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  16.0s/20s
+
+running (17.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  85% ] 1 VUs  17.0s/20s
+
+running (18.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  90% ] 1 VUs  18.0s/20s
+
+running (19.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  95% ] 1 VUs  19.0s/20s
+
+running (20.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [ 100% ] 1 VUs  20.0s/20s
+
+
+  Γûê THRESHOLDS 
+
+    checks
+    Γ£ô 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    Γ£ô 'p(95)<300' p(95)=15.58ms
+    Γ£ô 'p(99)<600' p(99)=19.77ms
+
+    http_req_failed
+    Γ£ô 'rate<0.01' rate=0.00%
+
+
+  Γûê TOTAL RESULTS 
+
+    checks_total.......: 60      2.965221/s
+    checks_succeeded...: 100.00% 60 out of 60
+    checks_failed......: 0.00%   0 out of 60
+
+    Γ£ô web health status 200
+    Γ£ô web health json payload
+    Γ£ô api readiness status 200
+    Γ£ô api readiness status UP
+    Γ£ô landing status 200
+    Γ£ô landing contains brand title
+    Γ£ô landing contains decision CTA
+    Γ£ô signin status 200
+    Γ£ô signin contains civic access shell
+    Γ£ô signin contains brand lockup
+    Γ£ô login status 200
+    Γ£ô login returns accessToken
+    Γ£ô profile status 200
+    Γ£ô profile has valid role
+    Γ£ô not-found status 200 or 404
+
+    HTTP
+    http_req_duration..............: avg=7.33ms min=2.32ms med=6.21ms max=21.21ms p(90)=14.33ms p(95)=15.58ms
+      { expected_response:true }...: avg=7.33ms min=2.32ms med=6.21ms max=21.21ms p(90)=14.33ms p(95)=15.58ms
+    http_req_failed................: 0.00%  0 out of 28
+    http_reqs......................: 28     1.38377/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.05s  min=5.05s  med=5.05s  max=5.07s   p(90)=5.06s   p(95)=5.06s  
+    iterations.....................: 4      0.197681/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 170 kB 8.4 kB/s
+    data_sent......................: 3.3 kB 162 B/s
+
+
+
+
+running (20.2s), 0/1 VUs, 4 complete and 0 interrupted iterations
+default Γ£ô [ 100% ] 1 VUs  20s

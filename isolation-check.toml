@@ -1,0 +1,8 @@
+# isolation-check configuration
+[create]
+compose_files = ["docker-compose.yml"]
+app_service = "ai-inference-service"
+db_service = "web-portal"
+db_env_var = "DATABASE_URL"
+app_port = 2000
+publish_db = true

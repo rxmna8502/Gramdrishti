@@ -1,0 +1,21 @@
+{
+  "sessionId": "policy_analyst__protected_workspace_access_gate",
+  "persona": {
+    "id": "policy_analyst",
+    "name": "Policy Analyst & Reviewer",
+    "profile": "Government official reviewing evidence traces, recommendations, and system health."
+  },
+  "task": {
+    "id": "protected_workspace_access_gate",
+    "title": "Navigate to protected workspace",
+    "description": "Access the protected workspace route and verify role-aware authentication gating.",
+    "successCriteria": [
+      "Protected route redirects to signin when unauthenticated",
+      "Access gate state is visible"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000/app",
+  "startedAt": "2026-10-26T07:45:34.882Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:41.438Z"
+}

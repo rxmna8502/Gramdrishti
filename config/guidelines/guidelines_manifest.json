@@ -1,0 +1,46 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_at": "2026-11-01T00:50:00Z",
+  "institution": "GramDrishti Rural Knowledge Core",
+  "guidelines": [
+    {
+      "document_id": "DOC-JJM-001",
+      "domain": "water_sanitation",
+      "canonical_domain": "water_sanitation",
+      "alias_domains": ["water", "drinking_water"],
+      "title": "Jal Jeevan Mission: Institutional Differential Diagnostic Guidelines for Drinking Water Supply & Chemical Contaminant Mitigation",
+      "source": "JJM_CGWB_WATER_DIFFERENTIAL_DIAGNOSTICS_2025",
+      "publisher": "Ministry of Jal Shakti, Department of Drinking Water and Sanitation & Central Ground Water Board, Government of India",
+      "publication_date": "2025-01-15",
+      "markdown_file": "config/guidelines/water_sanitation_differential_guidelines.md",
+      "json_file": "config/guidelines/water_sanitation_differential_guidelines.json",
+      "approved_source": true
+    },
+    {
+      "document_id": "DOC-HEALTH-001",
+      "domain": "rural_healthcare",
+      "canonical_domain": "rural_healthcare",
+      "alias_domains": ["health", "healthcare"],
+      "title": "National Health Mission: Institutional Differential Diagnostic Guidelines for PHC Drug Stockouts, Maternal Anemia Tracking & Outbreak Surveillance",
+      "source": "NHM_NCDC_HEALTHCARE_DIFFERENTIAL_DIAGNOSTICS_2025",
+      "publisher": "Ministry of Health and Family Welfare (MoHFW) & National Health Mission, Government of India",
+      "publication_date": "2025-01-20",
+      "markdown_file": "config/guidelines/rural_healthcare_differential_guidelines.md",
+      "json_file": "config/guidelines/rural_healthcare_differential_guidelines.json",
+      "approved_source": true
+    },
+    {
+      "document_id": "DOC-ENERGY-001",
+      "domain": "rural_energy_livelihood",
+      "canonical_domain": "rural_energy_livelihood",
+      "alias_domains": ["energy", "livelihood"],
+      "title": "MNRE & MoRD: Institutional Differential Diagnostic Guidelines for Solar Microgrid Inverters & MGNREGA Wage Delay Resolution",
+      "source": "MNRE_MORD_ENERGY_LIVELIHOOD_DIFFERENTIAL_2025",
+      "publisher": "Ministry of New and Renewable Energy & Ministry of Rural Development, Government of India",
+      "publication_date": "2025-01-25",
+      "markdown_file": "config/guidelines/rural_energy_livelihood_differential_guidelines.md",
+      "json_file": "config/guidelines/rural_energy_livelihood_differential_guidelines.json",
+      "approved_source": true
+    }
+  ]
+}

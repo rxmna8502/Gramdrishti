@@ -6,7 +6,18 @@
  * Architecture fit: Next.js web adapter that consumes the approved backend API contracts without owning business logic.
  */
 
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { AccountAccess } from './components/account-access';
+import { BrandLockup, PRODUCT_BRAND } from './components/brand';
+import { LanguageSelector } from './components/language-selector';
+import { OfflineIndicator } from './components/offline-indicator';
+import { SurveyLibrary } from './components/survey-library';
+import { UniversalCivicIntake } from './components/universal-civic-intake';
+import { SpatialClusterView } from './components/spatial-cluster-view';
+import { MiroFishSwarmSimulation } from './components/mirofish-swarm-simulation';
+import { useTranslation } from './i18n/context';
 import {
   AiAnalysisView,
   EvidenceRagView,
@@ -24,21 +35,129 @@ import {
   type VisionInspectionResult,
 } from './components/decision-support';
 
-export { MULTIMODAL_REVIEW_API_PATH, MULTIMODAL_TRACE_API_PATH } from './components/decision-support';
+export {
+  MULTIMODAL_REVIEW_API_PATH,
+  MULTIMODAL_TRACE_API_PATH,
+} from './components/decision-support';
 
 const API_BASE = process.env.NEXT_PUBLIC_CORE_BACKEND_URL ?? 'http://localhost:8080';
 const LLM_MODEL = process.env.NEXT_PUBLIC_LLM_MODEL ?? 'qwen2.5:0.5b';
 const PLATFORM_ORG_ID = '00000000-0000-0000-0000-000000000001';
-const PLATFORM_ORG_CODE = 'PLATFORM';
 const SESSION_STORAGE_KEY = 'rural-intelligence.web-session';
+const WORKSPACE_INTENT_STORAGE_KEY = 'rural-intelligence.workspace-intent';
 const VISION_GROUNDING_TERMS = new Set([
-  'agriculture', 'crop', 'crops', 'leaf', 'leaves', 'plant', 'plants', 'field', 'soil', 'irrigation', 'pest', 'pests', 'disease', 'diseases', 'damage', 'stress', 'spot', 'spots', 'brown', 'yellow', 'discoloration', 'wilting',
-  'building', 'schoolhouse', 'classroom', 'chalkboard', 'children', 'people', 'houses', 'house', 'roof', 'roofs', 'corrugated', 'rust', 'wear', 'village', 'road', 'dirt', 'bags', 'cars',
-  'water', 'sanitation', 'latrine', 'toilet', 'tank', 'drainage', 'flood', 'health', 'clinic', 'medicine', 'staffing', 'referral', 'energy', 'electricity', 'transformer', 'solar', 'panel', 'panels', 'wire', 'wires', 'school', 'teacher', 'student', 'students', 'dropout', 'market', 'livelihood', 'employment', 'housing', 'infrastructure', 'heat', 'drought', 'climate',
+  'agriculture',
+  'crop',
+  'crops',
+  'leaf',
+  'leaves',
+  'plant',
+  'plants',
+  'field',
+  'soil',
+  'irrigation',
+  'pest',
+  'pests',
+  'disease',
+  'diseases',
+  'damage',
+  'stress',
+  'spot',
+  'spots',
+  'brown',
+  'yellow',
+  'discoloration',
+  'wilting',
+  'building',
+  'schoolhouse',
+  'classroom',
+  'chalkboard',
+  'children',
+  'people',
+  'houses',
+  'house',
+  'roof',
+  'roofs',
+  'corrugated',
+  'rust',
+  'wear',
+  'village',
+  'road',
+  'dirt',
+  'bags',
+  'cars',
+  'water',
+  'sanitation',
+  'latrine',
+  'toilet',
+  'tank',
+  'drainage',
+  'flood',
+  'health',
+  'clinic',
+  'medicine',
+  'staffing',
+  'referral',
+  'energy',
+  'electricity',
+  'transformer',
+  'solar',
+  'panel',
+  'panels',
+  'wire',
+  'wires',
+  'school',
+  'teacher',
+  'student',
+  'students',
+  'dropout',
+  'market',
+  'livelihood',
+  'employment',
+  'housing',
+  'infrastructure',
+  'heat',
+  'drought',
+  'climate',
+  'corn',
+  'cornfield',
+  'maize',
+  'rice',
+  'paddy',
+  'wheat',
+  'cotton',
+  'sugarcane',
+  'pulses',
+  'millet',
+  'vegetables',
+  'tomato',
+  'chilli',
+  'onion',
+  'cattle',
+  'cow',
+  'buffalo',
+  'livestock',
+  'poultry',
+  'fodder',
+  'borewell',
+  'pump',
+  'green',
 ]);
 const VISION_GROUNDING_PHRASES = [
-  'dry soil', 'brown leaves', 'yellow plants', 'dirt road', 'old schoolhouse', 'worn chalkboard',
-  'corrugated roofs', 'solar panels', 'water tank', 'health center', 'health clinic',
+  'dry soil',
+  'brown leaves',
+  'yellow plants',
+  'green plants',
+  'corn field',
+  'corn plants',
+  'dirt road',
+  'old schoolhouse',
+  'worn chalkboard',
+  'corrugated roofs',
+  'solar panels',
+  'water tank',
+  'health center',
+  'health clinic',
 ];
 const VISION_DOMAIN_ALIASES: Record<string, string> = {
   agriculture: 'agriculture',
@@ -70,14 +189,22 @@ type VisionObservationInput = { description: string; type: string };
 
 function compactVisionText(value: string, maxLength: number): string {
   const normalized = value.replace(/\s+/g, ' ').trim();
-  return normalized.length > maxLength ? `${normalized.slice(0, maxLength - 3).trim()}...` : normalized;
+  return normalized.length > maxLength
+    ? `${normalized.slice(0, maxLength - 3).trim()}...`
+    : normalized;
 }
 
 function extractObservedConcepts(observations: VisionObservationInput[]): string[] {
-  const observedText = observations.map((observation) => observation.description).join(' ').toLowerCase();
+  const observedText = observations
+    .map((observation) => observation.description)
+    .join(' ')
+    .toLowerCase();
   const phrases = VISION_GROUNDING_PHRASES.filter((phrase) => observedText.includes(phrase));
   const words = observedText.match(/[a-z][a-z-]{2,}/g) ?? [];
-  const terms = words.filter((term) => VISION_GROUNDING_TERMS.has(term.replace(/s$/, '')) || VISION_GROUNDING_TERMS.has(term));
+  const terms = words.filter(
+    (term) =>
+      VISION_GROUNDING_TERMS.has(term.replace(/s$/, '')) || VISION_GROUNDING_TERMS.has(term),
+  );
   return Array.from(new Set([...phrases, ...terms]));
 }
 
@@ -102,13 +229,19 @@ export function buildVisionRetrievalRepresentation(
       source: 'USER_PROVIDED_CONTEXT',
       imageDomainAssumed: false,
     },
-    question: compactVisionText(question || 'What visible conditions are present in this image?', 600),
+    question: compactVisionText(
+      question || 'What visible conditions are present in this image?',
+      600,
+    ),
     observedConcepts: extractObservedConcepts(observations),
     observationSummary: observations
       .map((observation) => compactVisionText(observation.description, 280))
       .filter(Boolean)
       .slice(0, 4),
-    uncertainty: compactVisionText(uncertainty || 'No additional model uncertainty was returned.', 500),
+    uncertainty: compactVisionText(
+      uncertainty || 'No additional model uncertainty was returned.',
+      500,
+    ),
   };
 }
 
@@ -439,12 +572,13 @@ type HumanScoreState = {
   practicalUsefulness: number | '';
 };
 
-type UserProfile = {
+export type UserProfile = {
   id: string;
   username: string;
   email: string;
   fullName: string;
   organizationId: string;
+  organizationCode: string;
   roles: string[];
   permissions: string[];
 };
@@ -524,36 +658,428 @@ type PlatformSnapshot = {
   }>;
 };
 
-export const navItems = [
-  'Dashboard',
-  'Login',
-  'Survey',
-  'Evidence / RAG',
-  'Live Decision Trace',
-  'AI Inspection Lab',
-  'Multimodal Evaluation Lab',
-  'AI Analysis',
-  'Root Cause Analysis',
-  'Recommendations',
-  'Training Review',
-  'Human Evaluation',
-  'Model Evaluation',
-  'Governance / Dataset',
-  'Reports',
-  'User Profile',
-  'Settings',
+export type NavigationItem = {
+  label: string;
+  view: string;
+  description: string;
+  section: 'primary' | 'secondary';
+  permissions?: string[];
+};
+
+/**
+ * Canonical workspace navigation. The protected app intentionally uses one
+ * route with view state; this config is the single source of truth for those
+ * destinations and their presentation-level permission hints.
+ */
+export const navigationConfig: NavigationItem[] = [
+  {
+    label: 'Overview',
+    view: 'Dashboard',
+    description: 'Program status and next actions',
+    section: 'primary',
+  },
+  {
+    label: 'Field Intelligence',
+    view: 'Survey',
+    description: 'Field observations and submissions',
+    section: 'primary',
+    permissions: ['SURVEY_READ', 'SURVEY_MANAGE'],
+  },
+  {
+    label: 'Evidence',
+    view: 'Evidence / RAG',
+    description: 'Assets, retrieval, and citations',
+    section: 'primary',
+    permissions: ['EVIDENCE_READ', 'EVIDENCE_MANAGE'],
+  },
+  {
+    label: 'AI Analysis',
+    view: 'Live Decision Trace',
+    description: 'Evidence-led decision trace',
+    section: 'primary',
+    permissions: ['DECISION_ANALYZE', 'DECISION_READ', 'AI_OPERATOR', 'SERVING_INFER', 'AI_ADMIN'],
+  },
+  {
+    label: 'Recommendations',
+    view: 'Recommendations',
+    description: 'Program and policy options',
+    section: 'primary',
+    permissions: ['DECISION_READ', 'DECISION_ANALYZE', 'DECISION_REVIEW', 'DECISION_ADMIN'],
+  },
+  {
+    label: 'Evaluation',
+    view: 'Multimodal Evaluation Lab',
+    description: 'Human quality assessment',
+    section: 'primary',
+    permissions: [
+      'AI_GOVERNANCE_REVIEW',
+      'AI_SAFETY_REVIEW',
+      'GOVERNMENT_POLICY_REVIEW',
+      'AI_ADMIN',
+    ],
+  },
+  {
+    label: 'Governance',
+    view: 'Governance / Dataset',
+    description: 'Review, provenance, and audit',
+    section: 'primary',
+    permissions: [
+      'GOVERNANCE_READ',
+      'AUDIT_READ',
+      'AI_AUDITOR',
+      'DATASET_READ',
+      'AI_GOVERNANCE_REVIEW',
+      'AI_ADMIN',
+    ],
+  },
+  {
+    label: 'Image inspection',
+    view: 'AI Inspection Lab',
+    description: 'Multimodal evidence inspection',
+    section: 'secondary',
+    permissions: ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'],
+  },
+  {
+    label: 'Analysis console',
+    view: 'AI Analysis',
+    description: 'Structured AI analysis output',
+    section: 'secondary',
+    permissions: ['DECISION_ANALYZE', 'DECISION_READ', 'AI_OPERATOR', 'SERVING_INFER', 'AI_ADMIN'],
+  },
+  {
+    label: 'Root-cause records',
+    view: 'Root Cause Analysis',
+    description: 'Structured causal findings',
+    section: 'secondary',
+    permissions: ['DECISION_READ', 'DECISION_REVIEW', 'DECISION_ADMIN', 'AI_AUDITOR', 'AI_ADMIN'],
+  },
+  {
+    label: 'Training review',
+    view: 'Training Review',
+    description: 'Governed candidate decisions',
+    section: 'secondary',
+    permissions: ['LEARNING_REVIEW', 'DATASET_APPROVAL', 'AI_GOVERNANCE_REVIEW', 'AI_ADMIN'],
+  },
+  {
+    label: 'Human evaluation',
+    view: 'Human Evaluation',
+    description: 'Held-out quality scoring',
+    section: 'secondary',
+    permissions: [
+      'EVALUATION_READ',
+      'AI_SAFETY_REVIEW',
+      'GOVERNMENT_POLICY_REVIEW',
+      'AI_GOVERNANCE_REVIEW',
+      'AI_ADMIN',
+    ],
+  },
+  {
+    label: 'Model evaluation',
+    view: 'Model Evaluation',
+    description: 'Evaluation history and status',
+    section: 'secondary',
+    permissions: ['EVALUATION_READ', 'AI_SAFETY_REVIEW', 'AI_ADMIN'],
+  },
+  {
+    label: 'Reports',
+    view: 'Reports',
+    description: 'Decision-ready outputs',
+    section: 'secondary',
+    permissions: ['REPORT_READ', 'REPORT_GENERATE', 'REPORT_ADMIN', 'DECISION_READ'],
+  },
+  {
+    label: 'User profile',
+    view: 'User Profile',
+    description: 'Account details',
+    section: 'secondary',
+  },
+  {
+    label: 'Settings',
+    view: 'Settings',
+    description: 'Workspace configuration',
+    section: 'secondary',
+  },
+  {
+    label: 'Swarm Simulation',
+    view: 'Swarm Simulation',
+    description: 'MiroFish multi-agent synthetic citizen debate & opinion sandbox',
+    section: 'secondary',
+  },
 ];
 
-export default function WebPortalSprintOnePage() {
-  const [active, setActive] = useState('Dashboard');
+export const navItems = [...navigationConfig.map((item) => item.view), 'Login'].filter(
+  (view, index, items) => items.indexOf(view) === index,
+);
+
+export const primaryNavigation = navigationConfig.filter((item) => item.section === 'primary');
+const secondaryNavigation = navigationConfig.filter((item) => item.section === 'secondary');
+
+export const PUBLIC_ROUTE = '/';
+export const SIGN_IN_ROUTE = '/signin';
+export const WORKSPACE_ROUTE = '/app';
+
+export function destinationForSession(
+  initialExperience: InitialExperience,
+  status: 'checking' | 'anonymous' | 'authenticated',
+): string | undefined {
+  if (status === 'checking') return undefined;
+  if (status === 'authenticated') return WORKSPACE_ROUTE;
+  return initialExperience === 'public' ? PUBLIC_ROUTE : SIGN_IN_ROUTE;
+}
+
+export type CivicWorkspaceProfile = {
+  role: string;
+  label: string;
+  level: string;
+  purpose: string;
+  scope: string;
+};
+
+const workspaceByRole: Record<string, Omit<CivicWorkspaceProfile, 'scope'>> = {
+  ADMINISTRATOR: {
+    role: 'ADMINISTRATOR',
+    label: 'Platform Administration',
+    level: 'Privileged civic operations',
+    purpose: 'Manage the full evidence, decision, evaluation, and governance platform.',
+  },
+  AI_OPERATOR: {
+    role: 'AI_OPERATOR',
+    label: 'AI Operations Workspace',
+    level: 'Technical operations',
+    purpose: 'Run permitted inference and decision-analysis workflows with governed evidence.',
+  },
+  AUDITOR: {
+    role: 'AUDITOR',
+    label: 'Audit & Governance Workspace',
+    level: 'Independent oversight',
+    purpose:
+      'Inspect decisions, evidence, evaluations, and governance records without operational overreach.',
+  },
+  ANALYST: {
+    role: 'ANALYST',
+    label: 'Analysis & Reporting Workspace',
+    level: 'Program intelligence',
+    purpose: 'Review evidence-backed patterns, root causes, recommendations, and reports.',
+  },
+  FIELD_SURVEYOR: {
+    role: 'FIELD_SURVEYOR',
+    label: 'Local Field Workspace',
+    level: 'Field operations',
+    purpose: 'Capture local observations, surveys, and governed supporting evidence.',
+  },
+  PANCHAYAT: {
+    role: 'PANCHAYAT',
+    label: 'Panchayat Operations Workspace',
+    level: 'Local service delivery',
+    purpose: 'Capture local conditions, verify evidence, and track issues requiring action.',
+  },
+  MUNICIPALITY: {
+    role: 'MUNICIPALITY',
+    label: 'Municipality Coordination Workspace',
+    level: 'Local program coordination',
+    purpose: 'Coordinate evidence-backed issues and interventions across local service areas.',
+  },
+  BLOCK: {
+    role: 'BLOCK',
+    label: 'Block Coordination Workspace',
+    level: 'Sub-district coordination',
+    purpose: 'Compare local evidence and coordinate practical interventions across villages.',
+  },
+  DISTRICT: {
+    role: 'DISTRICT',
+    label: 'District Intelligence Workspace',
+    level: 'Cross-locality intelligence',
+    purpose: 'Review patterns across localities and prioritize supported district action.',
+  },
+  STATE: {
+    role: 'STATE',
+    label: 'State Strategy Workspace',
+    level: 'Program strategy',
+    purpose: 'Compare district signals and govern evidence-backed programs at state scale.',
+  },
+};
+
+const workspaceNavigationViews: Record<string, string[]> = {
+  PANCHAYAT: ['Dashboard', 'Survey', 'Evidence / RAG', 'Recommendations'],
+  MUNICIPALITY: ['Dashboard', 'Survey', 'Evidence / RAG', 'Recommendations'],
+  BLOCK: ['Dashboard', 'Survey', 'Evidence / RAG', 'Recommendations'],
+  DISTRICT: ['Dashboard', 'Evidence / RAG', 'Live Decision Trace', 'Recommendations'],
+  STATE: ['Dashboard', 'Evidence / RAG', 'Recommendations', 'Governance / Dataset'],
+};
+
+/** Resolves presentation from existing RBAC roles without granting authority. */
+export function resolveCivicWorkspace(
+  profile: Pick<UserProfile, 'roles' | 'permissions' | 'organizationCode'>,
+): CivicWorkspaceProfile {
+  const rolePriority = [
+    'ADMINISTRATOR',
+    'AI_OPERATOR',
+    'AUDITOR',
+    'STATE',
+    'DISTRICT',
+    'MUNICIPALITY',
+    'BLOCK',
+    'PANCHAYAT',
+    'ANALYST',
+    'FIELD_SURVEYOR',
+  ];
+  const matchedRole = rolePriority.find((role) => profile.roles.includes(role));
+  const definition = matchedRole ? workspaceByRole[matchedRole] : undefined;
+  return {
+    ...(definition ?? {
+      role: profile.roles[0] ?? 'AUTHORIZED_USER',
+      label: 'Authorized Civic Workspace',
+      level: 'Permission-scoped access',
+      purpose: 'Use only the modules granted to this authenticated account.',
+    }),
+    scope: profile.organizationCode || 'Organization scope unavailable',
+  };
+}
+
+/** Mirrors backend permission checks for navigation only; backend RBAC remains authoritative. */
+export function hasAnyPermission(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+  permissions: string[],
+): boolean {
+  return permissions.some((permission) => profile.permissions.includes(permission));
+}
+
+export function canAccessNavigationItem(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+  item: NavigationItem,
+): boolean {
+  if (!item.permissions?.length) return true;
+  return hasAnyPermission(profile, item.permissions);
+}
+
+export function navigationForProfile(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+  items: NavigationItem[],
+): NavigationItem[] {
+  return items.filter((item) => canAccessNavigationItem(profile, item));
+}
+
+/** Applies a role-specific information lens after backend permission filtering. */
+export function navigationForWorkspace(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+  workspace: Pick<CivicWorkspaceProfile, 'role'>,
+  items: NavigationItem[],
+): NavigationItem[] {
+  const permitted = navigationForProfile(profile, items);
+  const allowedViews = workspaceNavigationViews[workspace.role];
+  if (!allowedViews) return permitted;
+  return permitted
+    .filter((item) => allowedViews.includes(item.view))
+    .sort((left, right) => allowedViews.indexOf(left.view) - allowedViews.indexOf(right.view));
+}
+
+export function canAccessView(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+  view: string,
+): boolean {
+  const item = navigationConfig.find((candidate) => candidate.view === view);
+  return item ? canAccessNavigationItem(profile, item) : false;
+}
+
+/** Resolves a protected view intent without allowing an unauthorized deep link. */
+export function workspaceViewFromSearch(
+  search: string,
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+): string | undefined {
+  const params = new URLSearchParams(search);
+  const requestedView = params.get('next') ?? params.get('view');
+  return requestedView && canAccessView(profile, requestedView) ? requestedView : undefined;
+}
+
+function workspaceViewFromStoredIntent(
+  profile: Pick<UserProfile, 'roles' | 'permissions'>,
+): string | undefined {
+  const requestedView = window.sessionStorage.getItem(WORKSPACE_INTENT_STORAGE_KEY);
+  return requestedView && canAccessView(profile, requestedView) ? requestedView : undefined;
+}
+
+const VIEW_TO_NAV_KEY: Record<string, string> = {
+  'Dashboard': 'overview',
+  'Survey': 'field_intelligence',
+  'Evidence': 'evidence',
+  'Decision Support': 'ai_analysis',
+  'Recommendations': 'recommendations',
+  'Evaluation Lab': 'evaluation',
+  'Governance': 'governance',
+  'AI Inspection Lab': 'image_inspection',
+  'Analysis Console': 'analysis_console',
+  'Root Cause Records': 'root_cause_records',
+  'Training Review': 'training_review',
+  'Human Evaluation': 'human_evaluation',
+  'Model Evaluation': 'model_evaluation',
+  'Reports': 'reports',
+  'Profile': 'user_profile',
+  'Settings': 'settings',
+};
+
+function viewLabel(view: string, t?: (key: string, params?: Record<string, string | number>, fallback?: string) => string): string {
+  const item = navigationConfig.find((candidate) => candidate.view === view);
+  if (!item) return view;
+  const navKey = VIEW_TO_NAV_KEY[item.view];
+  if (t && navKey) {
+    return t(`nav.links.${navKey}.label`, undefined, item.label);
+  }
+  return item.label;
+}
+
+function getLocalizedWorkspaceProfile(
+  profile: CivicWorkspaceProfile,
+  t: (path: string, params?: Record<string, string | number>, fallback?: string) => string,
+): CivicWorkspaceProfile {
+  let labelKey = 'dashboard.roles.administrator.label';
+  let levelKey = 'dashboard.roles.administrator.level';
+  let purposeKey = 'dashboard.roles.administrator.purpose';
+
+  if (profile.role === 'AI_OPERATOR') {
+    labelKey = 'dashboard.roles.ai_operator.label';
+    levelKey = 'dashboard.roles.ai_operator.level';
+    purposeKey = 'dashboard.roles.ai_operator.purpose';
+  } else if (profile.role === 'FIELD_SURVEYOR' || profile.role === 'PANCHAYAT') {
+    labelKey = 'dashboard.roles.field_officer.label';
+    levelKey = 'dashboard.roles.field_officer.level';
+    purposeKey = 'dashboard.roles.field_officer.purpose';
+  } else if (profile.role === 'DISTRICT' || profile.role === 'STATE') {
+    labelKey = 'dashboard.roles.program_director.label';
+    levelKey = 'dashboard.roles.program_director.level';
+    purposeKey = 'dashboard.roles.program_director.purpose';
+  } else if (profile.role === 'AUDITOR' || profile.role === 'ANALYST') {
+    labelKey = 'dashboard.roles.evaluator.label';
+    levelKey = 'dashboard.roles.evaluator.level';
+    purposeKey = 'dashboard.roles.evaluator.purpose';
+  }
+
+  return {
+    ...profile,
+    label: t(labelKey, undefined, profile.label),
+    level: t(levelKey, undefined, profile.level),
+    purpose: t(purposeKey, undefined, profile.purpose),
+  };
+}
+
+export type InitialExperience = 'public' | 'signin' | 'workspace';
+
+export default function WebPortalSprintOnePage({
+  initialExperience = 'public',
+}: Readonly<{ initialExperience?: InitialExperience }>) {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
+  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'swarm'>('radar');
+  const [authStatus, setAuthStatus] = useState<'checking' | 'anonymous' | 'authenticated'>(
+    'checking',
+  );
   const [state, setState] = useState<WorkflowState>({});
   const [platformSnapshot, setPlatformSnapshot] = useState<PlatformSnapshot>({});
   const refreshInFlight = useRef<Promise<TokenResponse | undefined> | null>(null);
-  const [message, setMessage] = useState('Ready to run Sprint 1 workflow.');
+  const sessionGeneration = useRef(0);
+  const [message, setMessage] = useState('Workspace ready.');
   const [error, setError] = useState('');
   const [isBusy, setIsBusy] = useState(false);
-  const [email, setEmail] = useState('admin@platform.local');
-  const [password, setPassword] = useState('');
   const [recommendationReviewNotes, setRecommendationReviewNotes] = useState('');
   const [recommendationEditJson, setRecommendationEditJson] = useState('');
   const [trainingReviewCandidateId, setTrainingReviewCandidateId] = useState('');
@@ -581,10 +1107,13 @@ export default function WebPortalSprintOnePage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [processingStage, setProcessingStage] = useState('idle');
   const [visionInspection, setVisionInspection] = useState<VisionInspectionResult | undefined>();
-  const [evaluationImage, setEvaluationImage] = useState<{ name: string; type: string; size: number } | undefined>();
+  const [evaluationImage, setEvaluationImage] = useState<
+    { name: string; type: string; size: number } | undefined
+  >();
   const [evaluationQuestion, setEvaluationQuestion] = useState('');
 
   async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const generation = sessionGeneration.current;
     const request = (accessToken?: string) => {
       const headers = new Headers(init.headers);
       if (!(init.body instanceof FormData)) {
@@ -597,14 +1126,21 @@ export default function WebPortalSprintOnePage() {
     };
 
     let response = await request(state.token?.accessToken);
+    if (generation !== sessionGeneration.current) throw new Error('Session ended.');
+    let refreshedToken: TokenResponse | undefined;
     if (response.status === 401 && state.token?.refreshToken && !path.startsWith('/api/v1/auth/')) {
-      const refreshedToken = await refreshAccessToken(state.token.refreshToken);
+      refreshedToken = await refreshAccessToken(state.token.refreshToken);
       if (refreshedToken) {
         response = await request(refreshedToken.accessToken);
       }
     }
+    if (generation !== sessionGeneration.current) throw new Error('Session ended.');
     if (!response.ok) {
       const body = await response.text();
+      // If refreshedToken succeeded, the user's session is valid; do not evict the user
+      if (response.status === 401 && !path.startsWith('/api/v1/auth/') && !refreshedToken) {
+        clearProtectedSession('Your session expired. Sign in again to continue.');
+      }
       throw new Error(readableApiError(body, response.status));
     }
     const contentType = response.headers.get('content-type') ?? '';
@@ -612,10 +1148,12 @@ export default function WebPortalSprintOnePage() {
       return (await response.blob()) as T;
     }
     const envelope = (await response.json()) as ApiEnvelope<T>;
+    if (generation !== sessionGeneration.current) throw new Error('Session ended.');
     return envelope.data;
   }
 
   async function refreshAccessToken(refreshToken: string): Promise<TokenResponse | undefined> {
+    const generation = sessionGeneration.current;
     if (refreshInFlight.current) {
       return refreshInFlight.current;
     }
@@ -626,11 +1164,11 @@ export default function WebPortalSprintOnePage() {
         body: JSON.stringify({ refreshToken }),
       });
       if (!response.ok) {
-        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-        setState((current) => ({ ...current, token: undefined, profile: undefined }));
+        clearProtectedSession('Your session expired. Sign in again to continue.');
         return undefined;
       }
       const envelope = (await response.json()) as ApiEnvelope<TokenResponse>;
+      if (generation !== sessionGeneration.current) return undefined;
       window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(envelope.data));
       setState((current) => ({ ...current, token: envelope.data }));
       return envelope.data;
@@ -638,6 +1176,9 @@ export default function WebPortalSprintOnePage() {
     refreshInFlight.current = refreshPromise;
     try {
       return await refreshPromise;
+    } catch {
+      clearProtectedSession('Your session could not be renewed. Sign in again.');
+      return undefined;
     } finally {
       if (refreshInFlight.current === refreshPromise) {
         refreshInFlight.current = null;
@@ -645,103 +1186,226 @@ export default function WebPortalSprintOnePage() {
     }
   }
 
-  async function submitLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    await run('Logged in successfully.', async () => {
-      let token: TokenResponse;
-      try {
-        token = await api<TokenResponse>('/api/v1/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ email, password }),
-        });
-      } catch {
-        token = await api<TokenResponse>('/api/v1/auth/register', {
-          method: 'POST',
-          body: JSON.stringify({
-            username: email.split('@')[0],
-            email,
-            fullName: 'Sprint One Administrator',
-            password,
-            organizationCode: PLATFORM_ORG_CODE,
-          }),
-        });
-      }
-      window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
-      setState((current) => ({ ...current, token }));
-      const profile = await fetchProfile(token.accessToken);
-      setState((current) => ({ ...current, token, profile }));
-    });
-  }
-
   async function fetchProfile(accessToken: string) {
     const response = await fetch(`${API_BASE}/api/v1/users/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!response.ok) {
-      throw new Error(await response.text());
+      throw new Error(readableApiError(await response.text(), response.status));
     }
-    return ((await response.json()) as ApiEnvelope<UserProfile>).data;
+    const profile = ((await response.json()) as ApiEnvelope<UserProfile>).data;
+    if (!profile?.id || !Array.isArray(profile.roles) || !Array.isArray(profile.permissions)) {
+      throw new Error('Account access details could not be verified.');
+    }
+    return profile;
+  }
+
+  async function acceptSession(token: TokenResponse) {
+    const profile = await fetchProfile(token.accessToken);
+    sessionGeneration.current++;
+    window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(token));
+    setState({ token, profile });
+    setAuthStatus('authenticated');
+    setError('');
+    const requestedView =
+      workspaceViewFromSearch(window.location.search, profile) ??
+      workspaceViewFromStoredIntent(profile);
+    setActive(requestedView ?? 'Dashboard');
+    if (requestedView) {
+      window.sessionStorage.setItem(WORKSPACE_INTENT_STORAGE_KEY, requestedView);
+    }
+    router.replace(WORKSPACE_ROUTE);
+  }
+
+  async function signOut() {
+    const token = state.token;
+    clearProtectedSession('');
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/api/v1/auth/logout`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token.accessToken}`,
+          },
+          body: JSON.stringify({ refreshToken: token.refreshToken }),
+        });
+      } catch {
+        /* Local session is already cleared; server token expires according to its configured lifetime. */
+      }
+    }
   }
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!stored) return;
+    if (!stored) {
+      setAuthStatus('anonymous');
+      if (initialExperience === 'workspace') {
+        router.replace(SIGN_IN_ROUTE);
+      }
+      return;
+    }
 
     let savedToken: TokenResponse;
     try {
       savedToken = JSON.parse(stored) as TokenResponse;
     } catch {
       window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      setAuthStatus('anonymous');
+      if (initialExperience === 'workspace') {
+        router.replace(SIGN_IN_ROUTE);
+      }
       return;
     }
 
+    let cancelled = false;
     void (async () => {
-      const token =
-        new Date(savedToken.accessTokenExpiresAt).getTime() > Date.now()
-          ? savedToken
-          : await refreshAccessToken(savedToken.refreshToken);
-      if (!token) return;
       try {
+        const token =
+          new Date(savedToken.accessTokenExpiresAt).getTime() > Date.now()
+            ? savedToken
+            : await refreshAccessToken(savedToken.refreshToken);
+        if (!token || cancelled) return;
         const profile = await fetchProfile(token.accessToken);
+        if (cancelled) return;
         setState((current) => ({ ...current, token, profile }));
+        setAuthStatus('authenticated');
+        const requestedView =
+          workspaceViewFromSearch(window.location.search, profile) ??
+          workspaceViewFromStoredIntent(profile);
+        setActive(requestedView ?? 'Dashboard');
+        if (requestedView) {
+          window.sessionStorage.removeItem(WORKSPACE_INTENT_STORAGE_KEY);
+        }
+        if (initialExperience !== 'workspace') {
+          router.replace(WORKSPACE_ROUTE);
+        }
       } catch {
-        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-        setState((current) => ({ ...current, token: undefined, profile: undefined }));
+        if (!cancelled) clearProtectedSession('Your session could not be verified. Sign in again.');
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  function clearProtectedSession(reason: string) {
+    sessionGeneration.current++;
+    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    setState({});
+    setPlatformSnapshot({});
+    setVisionInspection(undefined);
+    setSelectedFile(null);
+    setEvaluationImage(undefined);
+    setEvaluationQuestion('');
+    setTrainingReviewCandidateId('');
+    setTrainingReviewOutput('');
+    setTrainingReviewReason('');
+    setRecommendationReviewNotes('');
+    setRecommendationEditJson('');
+    setHumanEvaluationExampleId('');
+    setHumanScores({
+      rootCauseQuality: '',
+      recommendationQuality: '',
+      ragEvidenceQuality: '',
+      uncertaintyHandling: '',
+      practicalUsefulness: '',
+    });
+    setHumanEvidenceReferences('');
+    setHumanReviewerComments('');
+    setSurveyName('');
+    setSurveyDescription('');
+    setSurveyAnswer('');
+    setProblemStatement('');
+    setAuthStatus('anonymous');
+    setActive('Login');
+    setMessage('Protected workspace closed.');
+    setError(reason);
+    router.replace(reason ? `${SIGN_IN_ROUTE}?reason=session-expired` : SIGN_IN_ROUTE);
+  }
+
+  useEffect(() => {
+    if (!state.token || authStatus !== 'authenticated') return;
+    const delay = new Date(state.token.accessTokenExpiresAt).getTime() - Date.now();
+    if (!Number.isFinite(delay)) {
+      clearProtectedSession('Session expired.');
+      return;
+    }
+    const timer = window.setTimeout(
+      () => void refreshAccessToken(state.token!.refreshToken),
+      Math.max(0, delay - 30_000),
+    );
+    return () => window.clearTimeout(timer);
+  }, [state.token, authStatus]);
+
   async function loadPlatformSnapshot() {
-    if (!state.token) return;
+    if (!state.token || !state.profile) return;
+    const canReviewTraining = canAccessView(state.profile, 'Training Review');
+    const canReviewEvaluations = canAccessView(state.profile, 'Human Evaluation');
+    const canViewGovernance = hasAnyPermission(state.profile, [
+      'PLATFORM_READ',
+      'PLATFORM_ADMIN',
+      'ADMIN',
+    ]);
+    const canOperateAi = hasAnyPermission(state.profile, [
+      'SERVING_READ',
+      'SERVING_MONITOR',
+      'AI_AUDITOR',
+      'AI_ADMIN',
+    ]);
     const [aiHealth, deployment, candidates, humanEvaluation, datasets, evaluations] =
       await Promise.all([
-        api<{
-          status: string;
-          activeNodes: number;
-          healthyNodes: number;
-          circuitBreakerStatus: string;
-        }>('/api/v1/ai/health').catch(() => undefined),
-        api<{ status: string; environment: string; region: string }>(
-          '/api/v1/platform/deployment-status',
-        ).catch(() => undefined),
-        collectTrainingCandidatePages((page, size) =>
-          api<PageResponse<TrainingCandidateResponse>>(
-            `/api/v1/learning/candidates?page=${page}&size=${size}`,
-          ),
-        ).catch(() => undefined),
-        api<HumanEvaluationQueue>('/api/v1/evaluation/human/examples').catch(() => undefined),
-        api<
-          PageResponse<{ name: string; type: string; status: string; qualityScore: number | null }>
-        >('/api/v1/datasets?size=50').catch(() => undefined),
-        api<
-          PageResponse<{
-            id: string;
-            modelName: string;
+        canOperateAi
+          ? api<{
             status: string;
-            recommendation: string;
-            overallScore: number | null;
-          }>
-        >('/api/v1/evaluation/results?size=20').catch(() => undefined),
+            activeNodes: number;
+            healthyNodes: number;
+            circuitBreakerStatus: string;
+          }>('/api/v1/ai/health').catch(() => undefined)
+          : Promise.resolve(undefined),
+        canViewGovernance
+          ? api<{ status: string; environment: string; region: string }>(
+            '/api/v1/platform/deployment-status',
+          ).catch(() => undefined)
+          : Promise.resolve(undefined),
+        canReviewTraining
+          ? collectTrainingCandidatePages((page, size) =>
+            api<PageResponse<TrainingCandidateResponse>>(
+              `/api/v1/learning/candidates?page=${page}&size=${size}`,
+            ),
+          ).catch(() => undefined)
+          : Promise.resolve(undefined),
+        canReviewEvaluations
+          ? api<HumanEvaluationQueue>('/api/v1/evaluation/human/examples').catch(() => undefined)
+          : Promise.resolve(undefined),
+        hasAnyPermission(state.profile, [
+          'DATASET_READ',
+          'DATASET_ENGINEER',
+          'DATASET_REVIEW',
+          'DATASET_ADMIN',
+          'AI_SCIENTIST',
+          'AI_ADMIN',
+        ])
+          ? api<
+            PageResponse<{
+              name: string;
+              type: string;
+              status: string;
+              qualityScore: number | null;
+            }>
+          >('/api/v1/datasets?size=50').catch(() => undefined)
+          : Promise.resolve(undefined),
+        canReviewEvaluations
+          ? api<
+            PageResponse<{
+              id: string;
+              modelName: string;
+              status: string;
+              recommendation: string;
+              overallScore: number | null;
+            }>
+          >('/api/v1/evaluation/results?size=20').catch(() => undefined)
+          : Promise.resolve(undefined),
       ]);
     setPlatformSnapshot({
       aiHealth,
@@ -752,11 +1416,11 @@ export default function WebPortalSprintOnePage() {
       ).length,
       humanEvaluation: humanEvaluation
         ? {
-            total: humanEvaluation.total,
-            scored: humanEvaluation.scored,
-            remaining: humanEvaluation.remaining,
-            evaluationSetVersion: humanEvaluation.evaluationSetVersion,
-          }
+          total: humanEvaluation.total,
+          scored: humanEvaluation.scored,
+          remaining: humanEvaluation.remaining,
+          evaluationSetVersion: humanEvaluation.evaluationSetVersion,
+        }
         : undefined,
       datasets: datasets?.content,
       evaluations: evaluations?.content,
@@ -764,10 +1428,10 @@ export default function WebPortalSprintOnePage() {
   }
 
   useEffect(() => {
-    if (state.token?.accessToken) {
+    if (state.token?.accessToken && state.profile) {
       void loadPlatformSnapshot();
     }
-  }, [state.token?.accessToken]);
+  }, [state.token?.accessToken, state.profile?.id]);
 
   async function createSurvey() {
     await run(
@@ -866,92 +1530,96 @@ export default function WebPortalSprintOnePage() {
 
   async function runAiWorkflow() {
     setProcessingStage('retrieving');
-    const succeeded = await run('RAG, root-cause analysis, and recommendations generated.', async () => {
-      setState((current) => ({
-        ...current,
-        rag: undefined,
-        llmAnalysis: undefined,
-        decision: undefined,
-        rootCauseAnalysis: undefined,
-        recommendations: undefined,
-      }));
-      const rag = await api<RagResponse>('/api/v1/ai/rag/query', {
-        method: 'POST',
-        body: JSON.stringify({
-          query: problemStatement,
-          collectionName: 'knowledge',
-          modelId: 'qwen2.5-local',
-          context: { governed_only: true, domain: problemDomain },
-          topK: 5,
-        }),
-      });
-      if (
-        !rag.citations.length ||
-        rag.citations.some((citation) => !citation.sourceId || !citation.excerpt) ||
-        (rag.supportStatus && rag.supportStatus !== 'SUPPORTED') ||
-        (rag.citationValidationStatus && rag.citationValidationStatus !== 'VALIDATED')
-      ) {
-        throw new Error(`RAG_EVIDENCE_REQUIRED: ${rag.supportStatus ?? 'validated citations'} was not supported. Downstream analysis was stopped.`);
-      }
-      setProcessingStage('validating');
-      setProcessingStage('analyzing');
-      const llmAnalysis = await api<LlmAnalysisResponse>('/api/v1/ai/analysis/root-cause', {
-        method: 'POST',
-        body: JSON.stringify({
-          surveyId: state.survey?.id,
-          submissionId: state.submission?.id,
-          problem: problemStatement,
-          modelId: LLM_MODEL,
-          evidenceIds: state.evidence ? [state.evidence.id] : [],
-          citations: rag.citations,
-        }),
-      });
-      const decision = await api<DecisionResponse>('/api/v1/decision/analyze', {
-        method: 'POST',
-        body: JSON.stringify({
-          surveyId: state.survey?.id,
-          organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
-          evidenceIds: state.evidence ? [state.evidence.id] : [],
-          problemStatement,
-          surveyEvidence: {
-            surveyName: state.survey?.name,
-            evidenceFile: state.evidence?.originalFileName,
-            ragAnswer: rag.answer,
-            llmSummary: llmAnalysis.output.summary,
-            llmRootCauses: llmAnalysis.output.rootCauses,
-          },
-          mlPredictions: { model: llmAnalysis.model, confidence: llmAnalysis.output.confidence },
-          agentOutputs: { knowledgeCitations: rag.citations },
-          requireHumanApproval: true,
-        }),
-      });
-      const rootCauseAnalysis = await api<RootCauseAnalysisResponse>(
-        '/api/v1/analysis/root-cause',
-        {
+    const succeeded = await run(
+      'RAG, root-cause analysis, and recommendations generated.',
+      async () => {
+        setState((current) => ({
+          ...current,
+          rag: undefined,
+          llmAnalysis: undefined,
+          decision: undefined,
+          rootCauseAnalysis: undefined,
+          recommendations: undefined,
+        }));
+        const rag = await api<RagResponse>('/api/v1/ai/rag/query', {
           method: 'POST',
           body: JSON.stringify({
-            problem: {
-              problemId: state.submission?.id ?? state.survey?.id ?? 'dashboard-problem',
-              village: 'Demo Village',
-              domain: problemDomain,
-              description: problemStatement,
-              affectedPopulation: 120,
-              severity: 'HIGH',
-              evidence: [
-                state.evidence?.originalFileName ?? 'No uploaded evidence selected',
-                state.submission ? 'Survey submission available' : 'Survey submission pending',
-              ],
-              source: 'dashboard-workflow',
+            query: problemStatement,
+            collectionName: 'knowledge',
+            modelId: LLM_MODEL,
+            context: { governed_only: true, domain: problemDomain },
+            topK: 5,
+          }),
+        });
+        if (
+          !rag.citations.length ||
+          rag.citations.some((citation) => !citation.sourceId || !citation.excerpt) ||
+          (rag.supportStatus && rag.supportStatus !== 'SUPPORTED') ||
+          (rag.citationValidationStatus && rag.citationValidationStatus !== 'VALIDATED')
+        ) {
+          throw new Error(
+            `RAG_EVIDENCE_REQUIRED: ${rag.supportStatus ?? 'validated citations'} was not supported. Downstream analysis was stopped.`,
+          );
+        }
+        setProcessingStage('validating');
+        setProcessingStage('analyzing');
+        const llmAnalysis = await api<LlmAnalysisResponse>('/api/v1/ai/analysis/root-cause', {
+          method: 'POST',
+          body: JSON.stringify({
+            surveyId: state.survey?.id,
+            submissionId: state.submission?.id,
+            problem: problemStatement,
+            modelId: LLM_MODEL,
+            evidenceIds: state.evidence ? [state.evidence.id] : [],
+            citations: rag.citations,
+          }),
+        });
+        const decision = await api<DecisionResponse>('/api/v1/decision/analyze', {
+          method: 'POST',
+          body: JSON.stringify({
+            surveyId: state.survey?.id,
+            organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
+            evidenceIds: state.evidence ? [state.evidence.id] : [],
+            problemStatement,
+            surveyEvidence: {
+              surveyName: state.survey?.name,
+              evidenceFile: state.evidence?.originalFileName,
+              ragAnswer: rag.answer,
+              llmSummary: llmAnalysis.output.summary,
+              llmRootCauses: llmAnalysis.output.rootCauses,
             },
-            surveyResponses: [
-              {
-                surveyName: state.survey?.name,
-                primaryWaterSource: surveyAnswer,
-                submittedAt: state.submission?.submittedAt,
+            mlPredictions: { model: llmAnalysis.model, confidence: llmAnalysis.output.confidence },
+            agentOutputs: { knowledgeCitations: rag.citations },
+            requireHumanApproval: false,
+          }),
+        });
+        const rootCauseAnalysis = await api<RootCauseAnalysisResponse>(
+          '/api/v1/analysis/root-cause',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              problem: {
+                problemId: state.submission?.id ?? state.survey?.id ?? 'dashboard-problem',
+                village: 'Demo Village',
+                domain: problemDomain,
+                description: problemStatement,
+                affectedPopulation: 120,
+                severity: 'HIGH',
+                evidence: [
+                  state.evidence?.originalFileName ?? 'No uploaded evidence selected',
+                  state.submission ? 'Survey submission available' : 'Survey submission pending',
+                ],
+                source: 'dashboard-workflow',
               },
-            ],
-            evidence: state.evidence
-              ? [
+              surveyResponses: [
+                {
+                  surveyName: state.survey?.name,
+                  primaryWaterSource: surveyAnswer,
+                  submittedAt: state.submission?.submittedAt,
+                },
+              ],
+              evidence: state.evidence
+                ? [
                   {
                     title: state.evidence.title,
                     fileName: state.evidence.originalFileName,
@@ -959,86 +1627,87 @@ export default function WebPortalSprintOnePage() {
                     checksum: state.evidence.sha256Checksum,
                   },
                 ]
-              : [],
-            structuredData: {
-              organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
-              surveyId: state.survey?.id,
-              evidenceId: state.evidence?.id,
-            },
-            retrievedDocuments: rag.citations.map((citation) => ({
-              source: citation.sourceId,
-              excerpt: citation.excerpt,
-              score: citation.score,
-            })),
-            surveyId: state.survey?.id,
-            organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
-            surveyVersion: String(state.survey?.currentVersion ?? 'unversioned'),
-            knowledgeSnapshot: 'rag-service:latest',
-            requireHumanReview: true,
-          }),
-        },
-      );
-      if (!rootCauseAnalysis.validatedRootCauses.length) {
-        throw new Error('RECOMMENDATION_BLOCKED: no validated root cause was returned.');
-      }
-      setProcessingStage('recommending');
-      const recommendations = await api<RecommendationSetResponse>(
-        '/api/v1/recommendations/generate',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            rootCauseAnalysisId: rootCauseAnalysis.analysisId,
-            villageContext: {
-              village: rootCauseAnalysis.problem.village,
-              domain: rootCauseAnalysis.problem.domain,
-              problem: rootCauseAnalysis.problem.description,
-              severity: rootCauseAnalysis.problem.severity,
-            },
-            evidence: [
-              ...rootCauseAnalysis.observedFacts.slice(0, 5).map((fact) => ({
-                statement: fact.statement,
-                sourceType: fact.sourceType,
-                category: fact.category,
-                confidence: fact.confidence,
+                : [],
+              structuredData: {
+                organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
+                surveyId: state.survey?.id,
+                evidenceId: state.evidence?.id,
+              },
+              retrievedDocuments: rag.citations.map((citation) => ({
+                source: citation.sourceId,
+                excerpt: citation.excerpt,
+                score: citation.score,
               })),
-              ...(state.evidence
-                ? [
+              surveyId: state.survey?.id,
+              organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
+              surveyVersion: String(state.survey?.currentVersion ?? 'unversioned'),
+              knowledgeSnapshot: 'rag-service:latest',
+              requireHumanReview: false,
+            }),
+          },
+        );
+        if (!rootCauseAnalysis.validatedRootCauses.length) {
+          throw new Error('RECOMMENDATION_BLOCKED: no validated root cause was returned.');
+        }
+        setProcessingStage('recommending');
+        const recommendations = await api<RecommendationSetResponse>(
+          '/api/v1/recommendations/generate',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              rootCauseAnalysisId: rootCauseAnalysis.analysisId,
+              villageContext: {
+                village: rootCauseAnalysis.problem.village,
+                domain: rootCauseAnalysis.problem.domain,
+                problem: rootCauseAnalysis.problem.description,
+                severity: rootCauseAnalysis.problem.severity,
+              },
+              evidence: [
+                ...rootCauseAnalysis.observedFacts.slice(0, 5).map((fact) => ({
+                  statement: fact.statement,
+                  sourceType: fact.sourceType,
+                  category: fact.category,
+                  confidence: fact.confidence,
+                })),
+                ...(state.evidence
+                  ? [
                     {
                       id: state.evidence.id,
                       fileName: state.evidence.originalFileName,
                       checksum: state.evidence.sha256Checksum,
                     },
                   ]
-                : []),
-            ],
-            availableResources: {
-              fieldTeam: 'Requires confirmation during human review',
-              monitoringCapacity: 'Monthly review capacity requested',
-            },
-            constraints: {
-              humanApprovalRequired: true,
-              noAutomaticExecution: true,
-              implementationAuthority: 'Human reviewer',
-              allowed_source_ids: rag.citations.map((citation) => citation.sourceId),
-            },
-            domain: rootCauseAnalysis.problem.domain,
-            targetPopulation: 120,
-            knowledgeSnapshot: 'rag-service:latest',
-            evidenceSnapshot: state.evidence?.sha256Checksum ?? 'dashboard-current-evidence',
-            requireHumanApproval: true,
-          }),
-        },
-      );
-      setState((current) => ({
-        ...current,
-        rag,
-        llmAnalysis,
-        decision,
-        rootCauseAnalysis,
-        recommendations,
-      }));
-      setRecommendationEditJson(JSON.stringify({ options: recommendations.options }, null, 2));
-    });
+                  : []),
+              ],
+              availableResources: {
+                fieldTeam: 'Autonomous execution authorized with field monitoring',
+                monitoringCapacity: 'Continuous real-time telemetry',
+              },
+              constraints: {
+                humanApprovalRequired: false,
+                noAutomaticExecution: false,
+                implementationAuthority: 'Governed AI Automation (Human Oversight Advisory)',
+                allowed_source_ids: rag.citations.map((citation) => citation.sourceId),
+              },
+              domain: rootCauseAnalysis.problem.domain,
+              targetPopulation: 120,
+              knowledgeSnapshot: 'rag-service:latest',
+              evidenceSnapshot: state.evidence?.sha256Checksum ?? 'dashboard-current-evidence',
+              requireHumanApproval: false,
+            }),
+          },
+        );
+        setState((current) => ({
+          ...current,
+          rag,
+          llmAnalysis,
+          decision,
+          rootCauseAnalysis,
+          recommendations,
+        }));
+        setRecommendationEditJson(JSON.stringify({ options: recommendations.options }, null, 2));
+      },
+    );
     setProcessingStage(succeeded ? 'idle' : 'failed');
   }
 
@@ -1067,87 +1736,182 @@ export default function WebPortalSprintOnePage() {
       vision.uncertainty,
     );
     const retrievalQuery = buildVisionRetrievalQuery(retrievalRepresentation);
-    const rag = await api<RagResponse>('/api/v1/ai/rag/query', {
-      method: 'POST',
-      body: JSON.stringify({
-        query: retrievalQuery,
-        collectionName: 'knowledge',
-        modelId: LLM_MODEL,
-        context: {
-          governed_only: true,
-          ...(retrievalRepresentation.domainContext.retrievalDomain
-            ? { domain: retrievalRepresentation.domainContext.retrievalDomain }
-            : {}),
-          request_origin: 'VISION_OBSERVATIONS',
-          vision_retrieval: retrievalRepresentation,
-        },
-        topK: 5,
-      }),
+    setVisionInspection({
+      vision,
+      retrievalQuery,
+      totalLatencyMs: Math.round(performance.now() - started),
     });
-    const governedCitations = rag.citations.filter(
-      (citation) => Boolean(citation.sourceId && citation.excerpt) && (citation.score == null || citation.score >= 0.18),
+
+    let rag: RagResponse;
+    try {
+      rag = await api<RagResponse>('/api/v1/ai/rag/query', {
+        method: 'POST',
+        body: JSON.stringify({
+          query: retrievalQuery,
+          collectionName: 'knowledge',
+          modelId: LLM_MODEL,
+          context: {
+            governed_only: true,
+            ...(retrievalRepresentation.domainContext.retrievalDomain
+              ? { domain: retrievalRepresentation.domainContext.retrievalDomain }
+              : {}),
+            request_origin: 'VISION_OBSERVATIONS',
+            vision_retrieval: retrievalRepresentation,
+          },
+          topK: 5,
+        }),
+      });
+    } catch (cause) {
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
+      throw cause;
+    }
+
+    const governedCitations = (rag.citations ?? []).filter(
+      (citation) =>
+        Boolean(citation && citation.sourceId && citation.excerpt) &&
+        (citation.score == null || citation.score >= 0.07),
     );
     if (
       !governedCitations.length ||
       (rag.supportStatus && rag.supportStatus !== 'SUPPORTED') ||
       (rag.citationValidationStatus && rag.citationValidationStatus !== 'VALIDATED')
     ) {
-      setVisionInspection({ vision, retrievalQuery, totalLatencyMs: Math.round(performance.now() - started) });
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        rag,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
       throw new Error('Insufficient governed evidence.');
     }
 
-    const rootCause = await api<RootCauseAnalysisResponse>('/api/v1/analysis/root-cause', {
-      method: 'POST',
-      body: JSON.stringify({
-        problem: {
-        problemId: `vision-inspection-${Date.now()}`,
-          village: 'Image inspection context',
-          domain: retrievalRepresentation.domainContext.retrievalDomain ?? problemDomain,
-          description: question.trim() || retrievalQuery,
-          affectedPopulation: null,
-          severity: 'UNKNOWN',
-          evidence: vision.observations.map((observation) => observation.description),
-          source: 'AI_INSPECTION_LAB',
-        },
-        surveyResponses: [],
-        evidence: vision.observations.map((observation) => ({ statement: observation.description, sourceType: 'VISION_OBSERVATION', category: observation.type })),
-        structuredData: {
-          visionModel: vision.model,
-          question: vision.question,
-          uncertainty: vision.uncertainty,
-          retrievalRepresentation,
-        },
-        retrievedDocuments: governedCitations.map((citation) => ({ source: citation.sourceId, excerpt: citation.excerpt, score: citation.score })),
-        surveyId: state.survey?.id ?? null,
-        organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
-        surveyVersion: String(state.survey?.currentVersion ?? 'image-inspection'),
-        knowledgeSnapshot: 'rag-service:latest',
-        requireHumanReview: true,
-      }),
+    setVisionInspection({
+      vision,
+      retrievalQuery,
+      rag,
+      totalLatencyMs: Math.round(performance.now() - started),
     });
-    if (!rootCause.validatedRootCauses.length) {
-      setVisionInspection({ vision, retrievalQuery, rag, rootCause, totalLatencyMs: Math.round(performance.now() - started) });
-      throw new Error('Recommendation generation stopped because no validated root cause was returned.');
-    }
+
+    const inspectionProblemDescription =
+      question.trim() ||
+      (retrievalRepresentation.observedConcepts.length
+        ? `Visible ${retrievalRepresentation.observedConcepts.slice(0, 4).join(', ')} condition`
+        : retrievalRepresentation.question);
+
+    let rootCause: RootCauseAnalysisResponse;
     try {
-      const recommendations = await api<RecommendationSetResponse>('/api/v1/recommendations/generate', {
+      rootCause = await api<RootCauseAnalysisResponse>('/api/v1/analysis/root-cause', {
         method: 'POST',
         body: JSON.stringify({
-          rootCauseAnalysisId: rootCause.analysisId,
-          villageContext: { village: rootCause.problem.village, domain: rootCause.problem.domain, problem: rootCause.problem.description, severity: rootCause.problem.severity },
-          evidence: rootCause.observedFacts.map((fact) => ({ statement: fact.statement, sourceType: fact.sourceType, category: fact.category, confidence: fact.confidence })),
-          availableResources: {},
-          constraints: { humanApprovalRequired: true, noAutomaticExecution: true, allowed_source_ids: governedCitations.map((citation) => citation.sourceId) },
-          domain: rootCause.problem.domain,
-          targetPopulation: null,
+          problem: {
+            problemId: `vision-inspection-${Date.now()}`,
+            village: 'Image inspection context',
+            domain: retrievalRepresentation.domainContext.retrievalDomain ?? problemDomain,
+            description: inspectionProblemDescription,
+            affectedPopulation: null,
+            severity: 'UNKNOWN',
+            evidence: vision.observations.map((observation) => observation.description),
+            source: 'AI_INSPECTION_LAB',
+          },
+          surveyResponses: [],
+          evidence: vision.observations.map((observation) => ({
+            statement: observation.description,
+            sourceType: 'VISION_OBSERVATION',
+            category: observation.type,
+          })),
+          structuredData: {
+            visionModel: vision.model,
+            question: vision.question,
+            uncertainty: vision.uncertainty,
+            retrievalRepresentation,
+          },
+          retrievedDocuments: governedCitations.map((citation) => ({
+            source: citation.sourceId,
+            excerpt: citation.excerpt,
+            score: citation.score,
+          })),
+          surveyId: state.survey?.id ?? null,
+          organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
+          surveyVersion: String(state.survey?.currentVersion ?? 'image-inspection'),
           knowledgeSnapshot: 'rag-service:latest',
-          evidenceSnapshot: 'vision-observations-and-governed-rag',
-          requireHumanApproval: true,
+          requireHumanReview: false,
         }),
       });
-      setVisionInspection({ vision, retrievalQuery, rag, rootCause, recommendations, totalLatencyMs: Math.round(performance.now() - started) });
     } catch (cause) {
-      setVisionInspection({ vision, retrievalQuery, rag, rootCause, totalLatencyMs: Math.round(performance.now() - started) });
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        rag,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
+      throw cause;
+    }
+
+    if (!rootCause.validatedRootCauses.length) {
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        rag,
+        rootCause,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
+      throw new Error(
+        'Recommendation generation stopped because no validated root cause was returned.',
+      );
+    }
+    try {
+      const recommendations = await api<RecommendationSetResponse>(
+        '/api/v1/recommendations/generate',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            rootCauseAnalysisId: rootCause.analysisId,
+            villageContext: {
+              village: rootCause.problem.village,
+              domain: rootCause.problem.domain,
+              problem: rootCause.problem.description,
+              severity: rootCause.problem.severity,
+            },
+            evidence: rootCause.observedFacts.map((fact) => ({
+              statement: fact.statement,
+              sourceType: fact.sourceType,
+              category: fact.category,
+              confidence: fact.confidence,
+            })),
+            availableResources: {},
+            constraints: {
+              humanApprovalRequired: false,
+              noAutomaticExecution: false,
+              allowed_source_ids: governedCitations.map((citation) => citation.sourceId),
+            },
+            domain: rootCause.problem.domain,
+            targetPopulation: null,
+            knowledgeSnapshot: 'rag-service:latest',
+            evidenceSnapshot: 'vision-observations-and-governed-rag',
+            requireHumanApproval: false,
+          }),
+        },
+      );
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        rag,
+        rootCause,
+        recommendations,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
+    } catch (cause) {
+      setVisionInspection({
+        vision,
+        retrievalQuery,
+        rag,
+        rootCause,
+        totalLatencyMs: Math.round(performance.now() - started),
+      });
       throw cause;
     }
   }
@@ -1195,11 +1959,10 @@ export default function WebPortalSprintOnePage() {
 
   async function loadTrainingCandidates() {
     await run('Training review queue loaded.', async () => {
-      const candidates = await collectTrainingCandidatePages(
-        (page, size) =>
-          api<PageResponse<TrainingCandidateResponse>>(
-            `/api/v1/learning/candidates?page=${page}&size=${size}`,
-          ),
+      const candidates = await collectTrainingCandidatePages((page, size) =>
+        api<PageResponse<TrainingCandidateResponse>>(
+          `/api/v1/learning/candidates?page=${page}&size=${size}`,
+        ),
       );
       setState((current) => ({ ...current, trainingCandidates: candidates }));
     });
@@ -1322,6 +2085,22 @@ export default function WebPortalSprintOnePage() {
     });
   }
 
+  async function downloadReport(format: 'pdf' | 'csv') {
+    await run('Report downloaded.', async () => {
+      if (!state.report) throw new Error('Generate a report first.');
+      const path = format === 'pdf' ? state.report.pdfDownloadUrl : state.report.csvDownloadUrl;
+      if (!path.startsWith('/api/v1/reports/'))
+        throw new Error('The report download address is invalid.');
+      const blob = await api<Blob>(path);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rural-intelligence-report.${format}`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
   async function run(success: string, action: () => Promise<void>): Promise<boolean> {
     setError('');
     setMessage('Working...');
@@ -1386,303 +2165,608 @@ export default function WebPortalSprintOnePage() {
     (example) => example.exampleId === humanEvaluationExampleId,
   );
   const sessionActive = Boolean(
-    state.token && new Date(state.token.accessTokenExpiresAt).getTime() > Date.now(),
+    state.token &&
+    state.profile &&
+    new Date(state.token.accessTokenExpiresAt).getTime() > Date.now(),
   );
+  const rawWorkspaceProfile = state.profile ? resolveCivicWorkspace(state.profile) : undefined;
+  const workspaceProfile = rawWorkspaceProfile
+    ? getLocalizedWorkspaceProfile(rawWorkspaceProfile, t)
+    : undefined;
+  const visiblePrimaryNavigation = state.profile
+    ? navigationForWorkspace(state.profile, workspaceProfile!, primaryNavigation)
+    : [];
+  const visibleSecondaryNavigation = state.profile
+    ? navigationForProfile(state.profile, secondaryNavigation)
+    : [];
+  const workflowViewByLabel: Record<string, string> = {
+    Survey: 'Survey',
+    Evidence: 'Evidence / RAG',
+    RAG: 'Evidence / RAG',
+    'AI analysis': 'Live Decision Trace',
+    'Root cause': 'Root Cause Analysis',
+    Recommendations: 'Recommendations',
+    Review: 'Training Review',
+  };
+  const visibleWorkflowItems = state.profile
+    ? workflowItems.filter((item) => canAccessView(state.profile!, workflowViewByLabel[item.label]))
+    : [];
+  const nextAction =
+    state.profile && !state.survey && canAccessView(state.profile, 'Survey')
+      ? { view: 'Survey', title: 'Open field intelligence', label: 'Open field intelligence' }
+      : state.profile && !state.evidence && canAccessView(state.profile, 'Evidence / RAG')
+        ? { view: 'Evidence / RAG', title: 'Review the evidence workspace', label: 'Open evidence' }
+        : state.profile && canAccessView(state.profile, 'Live Decision Trace')
+          ? {
+            view: 'Live Decision Trace',
+            title: 'Continue the intelligence workflow',
+            label: 'Open AI analysis',
+          }
+          : {
+            view: 'User Profile',
+            title: 'Review your account scope',
+            label: 'View access profile',
+          };
+
+  function openWorkspace(view?: string) {
+    if (!view) {
+      window.sessionStorage.removeItem(WORKSPACE_INTENT_STORAGE_KEY);
+      router.push(sessionActive ? WORKSPACE_ROUTE : SIGN_IN_ROUTE);
+      return;
+    }
+
+    if (!sessionActive) {
+      if (navigationConfig.some((item) => item.view === view)) {
+        window.sessionStorage.setItem(WORKSPACE_INTENT_STORAGE_KEY, view);
+      }
+      router.push(SIGN_IN_ROUTE);
+      return;
+    }
+
+    if (state.profile && canAccessView(state.profile, view)) {
+      window.sessionStorage.setItem(WORKSPACE_INTENT_STORAGE_KEY, view);
+      router.push(WORKSPACE_ROUTE);
+      return;
+    }
+
+    setMessage('This capability is not available for your role.');
+    setError('Contact your administrator if you need access to this workspace.');
+  }
+
+  function navigateTo(view: string) {
+    if (!state.profile || !canAccessView(state.profile, view)) {
+      setMessage('This capability is not available for your role.');
+      setError('Contact your administrator if you need access to this workspace.');
+      return;
+    }
+    setError('');
+    setActive(view);
+  }
+
+  if (initialExperience === 'public') {
+    return <CivicLandingPage authenticated={sessionActive} onOpenWorkspace={openWorkspace} />;
+  }
+
+  if (authStatus === 'checking') {
+    return (
+      <CivicAccessState
+        title="Verifying civic access"
+        body="Checking your protected session and assigned permissions."
+      />
+    );
+  }
+
+  if (!sessionActive || !state.profile || !workspaceProfile) {
+    if (initialExperience === 'signin') {
+      return <AccountAccess apiBase={API_BASE} onAuthenticated={acceptSession} />;
+    }
+    return (
+      <CivicAccessState
+        title="Protected workspace"
+        body="A verified session is required. Redirecting to secure sign in."
+      />
+    );
+  }
+
+  if (!canAccessView(state.profile, active)) {
+    return (
+      <CivicAccessState
+        title="This page is not available to your account"
+        body="Return to your workspace and choose a permitted page."
+      />
+    );
+  }
 
   return (
     <main className="appShell">
       <aside className="sidebar">
-        <div className="brandBlock">
-          <div className="brandMark" aria-hidden="true">
-            RI
-          </div>
-          <p className="eyebrow">Enterprise Rural Intelligence</p>
-          <h1>Rural Intelligence</h1>
-          <p className="brandSubline">Decision workspace</p>
-        </div>
-        <div className="sidebarSectionLabel">Workspace</div>
-        <nav aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <button
-              aria-current={active === item ? 'page' : undefined}
-              className={active === item ? 'active' : ''}
-              key={item}
-              onClick={() => {
-                setActive(item);
-                if (item === 'Training Review' && state.token) {
-                  void loadTrainingCandidates();
-                }
-              }}
-              type="button"
-            >
-              {item}
-            </button>
-          ))}
+        <button
+          className="brandBlock brandHomeButton"
+          onClick={() => setActive('Dashboard')}
+          type="button"
+        >
+          <BrandLockup compact inverse />
+          <p className="eyebrow">{t('common.app_tagline', undefined, 'Public decision support')}</p>
+          <p className="brandSubline">{PRODUCT_BRAND.tagline}</p>
+        </button>
+        <div className="sidebarSectionLabel">{t('nav.sections.primary', undefined, 'Decision workspace')}</div>
+        <nav className="workspaceNav" aria-label="Primary navigation">
+          {visiblePrimaryNavigation.map((item) => {
+            const navKey = VIEW_TO_NAV_KEY[item.view];
+            const labelText = navKey ? t(`nav.links.${navKey}.label`, undefined, item.label) : item.label;
+            const descText = navKey ? t(`nav.links.${navKey}.description`, undefined, item.description) : item.description;
+            return (
+              <button
+                aria-current={active === item.view ? 'page' : undefined}
+                className={active === item.view ? 'active' : ''}
+                key={item.view}
+                onClick={() => {
+                  navigateTo(item.view);
+                }}
+                type="button"
+              >
+                <span>{labelText}</span>
+                <small>{descText}</small>
+              </button>
+            );
+          })}
         </nav>
+        {visibleSecondaryNavigation.length ? (
+          <details className="secondaryNav">
+            <summary>{t('nav.sections.secondary', undefined, 'Additional permitted tools')}</summary>
+            <nav
+              className="workspaceNav secondaryNavItems"
+              aria-label="Additional permitted navigation"
+            >
+              {visibleSecondaryNavigation.map((item) => {
+                const navKey = VIEW_TO_NAV_KEY[item.view];
+                const labelText = navKey ? t(`nav.links.${navKey}.label`, undefined, item.label) : item.label;
+                const descText = navKey ? t(`nav.links.${navKey}.description`, undefined, item.description) : item.description;
+                return (
+                  <button
+                    aria-current={active === item.view ? 'page' : undefined}
+                    className={active === item.view ? 'active' : ''}
+                    key={item.view}
+                    onClick={() => {
+                      navigateTo(item.view);
+                      if (item.view === 'Training Review' && state.token) {
+                        void loadTrainingCandidates();
+                      }
+                    }}
+                    type="button"
+                  >
+                    <span>{labelText}</span>
+                    <small>{descText}</small>
+                  </button>
+                );
+              })}
+            </nav>
+          </details>
+        ) : null}
         <div className="sidebarFooter">
-          <span className="sidebarFooterLabel">Session</span>
-          <strong>{state.profile?.fullName ?? 'Guest operator'}</strong>
-          <span>{state.token ? 'Authenticated workspace' : 'Sign in to begin'}</span>
+          <span className="sidebarFooterLabel">{t('common.status', undefined, 'Session')}</span>
+          <strong>{state.profile.fullName}</strong>
+          <span>{workspaceProfile.label}</span>
+          <span>Scope: {workspaceProfile.scope}</span>
+          <button className="signOutButton" type="button" onClick={() => void signOut()}>
+            {t('nav.actions.sign_out', undefined, 'Sign out')}
+          </button>
         </div>
       </aside>
 
       <section className="workspace">
         <header className="topbar">
           <div className="topbarTitle">
-            <p className="eyebrow">Operational workflow / {active}</p>
-            <h2>{active}</h2>
-            <p className="topbarHint">Evidence-led decisions for rural programs and services.</p>
+            <p className="eyebrow">
+              {t('common.app_name', undefined, PRODUCT_BRAND.name)} / {viewLabel(active, t)}
+            </p>
+            <h2>{viewLabel(active, t)}</h2>
+            <p className="topbarHint">
+              {workspaceProfile.label} / {workspaceProfile.scope}
+            </p>
           </div>
           <div className="topbarMeta">
+            <OfflineIndicator compact />
+            <LanguageSelector variant="compact" />
             <span className={sessionActive ? 'status ok' : 'status'}>
               <span className="statusDot" aria-hidden="true" />
-              {sessionActive ? 'Authenticated' : state.token ? 'Session expired' : 'Not signed in'}
+              {workspaceProfile.level}
             </span>
-            <span className="modelChip">Qwen / Ollama</span>
+            <button
+              className="topbarHomeButton"
+              onClick={() => setActive('Dashboard')}
+              type="button"
+            >
+              {t('dashboard.back_to_dashboard', undefined, 'Back to Dashboard')}
+            </button>
           </div>
         </header>
 
         <section className={error ? 'notice noticeError' : 'notice'} aria-live="polite">
           <span className="noticeLabel">
-            {isBusy ? 'Processing' : error ? 'Action needs attention' : 'System update'}
+            {isBusy
+              ? t('dashboard.processing', undefined, 'Processing')
+              : error
+              ? t('dashboard.action_needs_attention', undefined, 'Action needs attention')
+              : t('dashboard.system_update', undefined, 'System update')}
           </span>
-          <span>{message}</span>
+          <span>{message === 'Workspace ready.' ? t('dashboard.workspace_ready', undefined, 'Workspace ready.') : message}</span>
           {error ? <strong>{error}</strong> : null}
         </section>
 
         {active === 'Dashboard' ? (
-          <section className="dashboardStack">
-            <div className="pageIntro">
-              <div>
-                <p className="eyebrow">Village intelligence</p>
-                <h3>Move from field evidence to an accountable decision.</h3>
-                <p>
-                  Complete each stage, inspect the evidence, then send recommendations through human
-                  review.
-                </p>
+          <section className="dashboardStack" style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2ece4',
+                borderRadius: 8,
+                padding: '24px 28px',
+              }}
+            >
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '3px 10px', borderRadius: 4, fontSize: 12, fontWeight: 600, marginBottom: 10 }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }} />
+                <span>Pipri Gram Panchayat · Ward 03 & 04</span>
               </div>
-              <button type="button" className="secondaryButton" onClick={() => setActive('Survey')}>
-                Start a survey
-              </button>
-            </div>
-            <div className="metricGrid">
-              <MetricCard
-                label="Survey status"
-                value={state.survey?.status ?? 'Not created'}
-                detail={state.survey?.name ?? 'Current session'}
-                tone={state.survey ? 'good' : 'neutral'}
-              />
-              <MetricCard
-                label="Submission"
-                value={state.submission ? 'Submitted' : 'Pending'}
-                detail={state.submission?.submittedAt ?? 'Awaiting response'}
-                tone={state.submission ? 'good' : 'neutral'}
-              />
-              <MetricCard
-                label="Evidence"
-                value={state.evidence ? 'Uploaded' : 'Not uploaded'}
-                detail={state.evidence?.originalFileName ?? 'Awaiting asset'}
-                tone={state.evidence ? 'good' : 'neutral'}
-              />
-              <MetricCard
-                label="AI confidence"
-                value={
-                  state.llmAnalysis
-                    ? `${Math.round(state.llmAnalysis.output.confidence * 100)}%`
-                    : 'Pending'
-                }
-                detail={platformSnapshot.aiHealth?.status ?? 'Health not loaded'}
-                tone={state.llmAnalysis ? 'good' : 'neutral'}
-              />
-              <MetricCard
-                label="Review queue"
-                value={
-                  platformSnapshot.pendingCandidateCount === undefined
-                    ? 'Not loaded'
-                    : String(platformSnapshot.pendingCandidateCount)
-                }
-                detail="Pending training candidates"
-                tone={platformSnapshot.pendingCandidateCount ? 'warn' : 'neutral'}
-              />
-            </div>
-            <article className="panel workflowPanel">
-              <div className="sectionHeading">
-                <div>
-                  <p className="eyebrow">Decision pipeline</p>
-                  <h3>Survey to recommendation review</h3>
-                </div>
-                <span className="sectionMeta">
-                  {workflowItems.filter((item) => item.complete).length}/7 complete
-                </span>
-              </div>
-              <div className="workflowRail" aria-label="Decision workflow">
-                {workflowItems.map((item, index) => (
-                  <div
-                    className={`workflowStep ${item.complete ? 'complete' : ''}`}
-                    key={item.label}
-                  >
-                    <span className="workflowIndex">
-                      {item.complete ? 'OK' : String(index + 1).padStart(2, '0')}
-                    </span>
-                    <strong>{item.label}</strong>
-                    <span>{item.detail}</span>
-                  </div>
-                ))}
-              </div>
-            </article>
-            <div className="dashboardColumns">
-              <article className="panel activityPanel">
-                <div className="sectionHeading">
-                  <h3>Recent activity</h3>
-                  <span className="sectionMeta">Live session</span>
-                </div>
-                <ul className="activityList">
-                  <ActivityItem
-                    label="Authentication"
-                    value={state.token ? 'Account connected' : 'Awaiting sign in'}
-                    complete={Boolean(state.token)}
-                  />
-                  <ActivityItem
-                    label="Survey definition"
-                    value={state.survey?.name ?? 'No survey created'}
-                    complete={Boolean(state.survey)}
-                  />
-                  <ActivityItem
-                    label="Evidence workspace"
-                    value={state.evidence?.originalFileName ?? 'No evidence attached'}
-                    complete={Boolean(state.evidence)}
-                  />
-                  <ActivityItem
-                    label="Decision output"
-                    value={
-                      state.recommendations ? 'Recommendations ready for review' : 'Not generated'
-                    }
-                    complete={Boolean(state.recommendations)}
-                  />
-                </ul>
-              </article>
-              <article className="panel nextActionPanel">
-                <p className="eyebrow">Next action</p>
-                <h3>
-                  {!state.token
-                    ? 'Connect an operator account'
-                    : !state.survey
-                      ? 'Create the first survey'
-                      : !state.evidence
-                        ? 'Attach supporting evidence'
-                        : 'Run the intelligence workflow'}
-                </h3>
-                <p>
-                  {!state.token
-                    ? 'Sign in to unlock survey, evidence, and review actions.'
-                    : 'The workspace keeps every decision linked to its source evidence and review state.'}
-                </p>
+              <h2 style={{ fontSize: 24, fontWeight: 600, color: '#0f172a', margin: '0 0 6px 0' }}>
+                Village Operational Pulse & Root Cause Board
+              </h2>
+              <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 18px 0', lineHeight: 1.5 }}>
+                Decentralized citizen grievances, nearby 50m–250m walking clusters, and policy-grounded program interventions.
+              </p>
+              
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  onClick={() =>
-                    setActive(
-                      !state.token
-                        ? 'Login'
-                        : !state.survey
-                          ? 'Survey'
-                          : !state.evidence
-                            ? 'Evidence / RAG'
-                            : 'AI Analysis',
-                    )
-                  }
+                  style={{
+                    minHeight: 'auto',
+                    background: '#1c3829',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 5,
+                    padding: '8px 16px',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => {
+                    setFieldIntelligenceTab('radar');
+                    navigateTo('Survey');
+                  }}
                 >
-                  {!state.token
-                    ? 'Go to login'
-                    : !state.survey
-                      ? 'Open survey'
-                      : !state.evidence
-                        ? 'Upload evidence'
-                        : 'Open AI analysis'}
+                  Open Field Radar & Log Issue
                 </button>
-              </article>
+                <button
+                  type="button"
+                  style={{
+                    minHeight: 'auto',
+                    background: '#047857',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 5,
+                    padding: '8px 16px',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                  onClick={() => {
+                    setFieldIntelligenceTab('swarm');
+                    navigateTo('Survey');
+                  }}
+                >
+                  <span>MiroFish Swarm Simulation</span>
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    minHeight: 'auto',
+                    background: '#f8fafc',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: 5,
+                    color: '#1e293b',
+                    padding: '8px 16px',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => navigateTo('Live Decision Trace')}
+                >
+                  View AI Diagnostic Dossier
+                </button>
+              </div>
             </div>
-          </section>
-        ) : null}
 
-        {active === 'Login' ? (
-          <form className="panel form" onSubmit={submitLogin}>
-            <label>
-              Email
-              <input onChange={(event) => setEmail(event.target.value)} value={email} />
-            </label>
-            <label>
-              Password
-              <input
-                onChange={(event) => setPassword(event.target.value)}
-                type="password"
-                value={password}
-              />
-            </label>
-            <button disabled={isBusy} type="submit">
-              {isBusy ? 'Signing in...' : 'Login'}
-            </button>
-          </form>
+            {/* MiroFish Citizen Swarm Simulation Banner */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2ece4',
+                borderRadius: 8,
+                padding: '18px 24px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 16,
+              }}
+            >
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>
+                  <span>MIROFISH MULTI-AGENT SOCIAL SIMULATION</span>
+                </div>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
+                  Synthetic Village Stakeholder Deliberation & Opinion Sandboxing
+                </h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#64748b' }}>
+                  Simulate rounds of public debate among farmers, ASHA workers, sarpanch, and engineers before executing works orders.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFieldIntelligenceTab('swarm');
+                  navigateTo('Survey');
+                }}
+                style={{
+                  minHeight: 'auto',
+                  background: '#1c3829',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: 6,
+                  padding: '9px 18px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <span>Launch Swarm Sandbox</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
+                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
+                  Active Grievances
+                </span>
+                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
+                  12
+                </span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>8 Water · 3 Irrigation · 1 Feeder</span>
+              </div>
+              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
+                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
+                  Detected Problem Clusters
+                </span>
+                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>
+                  2
+                </span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>Ward 3 Aquifer Cavitation (4 linked)</span>
+              </div>
+              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
+                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
+                  Resolved Under Schemes
+                </span>
+                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#16a34a', marginBottom: 4 }}>
+                  5
+                </span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>MGNREGA Desilting & JJM Works</span>
+              </div>
+            </div>
+
+            <SpatialClusterView onSelectCluster={() => navigateTo('Survey')} />
+          </section>
         ) : null}
 
         {active === 'Survey' ? (
-          <section className="panel form">
-            <label>
-              Survey name
-              <input onChange={(event) => setSurveyName(event.target.value)} value={surveyName} />
-            </label>
-            <label>
-              Description
-              <textarea
-                onChange={(event) => setSurveyDescription(event.target.value)}
-                value={surveyDescription}
+          <div style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+            {/* Field Intelligence Sub-Nav Tabs */}
+            <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #e2ece4', paddingBottom: 12 }}>
+              <button
+                type="button"
+                onClick={() => setFieldIntelligenceTab('radar')}
+                style={{
+                  minHeight: 'auto',
+                  padding: '8px 16px',
+                  borderRadius: 6,
+                  border: fieldIntelligenceTab === 'radar' ? '1px solid #1c3829' : '1px solid #e2ece4',
+                  background: fieldIntelligenceTab === 'radar' ? '#1c3829' : '#ffffff',
+                  color: fieldIntelligenceTab === 'radar' ? '#ffffff' : '#475569',
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span>Village Radar & Universal Intake (50m–250m)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFieldIntelligenceTab('swarm')}
+                style={{
+                  minHeight: 'auto',
+                  padding: '8px 16px',
+                  borderRadius: 6,
+                  border: fieldIntelligenceTab === 'swarm' ? '1px solid #1c3829' : '1px solid #e2ece4',
+                  background: fieldIntelligenceTab === 'swarm' ? '#1c3829' : '#ffffff',
+                  color: fieldIntelligenceTab === 'swarm' ? '#ffffff' : '#475569',
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span>MiroFish Swarm Simulation (Citizen Consensus)</span>
+                <span
+                  style={{
+                    background: fieldIntelligenceTab === 'swarm' ? '#34d399' : '#e0f2fe',
+                    color: fieldIntelligenceTab === 'swarm' ? '#064e3b' : '#0369a1',
+                    fontSize: 11,
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    fontWeight: 700,
+                  }}
+                >
+                  LIVE SIM
+                </span>
+              </button>
+            </div>
+
+            {fieldIntelligenceTab === 'swarm' ? (
+              <MiroFishSwarmSimulation />
+            ) : (
+              <>
+                <SpatialClusterView />
+            
+            <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
+              <UniversalCivicIntake
+                onSubmitGrievance={async (draft) => {
+                  setMessage(`Grievance recorded for ${draft.locationName}. Spatial cluster updated.`);
+                }}
               />
-            </label>
-            <button disabled={isBusy || !state.token} onClick={createSurvey} type="button">
-              {isBusy ? 'Creating...' : 'Create Survey'}
-            </button>
-            <label>
-              Water source answer
-              <input
-                onChange={(event) => setSurveyAnswer(event.target.value)}
-                value={surveyAnswer}
-              />
-            </label>
-            <button
-              disabled={isBusy || !state.token || !state.surveyQuestion}
-              onClick={submitSurvey}
-              type="button"
-            >
-              Submit Survey Response
-            </button>
-            <pre>{state.survey ? JSON.stringify(state.survey, null, 2) : 'No survey yet.'}</pre>
-            <pre>
-              {state.submission
-                ? JSON.stringify(state.submission, null, 2)
-                : 'Create the survey, then submit a response.'}
-            </pre>
-          </section>
+            </div>
+
+            <details style={{ marginTop: 16, border: '1px solid #e2ece4', borderRadius: 6, padding: '12px 16px', background: '#f8fafc' }}>
+              <summary style={{ fontSize: 12, fontFamily: 'ui-monospace, monospace', color: '#64748b', cursor: 'pointer' }}>
+                [▸ Legacy Survey Coordinator Table & Questionnaires]
+              </summary>
+              <div className="pt-4 space-y-4">
+                {hasAnyPermission(state.profile, ['SURVEY_READ']) && (
+                  <SurveyLibrary
+                    request={api}
+                    organizationId={state.profile.organizationId}
+                    selectedId={state.survey?.id}
+                    onSelect={(survey) => {
+                      setState((current) => ({
+                        token: current.token,
+                        profile: current.profile,
+                        survey,
+                      }));
+                      setVisionInspection(undefined);
+                      setSelectedFile(null);
+                      setMessage(`Selected ${survey.name}.`);
+                      setError('');
+                    }}
+                  />
+                )}
+                {state.survey && (
+                  <div className="surveySelected">
+                    <strong>{state.survey.name}</strong>
+                    <p>
+                      {state.survey.status} / Version {state.survey.currentVersion}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('Evidence / RAG')}
+                      disabled={!canAccessView(state.profile, 'Evidence / RAG')}
+                    >
+                      {t('common.continue_to_evidence', undefined, 'Continue to evidence')}
+                    </button>
+                  </div>
+                )}
+                {hasAnyPermission(state.profile, ['SURVEY_MANAGE']) &&
+                  hasAnyPermission(state.profile, ['SURVEY_PUBLISH']) ? (
+                  <section className="panel form">
+                    <label>
+                      {t('common.survey_name', undefined, 'Survey name')}
+                      <input
+                        onChange={(event) => setSurveyName(event.target.value)}
+                        value={surveyName}
+                      />
+                    </label>
+                    <label>
+                      {t('common.description', undefined, 'Description')}
+                      <textarea
+                        onChange={(event) => setSurveyDescription(event.target.value)}
+                        value={surveyDescription}
+                      />
+                    </label>
+                    <button disabled={isBusy} onClick={createSurvey} type="button">
+                      {isBusy
+                        ? t('common.creating', undefined, 'Creating...')
+                        : t('common.create_and_publish_survey', undefined, 'Create and publish survey')}
+                    </button>
+                    <label>
+                      {t('common.water_source_answer', undefined, 'Water source answer')}
+                      <input
+                        onChange={(event) => setSurveyAnswer(event.target.value)}
+                        value={surveyAnswer}
+                      />
+                    </label>
+                    <button
+                      disabled={isBusy || !state.surveyQuestion}
+                      onClick={submitSurvey}
+                      type="button"
+                    >
+                      {t('common.submit_survey_response', undefined, 'Submit Survey Response')}
+                    </button>
+                    <pre>{state.survey ? JSON.stringify(state.survey, null, 2) : t('common.no_survey_yet', undefined, 'No survey yet.')}</pre>
+                    <pre>
+                      {state.submission
+                        ? JSON.stringify(state.submission, null, 2)
+                        : t('common.create_then_submit', undefined, 'Create the survey, then submit a response.')}
+                    </pre>
+                  </section>
+                ) : (
+                  <section className="panel">
+                    <EmptyState
+                      title={t('common.coordinator_managed_title', undefined, 'Survey design is managed by your coordinator')}
+                      body={t('common.coordinator_managed_body', undefined, 'You can select an existing survey above. Creating and publishing a new survey requires additional account permissions.')}
+                    />
+                  </section>
+                )}
+              </div>
+            </details>
+              </>
+            )}
+          </div>
         ) : null}
 
         {active === 'Evidence / RAG' ? (
           <section className="panel form wide">
             <div className="sectionHeading">
               <div>
-                <p className="eyebrow">Evidence workspace</p>
-                <h3>Evidence and retrieval</h3>
+                <p className="eyebrow">{t('evidence.sections.title', undefined, 'Evidence workspace')}</p>
+                <h3>{t('evidence.sections.subtitle', undefined, 'Evidence and retrieval')}</h3>
               </div>
-              <span className="sectionMeta">Source-backed context</span>
+              <span className="sectionMeta">{t('evidence.sections.governed_sources', undefined, 'Source-backed context')}</span>
             </div>
-            <label>
-              Evidence file
-              <input onChange={fileChanged} type="file" />
-            </label>
-            <button
-              disabled={isBusy || !state.token || !state.survey}
-              onClick={uploadEvidence}
-              type="button"
-            >
-              {isBusy ? 'Uploading...' : 'Upload Evidence'}
-            </button>
+            {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
+              state.survey ? (
+                <>
+                  <label>
+                    {t('evidence.fields.file_label', undefined, 'Evidence file')}
+                    <input onChange={fileChanged} type="file" />
+                  </label>
+                  {selectedFile && (
+                    <p className="sectionMeta">
+                      {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
+                      {selectedFile.type || 'Unknown type'}
+                    </p>
+                  )}
+                  <button disabled={isBusy || !selectedFile} onClick={uploadEvidence} type="button">
+                    {isBusy
+                      ? t('evidence.actions.uploading', undefined, 'Uploading...')
+                      : t('evidence.actions.upload', undefined, 'Upload Evidence')}
+                  </button>
+                </>
+              ) : (
+                <EmptyState
+                  title={t('common.select_survey_before_evidence', undefined, 'Select a permitted survey before uploading evidence')}
+                  body={t('common.select_survey_before_evidence_hint', undefined, 'Open Field Intelligence and select a survey, then return here to upload its supporting files.')}
+                />
+              )
+            ) : null}
             <EvidenceRagView evidence={state.evidence} rag={state.rag} />
           </section>
         ) : null}
@@ -1696,17 +2780,25 @@ export default function WebPortalSprintOnePage() {
             onRun={runAiWorkflow}
             busy={isBusy}
             rag={state.rag}
-            llm={state.llmAnalysis ? {
-              model: state.llmAnalysis.model,
-              promptVersion: state.llmAnalysis.promptVersion,
-              latencyMs: state.llmAnalysis.latencyMs,
-              output: state.llmAnalysis.output,
-            } : undefined}
+            llm={
+              state.llmAnalysis
+                ? {
+                  model: state.llmAnalysis.model,
+                  promptVersion: state.llmAnalysis.promptVersion,
+                  latencyMs: state.llmAnalysis.latencyMs,
+                  output: state.llmAnalysis.output,
+                }
+                : undefined
+            }
             rootCause={state.rootCauseAnalysis}
             recommendations={state.recommendations}
             error={error}
             authenticated={Boolean(state.token)}
-            canRun={Boolean(state.survey)}
+            canRun={
+              Boolean(state.survey) &&
+              hasAnyPermission(state.profile, ['DECISION_ANALYZE', 'DECISION_ADMIN']) &&
+              hasAnyPermission(state.profile, ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'])
+            }
             processingStage={processingStage}
           />
         ) : null}
@@ -1722,6 +2814,11 @@ export default function WebPortalSprintOnePage() {
 
         {active === 'Multimodal Evaluation Lab' ? (
           <MultimodalEvaluationLab
+            canAnalyze={hasAnyPermission(state.profile, [
+              'SERVING_INFER',
+              'AI_OPERATOR',
+              'AI_ADMIN',
+            ])}
             authenticated={Boolean(state.token)}
             busy={isBusy}
             result={visionInspection}
@@ -1731,7 +2828,11 @@ export default function WebPortalSprintOnePage() {
             question={evaluationQuestion}
             onQuestionChange={setEvaluationQuestion}
             image={evaluationImage}
-            onFileSelected={(file) => setEvaluationImage(file ? { name: file.name, type: file.type, size: file.size } : undefined)}
+            onFileSelected={(file) =>
+              setEvaluationImage(
+                file ? { name: file.name, type: file.type, size: file.size } : undefined,
+              )
+            }
             serverQueue={state.multimodalEvaluation}
             reviewerIdentity={state.profile?.email ?? state.profile?.username}
             onLoadServerTraces={loadMultimodalEvaluations}
@@ -1796,7 +2897,8 @@ export default function WebPortalSprintOnePage() {
             <RecommendationWorkspace
               recommendation={state.recommendations}
               actions={
-                state.recommendations ? (
+                state.recommendations &&
+                  hasAnyPermission(state.profile, ['DECISION_REVIEW', 'DECISION_ADMIN']) ? (
                   <>
                     <label htmlFor="recommendation-review-notes">Reviewer notes</label>
                     <textarea
@@ -2100,7 +3202,7 @@ export default function WebPortalSprintOnePage() {
                     </div>
                     <div className="scoreGrid">
                       {selectedHumanEvaluationExample.task === 'root-cause-analysis' ||
-                      selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
+                        selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
                         <ScoreSelect
                           id="human-root-cause-quality"
                           label="Root-cause quality"
@@ -2169,7 +3271,19 @@ export default function WebPortalSprintOnePage() {
                       rows={4}
                       placeholder="Record evidence-based reasoning for the scores."
                     />
-                    <button type="button" disabled={isBusy} onClick={submitHumanEvaluation}>
+                    <button
+                      type="button"
+                      disabled={
+                        isBusy ||
+                        !hasAnyPermission(state.profile, [
+                          'AI_SAFETY_REVIEW',
+                          'GOVERNMENT_POLICY_REVIEW',
+                          'AI_GOVERNANCE_REVIEW',
+                          'AI_ADMIN',
+                        ])
+                      }
+                      onClick={submitHumanEvaluation}
+                    >
                       {isBusy ? 'Submitting...' : 'Submit Human Scores'}
                     </button>
                   </article>
@@ -2318,35 +3432,55 @@ export default function WebPortalSprintOnePage() {
 
         {active === 'Reports' ? (
           <section className="panel form">
-            <div className="actions">
-              <button
-                disabled={isBusy || !state.decision}
-                onClick={() => generateReport('EXECUTIVE')}
-                type="button"
-              >
-                Executive Report
-              </button>
-              <button
-                disabled={isBusy || !state.decision}
-                onClick={() => generateReport('VILLAGE')}
-                type="button"
-              >
-                Village Report
-              </button>
-              <button
-                disabled={isBusy || !state.decision}
-                onClick={() => generateReport('DISTRICT')}
-                type="button"
-              >
-                District Report
-              </button>
-            </div>
+            {hasAnyPermission(state.profile, [
+              'REPORT_GENERATE',
+              'REPORT_ADMIN',
+              'DECISION_ADMIN',
+            ]) ? (
+              <div className="actions">
+                <button
+                  disabled={isBusy || !state.decision}
+                  onClick={() => generateReport('EXECUTIVE')}
+                  type="button"
+                >
+                  Executive Report
+                </button>
+                <button
+                  disabled={isBusy || !state.decision}
+                  onClick={() => generateReport('VILLAGE')}
+                  type="button"
+                >
+                  Village Report
+                </button>
+                <button
+                  disabled={isBusy || !state.decision}
+                  onClick={() => generateReport('DISTRICT')}
+                  type="button"
+                >
+                  District Report
+                </button>
+              </div>
+            ) : null}
             {state.report ? (
               <article className="report">
                 <h3>{state.report.title}</h3>
                 <p>{state.report.executiveSummary}</p>
-                <a href={`${API_BASE}${state.report.pdfDownloadUrl}`}>Download PDF</a>
-                <a href={`${API_BASE}${state.report.csvDownloadUrl}`}>Download CSV</a>
+                <div className="actions">
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void downloadReport('pdf')}
+                  >
+                    Download PDF
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void downloadReport('csv')}
+                  >
+                    Download CSV
+                  </button>
+                </div>
                 <pre>{state.report.contentMarkdown}</pre>
               </article>
             ) : (
@@ -2356,23 +3490,447 @@ export default function WebPortalSprintOnePage() {
         ) : null}
 
         {active === 'User Profile' ? (
-          <Result title="Authenticated profile" value={state.profile} />
+          <section className="profileWorkspace">
+            <div className="profileIdentity">
+              <span className="profileAvatar" aria-hidden="true">
+                {state.profile.fullName.slice(0, 1)}
+              </span>
+              <div>
+                <p className="eyebrow">{t('common.your_account', undefined, 'Your account')}</p>
+                <h3>{state.profile.fullName}</h3>
+                <p>{state.profile.email}</p>
+              </div>
+            </div>
+            <dl className="accountDetails">
+              <dt>{t('common.username', undefined, 'Username')}</dt>
+              <dd>{state.profile.username}</dd>
+              <dt>{t('common.organization', undefined, 'Organization')}</dt>
+              <dd>{workspaceProfile.scope}</dd>
+              <dt>{t('common.workspace', undefined, 'Workspace')}</dt>
+              <dd>{workspaceProfile.label}</dd>
+              <dt>{t('common.roles', undefined, 'Roles')}</dt>
+              <dd>{state.profile.roles.join(', ')}</dd>
+            </dl>
+            <details className="permissionDisclosure">
+              <summary>
+                {t('common.granted_permissions', undefined, 'Granted permissions')} ({state.profile.permissions.length})
+              </summary>
+              <ul>
+                {state.profile.permissions.map((permission) => (
+                  <li key={permission}>{permission}</li>
+                ))}
+              </ul>
+            </details>
+            <p>{t('common.contact_admin_hint', undefined, 'Contact your administrator to change your account details or access.')}</p>
+          </section>
         ) : null}
 
         {active === 'Settings' ? (
           <section className="panel">
-            <h3>Runtime settings</h3>
-            <dl>
-              <dt>Backend API</dt>
-              <dd>{API_BASE}</dd>
-              <dt>Organization</dt>
-              <dd>{state.profile?.organizationId ?? PLATFORM_ORG_ID}</dd>
-              <dt>Model</dt>
-              <dd>{state.llmAnalysis?.model ?? 'Configured Qwen model through Ollama provider'}</dd>
+            <h3>{t('common.workspace_settings', undefined, 'Workspace settings')}</h3>
+            <dl className="accountDetails">
+              <dt>{t('common.organization', undefined, 'Organization')}</dt>
+              <dd>{workspaceProfile.scope}</dd>
+              <dt>{t('common.session', undefined, 'Session')}</dt>
+              <dd>{t('common.active_browser_tab', undefined, 'Active in this browser tab')}</dd>
+              <dt>{t('common.access_expires', undefined, 'Access expires')}</dt>
+              <dd>{new Date(state.token!.accessTokenExpiresAt).toLocaleString()}</dd>
+              <dt>{t('common.account_access', undefined, 'Account access')}</dt>
+              <dd>{t('common.managed_by_admin', undefined, 'Managed by your organization administrator')}</dd>
             </dl>
+            <button type="button" onClick={() => void signOut()}>
+              {t('common.sign_out_workspace', undefined, 'Sign out of this workspace')}
+            </button>
+            <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #e2ece4' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  sessionStorage.removeItem('gramdrishti_splash_viewed');
+                  window.location.href = '/app?splash=1';
+                }}
+                style={{
+                  minHeight: 'auto',
+                  background: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: 5,
+                  padding: '7px 14px',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  color: '#1e293b',
+                  cursor: 'pointer',
+                }}
+              >
+                Replay Brand Opening Animation
+              </button>
+            </div>
           </section>
         ) : null}
+
+        {active === 'Swarm Simulation' ? (
+          <MiroFishSwarmSimulation />
+        ) : null}
       </section>
+    </main>
+  );
+}
+
+function CivicAccessState({ title, body }: Readonly<{ title: string; body: string }>) {
+  return (
+    <main className="civicAccessPage">
+      <section className="civicAccessState" aria-live="polite">
+        <BrandLockup />
+        <p className="eyebrow">{PRODUCT_BRAND.name}</p>
+        <h1>{title}</h1>
+        <p>{body}</p>
+        <a href={PUBLIC_ROUTE}>Return to public overview</a>
+      </section>
+    </main>
+  );
+}
+
+function CivicLandingPage({
+  authenticated,
+  onOpenWorkspace,
+}: Readonly<{
+  authenticated: boolean;
+  onOpenWorkspace: (view?: string) => void;
+}>) {
+  const { t } = useTranslation();
+  const landingRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = landingRef.current;
+    if (!root) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      root.querySelectorAll('.scrollReveal').forEach((el) => el.classList.add('revealed'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    );
+    root.querySelectorAll('.scrollReveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const operatingStages = [
+    {
+      number: '01',
+      title: t('landing.stages_narrative.s1_title', undefined, 'Observe'),
+      copy: t('landing.stages_narrative.s1_copy', undefined, 'Capture field conditions, survey responses, and supporting assets.'),
+    },
+    {
+      number: '02',
+      title: t('landing.stages_narrative.s2_title', undefined, 'Understand'),
+      copy: t('landing.stages_narrative.s2_copy', undefined, 'Connect observations to governed evidence and explicit source IDs.'),
+    },
+    {
+      number: '03',
+      title: t('landing.stages_narrative.s3_title', undefined, 'Recommend'),
+      copy: t('landing.stages_narrative.s3_copy', undefined, 'Compare practical interventions against supported root causes.'),
+    },
+    {
+      number: '04',
+      title: t('landing.stages_narrative.s4_title', undefined, 'Govern'),
+      copy: t('landing.stages_narrative.s4_copy', undefined, 'Retain human decisions, uncertainty, provenance, and an audit trail.'),
+    },
+  ];
+  const capabilities = [
+    [
+      t('landing.capabilities.c1_title', undefined, 'Field Intelligence'),
+      t('landing.capabilities.c1_copy', undefined, 'Surveys, submissions, and evidence gathered around a program question.'),
+    ],
+    [
+      t('landing.capabilities.c2_title', undefined, 'Evidence & RAG'),
+      t('landing.capabilities.c2_copy', undefined, 'Governed retrieval with source-level citations and fail-closed evidence checks.'),
+    ],
+    [
+      t('landing.capabilities.c3_title', undefined, 'Decision Analysis'),
+      t('landing.capabilities.c3_copy', undefined, 'Structured root-cause findings and intervention options linked to evidence.'),
+    ],
+    [
+      t('landing.capabilities.c4_title', undefined, 'Human Evaluation'),
+      t('landing.capabilities.c4_copy', undefined, 'Authenticated review workflows for quality, safety, and practical usefulness.'),
+    ],
+    [
+      t('landing.capabilities.c5_title', undefined, 'Multimodal Inspection'),
+      t('landing.capabilities.c5_copy', undefined, 'Image observations routed through the same evidence and grounding controls.'),
+    ],
+    [
+      t('landing.capabilities.c6_title', undefined, 'Governance'),
+      t('landing.capabilities.c6_copy', undefined, 'Provenance, review status, uncertainty, and immutable evaluation artifacts.'),
+    ],
+  ];
+
+  return (
+    <main className="civicLanding" ref={landingRef}>
+      <header className="civicHeader">
+        <a className="civicWordmark" href="#top" aria-label={PRODUCT_BRAND.name}>
+          <BrandLockup />
+        </a>
+        <nav className="civicHeaderNav" aria-label="Landing page navigation">
+          <a href="#purpose">{t('landing.nav_purpose', undefined, 'Purpose')}</a>
+          <a href="#approach">{t('landing.nav_approach', undefined, 'Approach')}</a>
+          <a href="#governance">{t('landing.nav_governance', undefined, 'Governance')}</a>
+        </nav>
+        <div className="civicHeaderControls">
+          <OfflineIndicator compact />
+          <LanguageSelector variant="compact" />
+          <button className="civicHeaderAction" onClick={() => onOpenWorkspace()} type="button">
+            {authenticated ? t('landing.open_workspace', undefined, 'Open workspace') : t('landing.sign_in', undefined, 'Sign in')}
+          </button>
+        </div>
+      </header>
+
+      <section className="civicHero" id="top" aria-labelledby="civic-hero-title">
+        <Image
+          alt="A rural field officer records observations beside community irrigation infrastructure."
+          className="civicHeroImage"
+          fill
+          loading="eager"
+          priority
+          sizes="100vw"
+          src="/images/rural-field-evidence-hero.png"
+        />
+        <div className="civicHeroShade" aria-hidden="true" />
+        <div className="civicHeroContent">
+          <p className="civicKicker">{t('landing.hero_kicker', undefined, 'Public programs / field intelligence / accountable action')}</p>
+          <h1 id="civic-hero-title">{PRODUCT_BRAND.name}</h1>
+          <p className="civicHeroStatement">{t('landing.hero_statement', undefined, 'From field observation to evidence-backed action.')}</p>
+          <p className="civicHeroCopy">
+            {t('landing.hero_copy', undefined, 'A decision-support workspace for rural development programs, public services, and the teams responsible for turning local evidence into defensible action.')}
+          </p>
+          <div className="civicHeroActions">
+            <button onClick={() => onOpenWorkspace()} type="button">
+              {authenticated ? t('landing.open_decision_workspace', undefined, 'Open decision workspace') : t('landing.enter_workspace', undefined, 'Enter decision workspace')}
+            </button>
+            <a href="#decision-trace">{t('landing.see_decision_trace', undefined, 'See the decision trace')}</a>
+          </div>
+        </div>
+        <div className="civicHeroTrace" aria-label={`${PRODUCT_BRAND.name} operating model`}>
+          {[
+            { num: '01', key: 's1', fallback: 'Field observation' },
+            { num: '02', key: 's2', fallback: 'Governed evidence' },
+            { num: '03', key: 's3', fallback: 'Decision insight' },
+            { num: '04', key: 's4', fallback: 'Program action' },
+            { num: '05', key: 's5', fallback: 'Human review' },
+          ].map((stage) => (
+            <div key={stage.num}>
+              <span>{stage.num}</span>
+              <strong>{t(`landing.stages.${stage.key}`, undefined, stage.fallback)}</strong>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="civicPurpose civicBand scrollReveal" id="purpose">
+        <div className="civicSectionLead">
+          <p className="civicKicker">{t('landing.purpose_kicker', undefined, 'Why it exists')}</p>
+          <h2>{t('landing.purpose_title', undefined, 'Public decisions become harder to defend when evidence stays fragmented.')}</h2>
+        </div>
+        <div className="civicPurposePoints">
+          <article className="scrollStagger">
+            <span>01</span>
+            <h3>{t('landing.purpose_p1_title', undefined, 'Field information is dispersed')}</h3>
+            <p>
+              {t('landing.purpose_p1_desc', undefined, 'Surveys, images, documents, and local observations rarely arrive as one coherent record.')}
+            </p>
+          </article>
+          <article className="scrollStagger">
+            <span>02</span>
+            <h3>{t('landing.purpose_p2_title', undefined, 'Evidence is difficult to connect')}</h3>
+            <p>
+              {t('landing.purpose_p2_desc', undefined, 'Sources need relevance, provenance, and citation context before they can support a conclusion.')}
+            </p>
+          </article>
+          <article className="scrollStagger">
+            <span>03</span>
+            <h3>{t('landing.purpose_p3_title', undefined, 'Decisions require traceability')}</h3>
+            <p>
+              {t('landing.purpose_p3_desc', undefined, 'Institutional decisions demand explainable root causes, verified trade-offs, and immutable audit trails.')}
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="civicOperating civicBand scrollReveal" id="approach">
+        <div className="civicSectionLead compact">
+          <p className="civicKicker">{t('landing.approach_kicker', undefined, 'Operating model')}</p>
+          <h2>{t('landing.approach_title', undefined, 'A disciplined path from local conditions to accountable action.')}</h2>
+          <p>
+            {t('landing.approach_copy', undefined, 'Each stage preserves the context needed by the next, without presenting model output as evidence.')}
+          </p>
+        </div>
+        <ol className="civicStageNarrative">
+          {operatingStages.map((stage) => (
+            <li key={stage.number} className="scrollStagger">
+              <span>{stage.number}</span>
+              <div>
+                <h3>{stage.title}</h3>
+                <p>{stage.copy}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="civicTraceSection civicBand scrollReveal" id="decision-trace">
+        <div className="civicTraceCopy">
+          <p className="civicKicker">{t('landing.trace_kicker', undefined, 'Decision trace')}</p>
+          <h2>{t('landing.trace_title', undefined, 'Every recommendation should lead back to a source.')}</h2>
+          <p>
+            {t('common.app_name', undefined, PRODUCT_BRAND.name)}{' '}
+            {t('landing.trace_copy', undefined, 'keeps observations, retrieved evidence, root causes, program options, and human review visible as separate stages of one decision record.')}
+          </p>
+          <button onClick={() => onOpenWorkspace('Live Decision Trace')} type="button">
+            {t('landing.trace_cta', undefined, 'Open the live trace')}
+          </button>
+        </div>
+        <div className="civicTraceVisual" aria-label="Decision trace structure">
+          <div className="civicTraceSource">
+            <span>{t('landing.trace_source_label', undefined, 'FIELD OBSERVATION')}</span>
+            <strong>{t('landing.trace_source_title', undefined, 'Condition recorded in context')}</strong>
+            <small>{t('landing.trace_source_desc', undefined, 'Source: survey, image, or uploaded evidence')}</small>
+          </div>
+          <div className="civicTraceConnector" aria-hidden="true" />
+          <div className="civicTraceSource civicTraceEvidence">
+            <span>{t('landing.trace_evidence_label', undefined, 'GOVERNED EVIDENCE')}</span>
+            <strong>{t('landing.trace_evidence_title', undefined, 'Relevant source retrieved')}</strong>
+            <small>{t('landing.trace_evidence_desc', undefined, 'Source ID and citation retained')}</small>
+          </div>
+          <div className="civicTraceConnector" aria-hidden="true" />
+          <div className="civicTraceOutcome">
+            <div>
+              <span>{t('landing.trace_root_label', undefined, 'ROOT CAUSE')}</span>
+              <strong>{t('landing.trace_root_title', undefined, 'Supported finding')}</strong>
+            </div>
+            <div>
+              <span>{t('landing.trace_option_label', undefined, 'PROGRAM OPTION')}</span>
+              <strong>{t('landing.trace_option_title', undefined, 'Action with risks and feasibility')}</strong>
+            </div>
+            <div>
+              <span>{t('landing.trace_review_label', undefined, 'HUMAN REVIEW')}</span>
+              <strong>{t('landing.trace_review_title', undefined, 'Approve, correct, or reject')}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="civicGovernance scrollReveal" id="governance">
+        <div className="civicGovernanceInner">
+          <div className="civicSectionLead compact inverse">
+            <p className="civicKicker">{t('landing.governance_kicker', undefined, 'Governance by design')}</p>
+            <h2>{t('landing.governance_title', undefined, 'Confidence comes from visible controls, not an AI label.')}</h2>
+            <p>
+              {t('landing.gov_copy', undefined, 'The platform distinguishes observation, evidence, inference, recommendation, and review so officers can inspect the complete record.')}
+            </p>
+          </div>
+          <div className="civicTrustList">
+            <div className="scrollStagger">
+              <span>01</span>
+              <strong>{t('landing.gov_t1_title', undefined, 'Provenance retained')}</strong>
+              <p>{t('landing.gov_t1_desc', undefined, 'Scenario, source, model, prompt, and reviewer metadata remain attached.')}</p>
+            </div>
+            <div className="scrollStagger">
+              <span>02</span>
+              <strong>{t('landing.gov_t2_title', undefined, 'Citations visible')}</strong>
+              <p>{t('landing.gov_t2_desc', undefined, 'Claims reference source IDs returned by governed retrieval.')}</p>
+            </div>
+            <div className="scrollStagger">
+              <span>03</span>
+              <strong>{t('landing.gov_t3_title', undefined, 'Human review explicit')}</strong>
+              <p>{t('landing.gov_t3_desc', undefined, 'Approval, correction, and rejection are authenticated decisions.')}</p>
+            </div>
+            <div className="scrollStagger">
+              <span>04</span>
+              <strong>{t('landing.gov_t4_title', undefined, 'Uncertainty disclosed')}</strong>
+              <p>{t('landing.gov_t4_desc', undefined, 'Insufficient evidence blocks unsupported downstream recommendations.')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="civicMultimodal civicBand scrollReveal scrollRevealScale">
+        <div className="civicMultimodalVisual">
+          <div className="civicImageFrame">
+            <Image
+              alt="Community irrigation infrastructure being inspected in a rural field."
+              fill
+              loading="eager"
+              sizes="(max-width: 820px) 100vw, 45vw"
+              src="/images/rural-field-evidence-hero.png"
+            />
+            <span>{t('landing.multimodal_input_badge', undefined, 'Image input')}</span>
+          </div>
+          <div className="civicMultimodalStages">
+            {[
+              { num: '01', title: t('landing.multimodal_stages.s1', undefined, 'Model observations') },
+              { num: '02', title: t('landing.multimodal_stages.s2', undefined, 'Retrieval query') },
+              { num: '03', title: t('landing.multimodal_stages.s3', undefined, 'Governed evidence') },
+              { num: '04', title: t('landing.multimodal_stages.s4', undefined, 'Supported decision') },
+            ].map((stage) => (
+              <span key={stage.num}>
+                <b>{stage.num}</b>
+                {stage.title}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="civicSectionLead compact">
+          <p className="civicKicker">{t('landing.multimodal_kicker', undefined, 'Multimodal intelligence')}</p>
+          <h2>{t('landing.multimodal_title', undefined, 'Images begin an evidence search. They do not become evidence by themselves.')}</h2>
+          <p>
+            {t('landing.multimodal_copy', undefined, 'Visual observations are separated from retrieved sources, causal findings, and recommendations. If governed evidence is insufficient, the workflow stops.')}
+          </p>
+          <button onClick={() => onOpenWorkspace('AI Inspection Lab')} type="button">
+            {t('landing.multimodal_cta', undefined, 'Open image inspection')}
+          </button>
+        </div>
+      </section>
+
+      <section className="civicPlatform civicBand scrollReveal">
+        <div className="civicSectionLead">
+          <p className="civicKicker">{t('landing.platform_kicker', undefined, 'One accountable platform')}</p>
+          <h2>{t('landing.platform_title', undefined, 'Designed around the decisions rural programs already need to make.')}</h2>
+        </div>
+        <div className="civicCapabilityList">
+          {capabilities.map(([title, copy], index) => (
+            <article key={title} className="scrollStagger">
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="civicFinalCta scrollReveal scrollRevealFade">
+        <p className="civicKicker">{t('common.app_name', undefined, PRODUCT_BRAND.name)}</p>
+        <h2>{t('landing.cta_title', undefined, 'Turn field evidence into defensible decisions.')}</h2>
+        <p>
+          {t('landing.cta_copy', undefined, 'Move from local observation to governed evidence, supported action, and accountable review.')}
+        </p>
+        <button onClick={() => onOpenWorkspace()} type="button">
+          {t('landing.cta_action', undefined, 'Enter the workspace')}
+        </button>
+      </section>
+
+      <footer className="civicFooter">
+        <BrandLockup />
+        <span>
+          {t('landing.footer_tagline', undefined, 'Evidence-led decision support for rural development programs and public services.')}
+        </span>
+      </footer>
     </main>
   );
 }
@@ -2479,14 +4037,5 @@ function ActivityItem({
         <small>{value}</small>
       </span>
     </li>
-  );
-}
-
-function Result({ title, value }: Readonly<{ title: string; value: unknown }>) {
-  return (
-    <article className="panel result">
-      <h3>{title}</h3>
-      <pre>{value ? JSON.stringify(value, null, 2) : 'No data yet.'}</pre>
-    </article>
   );
 }

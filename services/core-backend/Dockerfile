@@ -11,6 +11,7 @@ COPY packages/java-shared/pom.xml packages/java-shared/pom.xml
 COPY services/core-backend/src services/core-backend/src
 COPY packages/java-shared packages/java-shared
 COPY artifacts/evaluation artifacts/evaluation
+COPY ml-platform/evaluation/heldout ml-platform/evaluation/heldout
 # Fresh Docker builders can experience transient DNS failures while resolving
 # Maven model POMs, before Wagon's artifact retry handler is active. Retry the
 # same verified Maven invocation rather than changing dependencies or mirrors.
@@ -37,5 +38,6 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/services/core-backend/target/app.jar /app/app.jar
 COPY --from=build /app/artifacts/evaluation /app/artifacts/evaluation
+COPY --from=build /app/ml-platform/evaluation/heldout /app/ml-platform/evaluation/heldout
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

@@ -295,13 +295,13 @@ public class RecommendationIntelligenceService {
     }
 
     private List<String> interventions(String domain, String cause) {
-        String lower = (domain + " " + cause).toLowerCase(Locale.ROOT);
+        String lower = ((domain == null ? "" : domain) + " " + (cause == null ? "" : cause)).toLowerCase(Locale.ROOT);
         if (lower.contains("seed") || lower.contains("storage")) return List.of("Storage-condition verification", "Seed handling and ventilation workflow", "Germination record monitoring");
         if (lower.contains("waste") || lower.contains("latrine") || lower.contains("sanitation")) return List.of("Collection and containment scheduling", "Sanitation-service accountability", "Inspection and safe-disposal monitoring");
         if (lower.contains("supply") || lower.contains("market") || lower.contains("artisan")) return List.of("Inventory and logistics coordination", "Buyer or market-information verification", "Order and delivery monitoring");
         if (lower.contains("water")) return List.of("Repair and maintenance accountability workflow", "Water source reliability monitoring", "Government scheme facilitation for water infrastructure", "Community water-use reporting");
         if (lower.contains("disease") || lower.contains("pest") || lower.contains("leaf") || lower.contains("spot")) return List.of("Crop disease scouting and treatment verification", "Pest-management advisory and monitoring", "Soil and crop advisory support");
-        if (lower.contains("agri") || lower.contains("crop") || lower.contains("irrigation")) return List.of("Irrigation access improvement", "Soil and crop advisory support", "Market-access support", "Input-cost planning support");
+        if (lower.contains("agri") || lower.contains("crop") || lower.contains("irrigation") || lower.contains("corn") || lower.contains("maize") || lower.contains("soil") || lower.contains("climate")) return List.of("Irrigation access improvement", "Soil and crop advisory support", "Soil health and crop advisory support", "Crop disease scouting and treatment verification", "Weather contingency and crop advisory support", "Market-access support", "Input-cost planning support");
         if (lower.contains("education") || lower.contains("school")) return List.of("Attendance follow-up outreach", "School access barrier reduction", "Household support referral", "Teacher availability monitoring");
         if (lower.contains("employment")) return List.of("Skill development referral", "Local employer linkage", "Government employment scheme facilitation", "Market-oriented training support");
         if (lower.contains("staff") || lower.contains("appointment") || lower.contains("health")) return List.of("Roster and appointment-capacity verification", "Facility scheduling coordination", "Service-availability monitoring");

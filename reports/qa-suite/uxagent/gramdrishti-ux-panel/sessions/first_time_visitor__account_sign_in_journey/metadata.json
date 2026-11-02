@@ -1,0 +1,22 @@
+{
+  "sessionId": "first_time_visitor__account_sign_in_journey",
+  "persona": {
+    "id": "first_time_visitor",
+    "name": "First-Time Civic Stakeholder",
+    "profile": "Citizen or civic stakeholder visiting GramDrishti to understand rural root cause discovery."
+  },
+  "task": {
+    "id": "account_sign_in_journey",
+    "title": "Attempt account sign in",
+    "description": "Navigate to sign in page, inspect input fields for email and password, and submit the authentication form.",
+    "successCriteria": [
+      "Sign in heading is visible",
+      "Email and password inputs are accessible",
+      "Sign in feedback is presented"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000/signin",
+  "startedAt": "2026-10-26T07:45:17.210Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:19.707Z"
+}

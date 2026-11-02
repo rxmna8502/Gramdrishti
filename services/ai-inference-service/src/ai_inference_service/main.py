@@ -377,7 +377,8 @@ class OllamaProvider(AIProvider):
         self._constrained_model: str | None = None
         self._schema_cache: dict[str, Any] = {}
         self._constrained_lock = threading.Lock()
-        self._constrained_generation_lock = threading.Lock()
+        # ponytail: bounded semaphore allows parallel inference up to concurrency limit, ceiling: 4
+        self._constrained_semaphore = threading.BoundedSemaphore(int(os.getenv("MAX_CONCURRENT_INFERENCE", "4")))
 
     def generate(self, prompt: str, model: str | None = None, *, require_json: bool = False) -> dict[str, Any]:
         selected = self._model(model)
@@ -511,7 +512,7 @@ class OllamaProvider(AIProvider):
             "Do not add keys, markdown, or commentary."
         )
         try:
-            with self._constrained_generation_lock:
+            with self._constrained_semaphore:
                 raw = self._constrained_generator(
                     constrained_prompt,
                     output_type,

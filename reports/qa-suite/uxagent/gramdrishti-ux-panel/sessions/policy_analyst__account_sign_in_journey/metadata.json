@@ -1,0 +1,22 @@
+{
+  "sessionId": "policy_analyst__account_sign_in_journey",
+  "persona": {
+    "id": "policy_analyst",
+    "name": "Policy Analyst & Reviewer",
+    "profile": "Government official reviewing evidence traces, recommendations, and system health."
+  },
+  "task": {
+    "id": "account_sign_in_journey",
+    "title": "Attempt account sign in",
+    "description": "Navigate to sign in page, inspect input fields for email and password, and submit the authentication form.",
+    "successCriteria": [
+      "Sign in heading is visible",
+      "Email and password inputs are accessible",
+      "Sign in feedback is presented"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000/signin",
+  "startedAt": "2026-10-26T07:45:32.426Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:34.854Z"
+}

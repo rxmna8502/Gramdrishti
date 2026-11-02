@@ -19,7 +19,8 @@ Requirements/
 System_Design/
 Testing/
 governance/
-
+graphify-out/
+artifacts/evaluation/
 # Purpose: Excludes generated model artifacts and evaluation reports from the
 # repository-wide source formatter.
 # Why it exists: These outputs are reproducible artifacts validated by their
@@ -27,6 +28,9 @@ governance/
 # Architecture fit: Keeps repository quality gates focused on owned source,
 # configuration, and documentation while preserving generated outputs exactly.
 artifacts/training/
+.agents/
+reports/
+UPGRADE_AUDIT_AND_ROADMAP.md
 FINE_TUNING_EXPERIMENT_*.md
 ML_PIPELINE_RECOVERY_REPORT.md
 MODEL_SELECTION_REPORT.md

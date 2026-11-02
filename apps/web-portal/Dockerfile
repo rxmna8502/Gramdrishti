@@ -18,5 +18,6 @@ ENV HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build /app/apps/web-portal/.next/standalone ./
 COPY --from=build /app/apps/web-portal/.next/static ./apps/web-portal/.next/static
+COPY --from=build /app/apps/web-portal/public ./apps/web-portal/public
 EXPOSE 3000
 CMD ["sh", "-c", "HOSTNAME=0.0.0.0 node apps/web-portal/server.js"]

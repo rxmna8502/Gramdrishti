@@ -1,0 +1,47 @@
+{
+  "document_id": "DOC-JJM-001",
+  "title": "Jal Jeevan Mission: Institutional Differential Diagnostic Guidelines for Drinking Water Supply & Chemical Contaminant Mitigation",
+  "source": "JJM_CGWB_WATER_DIFFERENTIAL_DIAGNOSTICS_2025",
+  "source_url": "https://jaljeevanmission.gov.in/guidelines",
+  "publisher": "Ministry of Jal Shakti, Department of Drinking Water and Sanitation & Central Ground Water Board, Government of India",
+  "publication_date": "2025-01-15",
+  "document_version": "1.0.0",
+  "language": "en",
+  "domain": "water_sanitation",
+  "document_type": "guideline",
+  "approved_source": true,
+  "differential_rules": [
+    {
+      "condition_a": "Physical Pipeline Leak",
+      "condition_b": "Air-Lock / Air-Valve Failure",
+      "distinguishing_features": "Physical leaks exhibit continuous localized ground pooling, pressure drop downstream, acoustic emissions (20-100 kHz), and constant night flow loss. Air-locks occur at topological summits, show zero exterior leakage, cause hydraulic banging/surges, and resolve instantly upon venting kinetic air-release valves without trench excavation."
+    },
+    {
+      "condition_a": "Fluoride Contamination (>1.5 mg/L)",
+      "condition_b": "Arsenic Contamination (>0.01 mg/L)",
+      "distinguishing_features": "Fluoride (>1.5 mg/L BIS limit) causes dental fluorosis (chalky white opacity, yellowish-brown pitting) and skeletal fluorosis (joint stiffness). Arsenic (>0.01 mg/L BIS limit) causes melanosis (raindrop pigmentation) and palmar-plantar hyperkeratosis (nodular calluses on palms/soles)."
+    },
+    {
+      "condition_a": "Activated Alumina Media Exhaustion",
+      "condition_b": "Inlet Raw Water Turbidity / Pre-filter Clogging",
+      "distinguishing_features": "Media exhaustion presents as effluent fluoride >1.5 mg/L despite normal flow rate and bed volume throughput (1000-1500 BV), requiring caustic soda desorption and acid neutralization. Pre-filter clogging reduces throughput volume and causes high differential pressure with normal effluent fluoride."
+    }
+  ],
+  "negative_constraints": [
+    "Chlorine disinfection (bleaching powder, sodium hypochlorite, electrochlorination) has ZERO efficacy against chemical contaminants (fluoride, arsenic, nitrate, iron, heavy metals, or salinity). Never prescribe chlorination to treat chemical toxicity.",
+    "Standard sand filters (slow sand filters, rapid gravity sand filters) must NEVER be deployed for fluoride removal; sand media lacks chemical adsorption capacity for fluoride ions.",
+    "Never initiate excavation for pipe rupture when water ceases at topographical summits until summit kinetic air release valves have been vented to rule out air-lock."
+  ],
+  "quantitative_thresholds": {
+    "fluoride_acceptable_limit_mg_per_l": 1.0,
+    "fluoride_permissible_limit_mg_per_l": 1.5,
+    "arsenic_limit_mg_per_l": 0.01,
+    "free_residual_chlorine_terminal_tap_min_mg_per_l": 0.2,
+    "free_residual_chlorine_origin_max_mg_per_l": 0.5,
+    "chlorination_min_contact_time_minutes": 30,
+    "activated_alumina_optimal_ph_min": 5.5,
+    "activated_alumina_optimal_ph_max": 6.5,
+    "iron_arsenic_coprecipitation_min_fe_as_ratio": "20:1"
+  },
+  "text": "# Physical Pipeline Leaks vs Pressure Losses:\nPhysical leaks in JJM rural water distribution networks cause continuous volumetric water loss, localized ground pooling or surface wetness along pipeline alignments, and abrupt hydraulic pressure drop downstream of the leak point while upstream pressure remains high. HDPE pipe breaches show electrofusion joint separation and slow crack growth; Ductile Iron (DI) leaks stem from push-on gasket displacement; Galvanized Iron (GI) leaks arise from threaded coupling corrosion. Acoustic leak detectors register continuous high-frequency hiss (20-100 kHz). Step-testing and minimum night flow (02:00-04:00) confirm continuous leakage.\n\n# Air-Lock and Kinetic Air-Release Valve Failure:\nAir-lock is the accumulation of undissolved air pockets at topological summits and high points, creating a pneumatic barrier throttling or halting flow. Air-lock manifests as complete cessation of delivery at elevated taps while low-elevation taps receive water, absence of external wetness, hydraulic banging, surging, or violent water hammer on pump start-up, and kinetic air-release valves (ARVs) stuck shut from silt or scale. Depressing the air valve spindle or opening the manual bleed cock releases high-velocity compressed air followed by a solid water stream, immediately restoring full network flow without excavation. Mitigation requires slow valve operation (>30s) and dual-chamber kinetic air-release vacuum valves at pipeline peaks. Dead-ends must be scoured bi-weekly at minimum 0.6 m/s scouring velocity.\n\n# Fluoride Testing and Activated Alumina Media Exhaustion:\nFluoride contamination exceeding BIS 10500:2012 limit (>1.5 mg/L) causes dental fluorosis (chalky white opacity, yellowish-brown pitting) in children and skeletal fluorosis (joint stiffness, kyphosis). Field Test Kits (FTK) use Alizarin Red S or SPADNS reagents; visual FTKs have +/-0.3 mg/L variance, requiring spectrophotometric validation (IS 3025 Part 60) for borderline values (1.2-1.7 mg/L). Activated alumina adsorption columns operate at optimal pH 5.5-6.5; media exhaustion is diagnosed when effluent fluoride exceeds 1.5 mg/L despite normal bed volume throughput (1000-1500 BV). Regeneration requires 2 stages: backwash and desorb with 1% w/v Caustic Soda (NaOH), then rinse and re-acidify with 0.5-1% Sulfuric Acid (H2SO4) or Hydrochloric Acid (HCl).\n\n# Arsenic Contamination and Iron-Arsenic Co-Precipitation:\nArsenic contamination exceeding BIS 10500 limit (>0.01 mg/L) causes melanosis (diffuse raindrop pigmentation), palmar-plantar hyperkeratosis (nodular calluses on palms/soles), and internal malignancies. FTK testing uses the modified Gutzeit method with mercuric bromide test strips (yielding yellow-to-brown stains after 20 minutes). In alluvial groundwater where dissolved iron (Fe2+ > 1.0 mg/L) and arsenic co-exist, aeration or potassium permanganate (KMnO4) oxidizes Fe2+ to insoluble ferric hydroxide Fe(OH)3 flocs, which adsorb arsenate via inner-sphere complexation. When the Fe:As mass ratio is >= 20:1, aeration, sedimentation, and catalytic sand filtration remove >95% arsenic without external coagulants.\n\n# Breakpoint Chlorination Dosing Standards and Safety:\nFree residual chlorine at terminal consumer taps must be maintained strictly between 0.2 mg/L and 0.5 mg/L (minimum 0.2 mg/L at farthest tail-end tap, maximum 0.5 mg/L at distribution origin). Minimum contact time is 30 minutes at pH < 8.0 before first household draw-off. Breakpoint chlorination oxidizes reducing compounds and chloramines until true uncombined free residual chlorine (HOCl and OCl-) forms. Dosing formula: Chlorine Dose (mg/L) = Chlorine Demand + Desired Free Residual (0.2-0.5 mg/L). Bleaching powder delivers 30-33% available chlorine; sodium hypochlorite electrochlorinators deliver 0.8-1.2% available chlorine. Residual testing must be verified using DPD-1 colorimetry.\n\n# NEGATIVE CONSTRAINTS AND ANTI-HALLUCINATION RULES:\n- Chlorine disinfection (bleaching powder, sodium hypochlorite, electrochlorination) has ZERO efficacy against chemical contaminants (fluoride, arsenic, nitrate, iron, heavy metals, or salinity). Never prescribe chlorination or bleaching powder to treat chemical toxicity.\n- Standard sand filters (slow sand filters, rapid gravity sand filters) must NEVER be deployed for fluoride removal; sand media lacks chemical adsorption capacity for fluoride ions and cannot reduce fluoride below 1.5 mg/L without activated alumina or Nalgonda alum-lime coagulation.\n- Never initiate trench excavation for pipeline rupture when delivery halts at topological summits without first inspecting and venting summit kinetic air-release valves to rule out air-lock."
+}

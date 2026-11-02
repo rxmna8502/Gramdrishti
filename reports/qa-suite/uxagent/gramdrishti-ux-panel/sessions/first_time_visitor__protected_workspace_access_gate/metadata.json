@@ -1,0 +1,21 @@
+{
+  "sessionId": "first_time_visitor__protected_workspace_access_gate",
+  "persona": {
+    "id": "first_time_visitor",
+    "name": "First-Time Civic Stakeholder",
+    "profile": "Citizen or civic stakeholder visiting GramDrishti to understand rural root cause discovery."
+  },
+  "task": {
+    "id": "protected_workspace_access_gate",
+    "title": "Navigate to protected workspace",
+    "description": "Access the protected workspace route and verify role-aware authentication gating.",
+    "successCriteria": [
+      "Protected route redirects to signin when unauthenticated",
+      "Access gate state is visible"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000/app",
+  "startedAt": "2026-10-26T07:45:19.735Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:22.180Z"
+}

@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "summary": "Authentication journey completed with visible feedback or redirection.",
+  "evidence": [
+    "screenshots/step-1-observe.png",
+    "screenshots/step-2-type.png",
+    "screenshots/step-3-type.png",
+    "screenshots/step-4-click.png",
+    "screenshots/initial.png",
+    "screenshots/final.png"
+  ]
+}

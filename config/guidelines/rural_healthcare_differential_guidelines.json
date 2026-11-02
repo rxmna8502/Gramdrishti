@@ -1,0 +1,55 @@
+{
+  "document_id": "DOC-HEALTH-001",
+  "title": "National Health Mission: Institutional Differential Diagnostic Guidelines for PHC Drug Stockouts, Maternal Anemia Tracking & Outbreak Surveillance",
+  "source": "NHM_NCDC_HEALTHCARE_DIFFERENTIAL_DIAGNOSTICS_2025",
+  "source_url": "https://nhm.gov.in/guidelines",
+  "publisher": "Ministry of Health and Family Welfare (MoHFW) & National Health Mission, Government of India",
+  "publication_date": "2025-01-20",
+  "document_version": "1.0.0",
+  "language": "en",
+  "domain": "rural_healthcare",
+  "document_type": "guideline",
+  "approved_source": true,
+  "differential_rules": [
+    {
+      "condition_a": "DVDMS Indenting Delay",
+      "condition_b": "Supplier Rate Contract Default",
+      "distinguishing_features": "DVDMS indent delay occurs when the local PHC indent was submitted <21 days before buffer stock exhaustion; warehouse stock exists but was not dispatched due to late local submission. Supplier default occurs when the district purchase order was issued >45 days ago, causing uniform stockout across multiple PHCs/CHCs throughout the district."
+    },
+    {
+      "condition_a": "Cold-Chain ILR Storage Failure (>8°C)",
+      "condition_b": "Ambient Supply-Chain Stockout",
+      "distinguishing_features": "Cold-chain failure occurs when biologicals (oxytocin, rabies vaccine, tetanus toxoid, insulin) are physically present in the ILR, but the continuous datalogger records a temperature excursion >8°C for >12 hours; vials are compromised and must be quarantined as COLD_CHAIN_BREACH_WASTAGE rather than logged as administrative stockout."
+    },
+    {
+      "condition_a": "Nutritional Iron Deficiency Anemia (IDA)",
+      "condition_b": "Hemoglobinopathies (Sickle Cell / Thalassemia Minor)",
+      "distinguishing_features": "Nutritional IDA exhibits low serum ferritin (<15 ug/L), high TIBC (>400 ug/dL), Mentzer index >13, and prompt response to oral IFA within 3 weeks. Sickle cell disease and beta-thalassemia minor present with normal/elevated ferritin (>50 ug/L), Mentzer index <13, target cells/sickling on peripheral smear, and abnormal hemoglobin peaks on HPLC/electrophoresis (HbS or HbA2 >3.5%)."
+    },
+    {
+      "condition_a": "Common Point-Source Waterborne Outbreak",
+      "condition_b": "Secondary Person-to-Person Spread",
+      "distinguishing_features": "Point-source contamination produces a sharp, steep epidemic curve with rapid case onset (24-48 hours) across geographically dispersed households sharing a water source. Secondary spread produces a protracted, multimodal epidemic curve with successive case peaks spaced 5-14 days apart."
+    }
+  ],
+  "negative_constraints": [
+    "NEVER treat severe maternal anemia (Hb <7.0 g/dL in 3rd trimester or with cardiorespiratory distress) solely with oral IFA tablets at the Health Sub-Centre; immediate referral to a First Referral Unit (FRU) or District Hospital for IV Ferric Carboxymaltose or blood transfusion is MANDATORY.",
+    "NEVER administer iron supplements empirically in patients with known or suspected hemolytic anemia or hemoglobinopathies (Sickle Cell Disease, Thalassemia) without verifying iron deficiency; iron overload causes toxic hemochromatosis and organ damage.",
+    "NEVER attribute clustered rapid dehydrating diarrhea (>=5 cases of ADD or suspected cholera) to sporadic food poisoning; emergency water source isolation, super-chlorination (residual >0.5 mg/L), and water quality testing are MANDATORY."
+  ],
+  "quantitative_thresholds": {
+    "maternal_anemia_normal_min_hb_g_per_dl": 11.0,
+    "maternal_anemia_mild_min_hb_g_per_dl": 10.0,
+    "maternal_anemia_mild_max_hb_g_per_dl": 10.9,
+    "maternal_anemia_moderate_min_hb_g_per_dl": 7.0,
+    "maternal_anemia_moderate_max_hb_g_per_dl": 9.9,
+    "maternal_anemia_severe_max_hb_g_per_dl": 7.0,
+    "maternal_anemia_very_severe_max_hb_g_per_dl": 4.0,
+    "serum_ferrag_service_deficiency_ug_per_l": 15.0,
+    "ilr_cold_chain_temp_min_celsius": 2.0,
+    "ilr_cold_chain_temp_max_celsius": 8.0,
+    "idsp_form_s_clustering_min_add_cases": 5,
+    "idsp_cholera_clustering_min_cases": 1
+  },
+  "text": "# PHC Essential Drug Stockout Diagnostics:\nPHC essential drug stockouts fall into three root cause categories: (a) DVDMS/e-Aushadhi indenting delay where local indent was raised <21 days before buffer exhaustion and status is pending MO sign-off, despite healthy district warehouse stock; (b) Supplier rate contract default where purchase order age exceeds 45 days SLA, leading to uniform stockouts across multiple PHCs/CHCs in the district; and (c) Consumption surge exceeding 250% of Average Monthly Consumption (AMC) during seasonal epidemics.\n\n# Cold-Chain ILR Storage Failure vs Ambient Stockouts:\nCold-chain storage failure represents a distinct failure mode: biologicals (oxytocin 10 IU/mL, rabies vaccine, tetanus toxoid, insulin) physically present in an Ice-Lined Refrigerator (ILR) experiencing temperature excursions >8°C for >12 hours degrade rapidly; oxytocin potency loss causes catastrophic post-partum hemorrhage (PPH) mortality. Thermally compromised vials must be quarantined as COLD_CHAIN_BREACH_WASTAGE, not classified as administrative stockout.\n\n# Maternal Anemia Tracking and Anemia Mukt Bharat Severity Stratification:\nAnemia Mukt Bharat diagnostic thresholds in pregnancy: Normal (Hb >= 11.0 g/dL), Mild (10.0 to 10.9 g/dL), Moderate (7.0 to 9.9 g/dL), Severe (Hb < 7.0 g/dL), and Very Severe (Hb < 4.0 g/dL). Differential diagnosis: (a) Nutritional Iron Deficiency Anemia (IDA) shows microcytic hypochromic indices (MCV < 80 fL, MCH < 27 pg), low serum ferritin (< 15 ug/L), high TIBC (> 400 ug/dL), Mentzer index > 13, and prompt clinical response to oral IFA within 3 weeks; (b) Hemoglobinopathies (Sickle Cell Trait/Disease HbSS, Beta-Thalassemia Minor) endemic in tribal belts display microcytosis with normal/elevated serum ferritin (> 50 ug/L), Mentzer index < 13, target cells or sickling, and diagnostic HbS or HbA2 > 3.5% bands on HPLC or hemoglobin electrophoresis; (c) Intestinal hookworm infestation (Necator americanus) causes chronic occult blood loss refractory to oral iron, accompanied by peripheral eosinophilia (> 500/uL) and thin-shelled hookworm ova in stool microscopy.\n\n# Waterborne Disease Outbreak Detection (IDSP Form S and Form P Surveillance):\nIDSP outbreak triggers include: (a) Clustering of >= 5 cases of Acute Diarrhoeal Disease (ADD) or >= 1 suspected case of Cholera (rice-water stools with severe dehydration, sunken eyes, skin pinch > 2s) or >= 3 cases of Acute Jaundice Syndrome (AJS) in a single habitation within 7 days. Epidemic curves differentiate causes: common point-source water contamination produces an explosive, sharply peaked curve with multi-household onset within 24-48 hours sharing a public piped or borewell supply; secondary person-to-person spread produces a protracted multimodal curve with case clusters spaced 5-14 days apart.\n\n# NEGATIVE CONSTRAINTS AND ANTI-HALLUCINATION RULES:\n- NEVER treat severe maternal anemia (Hb < 7.0 g/dL in 3rd trimester or with cardiorespiratory distress) solely with oral IFA tablets at the Health Sub-Centre; immediate referral to a First Referral Unit (FRU) or District Hospital for IV Ferric Carboxymaltose or blood transfusion is MANDATORY.\n- NEVER administer iron supplements empirically in patients with known or suspected hemolytic anemia or hemoglobinopathies (Sickle Cell Disease, Thalassemia) without verifying iron deficiency; iron overload causes toxic hemochromatosis and organ damage.\n- NEVER attribute clustered rapid dehydrating diarrhea (>= 5 cases of ADD or suspected cholera) to sporadic food poisoning; emergency water source isolation, super-chlorination (residual > 0.5 mg/L), and water quality testing are MANDATORY."
+}

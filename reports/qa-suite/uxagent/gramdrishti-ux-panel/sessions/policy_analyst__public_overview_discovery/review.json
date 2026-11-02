@@ -1,0 +1,30 @@
+{
+  "sessionId": "policy_analyst__public_overview_discovery",
+  "personaId": "policy_analyst",
+  "taskId": "public_overview_discovery",
+  "outcome": {
+    "status": "passed",
+    "summary": "Navigation journey reached target destination.",
+    "evidence": [
+      "screenshots/step-1-observe.png",
+      "screenshots/step-2-click.png",
+      "screenshots/initial.png",
+      "screenshots/final.png"
+    ]
+  },
+  "findings": [
+    {
+      "id": "policy_analyst__public_overview_discovery-confirmation",
+      "severity": "low",
+      "affectedJourney": "Explore public overview and workspace entry",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "sessionId": "first_time_visitor__public_overview_discovery",
+  "persona": {
+    "id": "first_time_visitor",
+    "name": "First-Time Civic Stakeholder",
+    "profile": "Citizen or civic stakeholder visiting GramDrishti to understand rural root cause discovery."
+  },
+  "task": {
+    "id": "public_overview_discovery",
+    "title": "Explore public overview and workspace entry",
+    "description": "Inspect the public landing page and click the decision workspace CTA.",
+    "successCriteria": [
+      "GramDrishti heading is visible",
+      "Public overview sections are displayed",
+      "Enter decision workspace control is found"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000",
+  "startedAt": "2026-10-26T07:45:14.300Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:17.182Z"
+}

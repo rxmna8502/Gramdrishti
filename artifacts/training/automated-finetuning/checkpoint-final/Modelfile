@@ -1,0 +1,5 @@
+FROM qwen2.5:0.5b
+ADAPTER C:/Users/saira/OneDrive/Desktop/MyProps/CSP/artifacts/training/automated-finetuning/checkpoint-final
+PARAMETER temperature 0.1
+PARAMETER stop "<|im_end|>"
+SYSTEM "You are GramDrishti Sovereign AI, a specialized differential diagnostic assistant for rural water, healthcare, energy, and agriculture."

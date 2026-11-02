@@ -1,0 +1,1 @@
+{"nodes": [{"id": "pkg_airural_training_pipelines", "label": "airural-training-pipelines", "file_type": "code", "type": "package", "ecosystem": "python", "source_file": "ml-platform/training-pipelines/pyproject.toml", "source_location": "L1", "version": "0.1.0"}], "edges": []}

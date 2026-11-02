@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "summary": "Navigation journey reached target destination.",
+  "evidence": [
+    "screenshots/step-1-observe.png",
+    "screenshots/step-2-click.png",
+    "screenshots/initial.png",
+    "screenshots/final.png"
+  ]
+}

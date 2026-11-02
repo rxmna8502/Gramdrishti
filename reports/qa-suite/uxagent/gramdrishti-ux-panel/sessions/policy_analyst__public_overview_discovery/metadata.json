@@ -1,0 +1,22 @@
+{
+  "sessionId": "policy_analyst__public_overview_discovery",
+  "persona": {
+    "id": "policy_analyst",
+    "name": "Policy Analyst & Reviewer",
+    "profile": "Government official reviewing evidence traces, recommendations, and system health."
+  },
+  "task": {
+    "id": "public_overview_discovery",
+    "title": "Explore public overview and workspace entry",
+    "description": "Inspect the public landing page and click the decision workspace CTA.",
+    "successCriteria": [
+      "GramDrishti heading is visible",
+      "Public overview sections are displayed",
+      "Enter decision workspace control is found"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000",
+  "startedAt": "2026-10-26T07:45:29.698Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:32.385Z"
+}

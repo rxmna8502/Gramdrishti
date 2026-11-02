@@ -53,12 +53,13 @@ class PostgreSqlMigrationIntegrationTests {
                 .sorted(Comparator.comparingInt(Integer::parseInt))
                 .toList();
 
-        assertThat(expectedVersions).hasSize(34);
+        assertThat(expectedVersions).hasSize(35);
         assertThat(appliedVersions).containsExactlyElementsOf(expectedVersions);
         assertThat(flyway.info().pending()).isEmpty();
         assertThat(flyway.info().current().getVersion().toString())
                 .isEqualTo(expectedVersions.get(expectedVersions.size() - 1));
         assertThat(tableExists("identity", "users")).isTrue();
+        assertThat(tableExists("identity", "email_challenges")).isTrue();
         assertThat(tableExists("survey", "survey_submissions")).isTrue();
         assertThat(tableExists("evaluation", "multimodal_human_reviews")).isTrue();
     }

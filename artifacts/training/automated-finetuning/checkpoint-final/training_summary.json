@@ -1,0 +1,10 @@
+{
+  "base_model": "qwen2.5:0.5b",
+  "hf_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_checkpoint": "C:\\Users\\saira\\OneDrive\\Desktop\\MyProps\\CSP\\artifacts\\training\\automated-finetuning\\checkpoint-final",
+  "device": "cpu",
+  "train_loss": 7.412445068359375,
+  "validation_loss": 2.232187509536743,
+  "smoke_mode": true,
+  "status": "COMPLETED"
+}

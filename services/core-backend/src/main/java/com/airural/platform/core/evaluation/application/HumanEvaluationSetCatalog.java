@@ -50,6 +50,8 @@ public class HumanEvaluationSetCatalog {
     private Path resolvePath(String configuredPath) {
         Path direct = Path.of(configuredPath);
         if (Files.isDirectory(direct)) return direct;
+        Path oneUp = Path.of("..", configuredPath).normalize();
+        if (Files.isDirectory(oneUp)) return oneUp;
         Path repositoryRelative = Path.of("..", "..", configuredPath).normalize();
         return Files.isDirectory(repositoryRelative) ? repositoryRelative : direct;
     }

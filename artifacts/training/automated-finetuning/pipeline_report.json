@@ -1,0 +1,43 @@
+{
+  "status": "SUCCESS",
+  "dataset_version": "dataset-v0.5-autotuned",
+  "candidates_count": 95,
+  "dataset_manifest": {
+    "dataset_version": "dataset-v0.5-autotuned",
+    "created_at": "2026-11-01T00:57:20Z",
+    "total_examples": 95,
+    "accepted_examples": 95,
+    "split_counts": {
+      "train": 66,
+      "validation": 14,
+      "test": 15
+    },
+    "task_distribution": {
+      "root-cause-analysis": 33,
+      "recommendation-generation": 36,
+      "rag-grounded-responses": 26
+    },
+    "files": {
+      "train": "train.jsonl",
+      "validation": "validation.jsonl",
+      "test": "test.jsonl"
+    },
+    "sha256": {
+      "train": "8a06246f4f25e23ee795e8f193dbfdd0d9102dbb1a0f408265cada09d0d5d70a",
+      "validation": "ed39bd1afbc250c41b0b0554bc46423c8ddc9f366faa984cc94f60a99d8db7e0"
+    }
+  },
+  "training": {
+    "base_model": "qwen2.5:0.5b",
+    "hf_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter_checkpoint": "C:\\Users\\saira\\OneDrive\\Desktop\\MyProps\\CSP\\artifacts\\training\\automated-finetuning\\checkpoint-final",
+    "device": "cpu",
+    "train_loss": 7.412445068359375,
+    "validation_loss": 2.232187509536743,
+    "smoke_mode": true,
+    "status": "COMPLETED"
+  },
+  "modelfile": "FROM qwen2.5:0.5b\nADAPTER C:/Users/saira/OneDrive/Desktop/MyProps/CSP/artifacts/training/automated-finetuning/checkpoint-final\nPARAMETER temperature 0.1\nPARAMETER stop \"<|im_end|>\"\nSYSTEM \"You are GramDrishti Sovereign AI, a specialized differential diagnostic assistant for rural water, healthcare, energy, and agriculture.\"",
+  "ollama_registered": true,
+  "elapsed_seconds": 169.63
+}

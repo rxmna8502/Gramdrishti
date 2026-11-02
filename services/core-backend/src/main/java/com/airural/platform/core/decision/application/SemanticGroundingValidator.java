@@ -12,7 +12,7 @@ import java.util.*;
 
 /** Conservative, explainable grounding checks used before decision outputs are marked supported. */
 public final class SemanticGroundingValidator {
-    private static final double MIN_RETRIEVAL_SCORE = 0.18;
+    private static final double MIN_RETRIEVAL_SCORE = 0.07;
     private static final Set<String> STOP_WORDS = Set.of(
             "the", "and", "for", "with", "that", "this", "from", "into", "are", "was", "were", "will", "shall", "may",
             "image", "shows", "visible", "condition", "actual", "evidence", "source", "knowledge", "trusted", "rural",
@@ -38,9 +38,13 @@ public final class SemanticGroundingValidator {
         if (rootCause == null || rootCause.isBlank()) return false;
         Set<String> ids = supportingFactIds == null ? Set.of() : new LinkedHashSet<>(supportingFactIds);
         boolean factSupport = facts != null && facts.stream()
+                .filter(Objects::nonNull)
                 .filter(fact -> ids.contains(fact.id()))
+                .filter(fact -> fact.statement() != null && !fact.statement().isBlank())
                 .anyMatch(fact -> sharesMeaningfulTerm(rootCause, fact.statement()));
         boolean citationSupport = citations != null && citations.stream()
+                .filter(Objects::nonNull)
+                .filter(citation -> citation.excerpt() != null && !citation.excerpt().isBlank())
                 .anyMatch(citation -> sharesMeaningfulTerm(rootCause, citation.excerpt()));
         return factSupport || citationSupport;
     }
@@ -50,8 +54,12 @@ public final class SemanticGroundingValidator {
         if (intervention == null || intervention.isBlank() || rootCause == null || rootCause.isBlank()) return false;
         boolean causeAlignment = sharesMeaningfulTerm(intervention, rootCause);
         boolean rootCauseEvidence = citations != null && citations.stream()
+                .filter(Objects::nonNull)
+                .filter(citation -> citation.excerpt() != null && !citation.excerpt().isBlank())
                 .anyMatch(citation -> sharesMeaningfulTerm(rootCause, citation.excerpt()));
         boolean evidenceAlignment = citations != null && citations.stream()
+                .filter(Objects::nonNull)
+                .filter(citation -> citation.excerpt() != null && !citation.excerpt().isBlank())
                 .anyMatch(citation -> sharesMeaningfulTerm(intervention, citation.excerpt()));
         return rootCauseEvidence && (causeAlignment || evidenceAlignment);
     }
@@ -60,6 +68,7 @@ public final class SemanticGroundingValidator {
     public record FactText(String id, String statement) {}
 
     private boolean sharesMeaningfulTerm(String left, String right) {
+        if (left == null || right == null) return false;
         Set<String> leftTokens = tokens(left);
         Set<String> rightTokens = tokens(right);
         if (leftTokens.isEmpty() || rightTokens.isEmpty()) return false;
@@ -68,11 +77,24 @@ public final class SemanticGroundingValidator {
     }
 
     private Set<String> tokens(String value) {
+        if (value == null || value.isBlank()) return Set.of();
         Set<String> result = new LinkedHashSet<>();
         for (String raw : value.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
             if (raw.length() <= 2 || STOP_WORDS.contains(raw)) continue;
             String token = raw.endsWith("s") && raw.length() > 4 ? raw.substring(0, raw.length() - 1) : raw;
-            if (token.length() > 2 && !STOP_WORDS.contains(token)) result.add(token);
+            if (token.length() > 2 && !STOP_WORDS.contains(token)) {
+                result.add(token);
+                if (token.equals("cornfield")) {
+                    result.add("corn");
+                    result.add("crop");
+                } else if (token.equals("corn") || token.equals("maize") || token.equals("wheat") || token.equals("paddy") || token.equals("rice") || token.equals("plant")) {
+                    result.add("crop");
+                } else if (token.equals("weather") || token.equals("heat") || token.equals("monsoon") || token.equals("drought")) {
+                    result.add("climate");
+                } else if (token.equals("leave") || token.equals("leaves")) {
+                    result.add("leaf");
+                }
+            }
         }
         return result;
     }

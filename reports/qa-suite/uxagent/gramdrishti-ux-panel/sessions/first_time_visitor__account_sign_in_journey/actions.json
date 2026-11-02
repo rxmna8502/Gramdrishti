@@ -1,0 +1,42 @@
+[
+  {
+    "step": 0,
+    "type": "screenshot",
+    "screenshot": "screenshots/initial.png",
+    "timestamp": "2026-10-26T07:45:17.756Z",
+    "note": "Initial page state."
+  },
+  {
+    "step": 1,
+    "type": "observe",
+    "screenshot": "screenshots/step-1-observe.png",
+    "timestamp": "2026-10-26T07:45:17.938Z",
+    "note": "Visible page summary: GramDrishtiFrom field evidence to better rural decisions.; Public overview; Sign in to GramDrishti.; Account sign in; Password; Email code; Register; Sign in securely"
+  },
+  {
+    "step": 2,
+    "type": "type",
+    "target": "email input",
+    "value": "demo+first_time_visitor@example.test",
+    "screenshot": "screenshots/step-2-type.png",
+    "timestamp": "2026-10-26T07:45:18.383Z",
+    "note": "Entered email address into sign-in form."
+  },
+  {
+    "step": 3,
+    "type": "type",
+    "target": "password input",
+    "value": "********",
+    "screenshot": "screenshots/step-3-type.png",
+    "timestamp": "2026-10-26T07:45:18.787Z",
+    "note": "Entered password into sign-in form."
+  },
+  {
+    "step": 4,
+    "type": "click",
+    "target": "sign-in button",
+    "screenshot": "screenshots/step-4-click.png",
+    "timestamp": "2026-10-26T07:45:19.216Z",
+    "note": "Clicked sign-in button."
+  }
+]

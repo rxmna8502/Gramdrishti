@@ -35,6 +35,8 @@ public class AuthenticationService {
     private final OutboxService outboxService;
     private final SecureRandom secureRandom = new SecureRandom();
     private final long refreshTokenDays;
+    @Value("${airural.security.email.enabled:false}")
+    private boolean emailVerificationEnabled;
 
     public AuthenticationService(
             UserAccountRepository userRepository,
@@ -62,6 +64,20 @@ public class AuthenticationService {
     /** Registers a user with the default non-administrative role. */
     @Transactional
     public TokenResponse register(RegisterRequest request, String ipAddress, String userAgent) {
+        if (emailVerificationEnabled) {
+            throw new IdentityException("EMAIL_VERIFICATION_REQUIRED", "Verify your email before creating an account.", HttpStatus.BAD_REQUEST);
+        }
+        return createAccount(request, passwordEncoder.encode(request.password()), ipAddress, userAgent, true);
+    }
+
+    @Transactional
+    public TokenResponse registerVerified(EmailChallengeEntity challenge, String ipAddress, String userAgent) {
+        RegisterRequest request = new RegisterRequest(challenge.username(), challenge.email(), challenge.fullName(),
+                null, "", challenge.organizationCode());
+        return createAccount(request, challenge.passwordHash(), ipAddress, userAgent, false);
+    }
+
+    private TokenResponse createAccount(RegisterRequest request, String passwordHash, String ipAddress, String userAgent, boolean bootstrap) {
         if (userRepository.existsByEmail(request.email().toLowerCase())) {
             throw new IdentityException("EMAIL_ALREADY_REGISTERED", "Email is already registered", HttpStatus.CONFLICT);
         }
@@ -71,7 +87,7 @@ public class AuthenticationService {
         OrganizationEntity organization = organizationRepository
                 .findByCode(request.organizationCode())
                 .orElseThrow(() -> new IdentityException("ORGANIZATION_NOT_FOUND", "Organization was not found", HttpStatus.BAD_REQUEST));
-        String roleName = userRepository.count() == 0 ? "ADMINISTRATOR" : DEFAULT_ROLE;
+        String roleName = bootstrap && userRepository.count() == 0 ? "ADMINISTRATOR" : DEFAULT_ROLE;
         RoleEntity role = roleRepository
                 .findByName(roleName)
                 .orElseThrow(() -> new IdentityException("ROLE_NOT_FOUND", "Default role was not found", HttpStatus.INTERNAL_SERVER_ERROR));
@@ -82,10 +98,21 @@ public class AuthenticationService {
                 request.email(),
                 request.fullName(),
                 request.phoneNumber(),
-                passwordEncoder.encode(request.password()),
+                passwordHash,
                 Set.of(role)));
         auditService.record(user.id(), "USER_REGISTERED", AuditOutcome.SUCCESS, ipAddress, userAgent, user.email());
         publishUser(EventTopic.USER_CREATED, user);
+        return issueTokens(user);
+    }
+
+    @Transactional
+    public TokenResponse loginVerifiedEmail(String email, String ipAddress, String userAgent) {
+        UserAccountEntity user = userRepository.findByEmail(email)
+                .filter(account -> account.status() == AccountStatus.ACTIVE)
+                .orElseThrow(() -> new IdentityException("AUTHENTICATION_FAILED", "This sign-in could not be completed.", HttpStatus.UNAUTHORIZED));
+        user.markLogin();
+        auditService.record(user.id(), "EMAIL_LOGIN_SUCCEEDED", AuditOutcome.SUCCESS, ipAddress, userAgent, user.id().toString());
+        publishUser(EventTopic.USER_LOGGED_IN, user);
         return issueTokens(user);
     }
 
@@ -111,7 +138,7 @@ public class AuthenticationService {
         RefreshTokenEntity token = refreshTokenRepository
                 .findByTokenHash(tokenHashingService.hash(request.refreshToken()))
                 .orElseThrow(() -> new IdentityException("REFRESH_TOKEN_INVALID", "Refresh token is invalid", HttpStatus.UNAUTHORIZED));
-        if (!token.isUsable(Instant.now())) {
+        if (!token.isUsable(Instant.now()) || token.user().status() != AccountStatus.ACTIVE) {
             throw new IdentityException("REFRESH_TOKEN_INVALID", "Refresh token is invalid", HttpStatus.UNAUTHORIZED);
         }
         token.revoke();

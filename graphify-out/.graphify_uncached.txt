@@ -1,0 +1,596 @@
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\rules\graphify.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\SKILL.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\add-watch.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\exports.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\extraction-spec.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\github-and-merge.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\hooks.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\query.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\transcribe.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\skills\graphify\references\update.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.agents\workflows\graphify.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\GOVERNANCE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\MANIFEST.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\ai-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\architecture-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\database-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\devops-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\documentation-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\engineering-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\mlops-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\release-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\security-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\constitutions\testing-constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\memory\PROJECT_MEMORY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\organization\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\organization\organization-structure.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\organization\review-boards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\architecture-review-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\engineering-playbooks.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\incident-response-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\migration-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\mlops-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\production-readiness-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\playbooks\release-playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\ai-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\coding-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\documentation-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\prompt-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\repository-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\review-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\testing-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\standards\workflow-standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\ai-review-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\architecture-proposal-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\decision-record-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\engineering-plan-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\incident-review-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\release-review-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.ceos\templates\security-review-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\ISSUE_TEMPLATE\engineering-task.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\pull_request_template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\ai-services.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\backend.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\ci.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\frontend.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\infra-validate.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\production-hardening.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\release.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\security-scan.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.github\workflows\service-images.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\.pre-commit-config.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Infrastructure\Environment_Configuration_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Infrastructure\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Infrastructure\Terraform_Provisioning_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Pipelines\GitHub_Actions_Pipeline_Spec.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Pipelines\Kubernetes_Deployment_Spec.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Pipelines\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Plans\Production_Deployment_Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Plans\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Plans\Staging_Deployment_Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Rollback\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Rollback\Rollback_Strategy_and_Procedure.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Standards\CI_CD_Governance_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Standards\Deployment_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Templates\Deployment_Plan_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\07_Deployment\Templates\Release_Notes_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Backup_Recovery\Backup_and_Restore_Operational_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Backup_Recovery\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Incident_Management\Incident_Response_Playbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Incident_Management\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Monitoring\Alerting_and_Notification_Setup.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Monitoring\Prometheus_Grafana_Monitoring_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Monitoring\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Runbooks\AI_Model_Retraining_Runbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Runbooks\Database_Maintenance_Runbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Runbooks\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Runbooks\System_Startup_and_Shutdown_Runbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Standards\Incident_Management_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Standards\Operational_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Templates\Incident_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\08_Operations\Templates\Runbook_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Architecture\AI_Pipeline_Architecture.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Architecture\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Bias_Ethics\Algorithmic_Bias_and_Fairness_Assessment.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Bias_Ethics\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Evaluation\Model_Evaluation_and_Validation_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Evaluation\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Feature_Engineering\Feature_Store_Specification.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Feature_Engineering\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Models\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Models\Recommendation_Engine_Model_Card.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Models\Root_Cause_Discovery_Model_Card.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Standards\AI_Ethics_and_Explainability_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Standards\Model_Governance_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Templates\Data_Card_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Templates\Model_Card_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\09_AI_Documentation\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\API_Reference\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\API_Reference\REST_API_User_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\FAQ\Frequently_Asked_Questions.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\FAQ\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Guides\District_Administrator_Manual.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Guides\Field_Officer_User_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Guides\Government_Official_Decision_Support_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Guides\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Guides\System_Administrator_Manual.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Standards\User_Documentation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Templates\User_Guide_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Troubleshooting\End_User_Troubleshooting_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\10_User_Documentation\Troubleshooting\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\ADRs\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\Architecture Documentation.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\Architecture Overview.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\Architecture Review Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\Diagram_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\Mermaid_Style_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\System Context Diagram.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\ADR_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\AI_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\API_Documentation_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Component_Documentation_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Data_Governance_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Database_Documentation_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Deployment_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Infrastructure_Architecture_Templete.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Integration_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Monitoring_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Operational_Runbook_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Security_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Architecture\templetes\Testing_Architecture_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\BACKEND_BUILD_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\BASELINE_EVALUATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CHANGELOG.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CIVIC_PRODUCT_UI_REDESIGN_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CONSTRAINED_DECODING_FEASIBILITY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CONSTRAINED_DECODING_VALIDATION.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CONSTRAINED_INFERENCE_INTEGRATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\CURRENT_STATE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V02_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V03_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V04_DIVERSITY_AUDIT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V04_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V04_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V05_CANDIDATE_QUALITY_AUDIT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V05_DIVERSITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V05_FINAL_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V05_POST_REMEDIATION_AUDIT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\DATASET_V05_QUALITY_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\EVALUATION_SET_V11_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\EVALUATION_SET_V1_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FINE_TUNING_EXPERIMENT_001.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FINE_TUNING_EXPERIMENT_002.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FINE_TUNING_EXPERIMENT_003.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FINE_TUNING_EXPERIMENT_004.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FINE_TUNING_FAILURE_ANALYSIS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FOUNDATION_RECOVERY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\FRONTEND_REDESIGN_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\HUMAN_BASELINE_EVALUATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\HUMAN_EVALUATION_WORKFLOW_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\INFERENCE_CONTRACT_FAILURE_ANALYSIS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\01_Authentication_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\02_User_Management_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\03_Survey_Management_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\04_AI_Inference_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\05_Feature_Engineering_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\06_Data_Ingestion_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\07_Root_Cause_Analysis_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\08_Recommendation_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\09_Notification_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\10_Reporting_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\11_Admin_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\12_Audit_Logging_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\13_Configuration_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\14_API_Gateway_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\15_Monitoring_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\16_Backup_Recovery_Module.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\modules\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\AI_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\API_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Backend_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Branching_Strategy.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Code_Review_Guidelines.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Coding_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Database_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Error_Handling_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Frontend_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Git_Workflow.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Logging_Implementation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Performance_Implementation_Standard.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\standards\Secure_Coding_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\AI_Model_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Backend_Module_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\CI_CD_Pipeline_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Configuration_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Controller_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\DTO_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Database_Migration_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Dockerfile_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Entity_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Exception_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Feature_Engineering_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Frontend_Component_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Integration_Test_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Kubernetes_Deployment_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\REST_API_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Repository_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Service_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Implementation Structure\template\Unit_Test_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LIVE_IMAGE_RAG_DEMO_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LIVE_MULTIMODAL_RAG_INSPECTION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LIVE_MULTIMODAL_RAG_SMOKE_TEST_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LIVE_RAG_DECISION_TRACE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LOCAL_LLM_INTEGRATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\LORA_QLORA_SMOKE_TEST_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MASTER_ARCHITECTURE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MASTER_PRODUCTION_CHECKLIST.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MASTER_REFACTOR_PLAN.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MASTER_TECHNICAL_DEBT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MIGRATION_TEST_COMPATIBILITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ML_GPU_READINESS_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ML_PIPELINE_RECOVERY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MODEL_EVALUATION_METHODOLOGY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MODEL_SELECTION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MOONDREAM_CUDA_RUNTIME_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_EVIDENCE_COVERAGE_AUDIT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_EVIDENCE_GAP_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_GROUNDING_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_HUMAN_EVALUATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_HUMAN_EVALUATION_WORKFLOW_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\MULTIMODAL_REAL_WORLD_EVALUATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\PRODUCTION_RELIABILITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\RAG_EVIDENCE_RESTORATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\RETRIEVAL_ALIGNMENT_REMEDIATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Acceptance Criteria.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Assumptions and Constraints.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Business Rules.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Functional Requirements.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Glossary.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Non-Functional Requirements.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Problem Statement.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Project Objectives.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Requirements Traceability.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Stakeholder Analysis.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\System Scope.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Use Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\User Stories.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\Vision Statement.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Requirements\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\SECURITY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\SONAR_QWEN_BENCHMARK.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\AI_Component_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\API_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Backend_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Caching_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Component_Interactions.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Database_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Error_Handling_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Frontend_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Logging_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\Performance_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\System_Overview.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Designs\UI_UX_Design.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\Design_Documentation_Handbook.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\Design_Principles.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\Design_Review_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\Naming_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Standards\UML_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\AI_Component_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\API_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Activity_Diagram_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Backend_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Caching_Strategy_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Class_Diagram_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Component_Interaction_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Database_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Design_Pattern_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Error_Handling_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Frontend_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Logging_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Performance_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\Sequence_Diagram_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\State_Diagram_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\Templates\UI_UX_Design_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\System_Design\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\TRAINING_CANDIDATE_GENERATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\TRAINING_CORPUS_STATUS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\TRAINING_GOVERNANCE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\TRAINING_SEQUENCE_OVERFLOW_ANALYSIS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\AI_Model_Testing\AI_Model_Validation_Suite.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\AI_Model_Testing\Drift_and_Bias_Test_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\AI_Model_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Disaster_Recovery_Testing\Backup_Restore_Validation_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Disaster_Recovery_Testing\DR_Failover_Test_Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Disaster_Recovery_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Integration_Testing\API_Integration_Test_Suite.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Integration_Testing\Module_Interaction_Validation.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Integration_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Performance_Testing\Load_and_Stress_Test_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Performance_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Performance_Testing\Scalability_Benchmark_Analysis.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Regression_Testing\Automated_Regression_Pack.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Regression_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Regression_Testing\Release_Sanity_Verification.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Reports\Defect_Analysis_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Reports\Master_QA_Execution_Summary.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Reports\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Security_Testing\Penetration_Testing_Results.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Security_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Security_Testing\Vulnerability_Assessment_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\AI_Model_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\API_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Accessibility_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Data_Validation_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Disaster_Recovery_Testing_Standard.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Performance_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Regression_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Security_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Test_Data_Management_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Test_Reporting_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\UI_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\Unit_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Standards\integration_Testing_Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\AI_Model_Test_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Defect_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Performance_Test_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Requirement_Traceability_Matrix_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Security_Test_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Test_Case_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Test_Plan_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Test_Scenario_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\Test_Summary_Report_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Templates\UAT_Signoff_Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Automation\CI_CD_Test_Execution_Pipeline.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Automation\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Automation\Test_Automation_Framework_Guide.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\AI Model Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\AI Prediction Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\API Gateway Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Authentication Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Database Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Integration Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Notification Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Regression Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Reporting Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\Survey Management Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\System Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\User Management Test Cases.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Cases\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\AI Test Dataset.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\AI Training Dataset.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\AI Validation Dataset.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\Benchmark Dataset.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\Feature Engineering Dataset.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\AI_Test_Data\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\Functional_Test_Data\Authentication Test Data.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\Functional_Test_Data\Survey Management Test Data.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\Functional_Test_Data\User Management Test Data.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\Functional_Test_Data\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\readme.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\standards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\standards\Test Data Management Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\templates\Test Data Request Template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Data\templates\Test Data Validation Checklist.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\AI_Model_Test_Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Functional Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Integration Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Master_Test_Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Performance Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Regression Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\Security Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\System Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\Test_Plans\User Acceptance Test Plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\User_Acceptance_Testing\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\User_Acceptance_Testing\Stakeholder_Signoff_Report.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\Testing\User_Acceptance_Testing\UAT_Test_Execution_Pack.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\V05_RECOMMENDATION_COVERAGE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\V05_REMEDIATION_REVIEW_QUEUE_FIX_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\VISION_MODEL_IMPLEMENTATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\VISION_RAG_INTEGRATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\admin-portal\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\web-portal\AGENTS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\web-portal\CLAUDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\web-portal\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\web-portal\src\app\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\artifacts\training\qwen2.5-0.5b-instruct-dataset-v0.1\experiment-001\checkpoint-final\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\artifacts\training\qwen2.5-0.5b-instruct-dataset-v0.2\experiment-002\checkpoint-final\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\artifacts\training\qwen2.5-0.5b-instruct-dataset-v0.3\experiment-003\checkpoint-final\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\data-platform\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\data-platform\lake-zones\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\configmaps\prometheus.local.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\environments\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\helm\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\configmap.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\core-backend.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\cronjobs.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\frontend.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\hpa.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\ingress.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\jobs.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\kustomization.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\namespace.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\network-policy.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\persistent-volumes.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\base\python-services.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\kubernetes\overlays\production\kustomization.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\alertmanager\alertmanager.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\grafana\provisioning\dashboards\dashboards.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\grafana\provisioning\datasources\datasources.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\loki\loki.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\otel-collector\otel-collector.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\prometheus\prometheus.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\prometheus\rules\platform-alerts.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\observability\tempo\tempo.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\deploy\secrets-templates\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docker-compose.prod.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docker-compose.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_10_ENTERPRISE_AI_RELEASE_ENGINEERING.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_3_MODEL_TRAINING_FACTORY_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_4_SUPERVISED_FINETUNING_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_5_ENTERPRISE_EVALUATION_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_6_ENTERPRISE_OPTIMIZATION_RELEASE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_7_ENTERPRISE_CONTINUOUS_LEARNING_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_8_ENTERPRISE_AI_SERVING_PRODUCTION_READINESS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\AI_9_ENTERPRISE_AI_GOVERNANCE_PLATFORM.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\CAUSAL_REASONING.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\CITATION_DESIGN.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\DECISION_SUPPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\EVIDENCE_MODEL.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\HUMAN_APPROVAL.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\HUMAN_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\KNOWLEDGE_PIPELINE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\MONOREPO_STRUCTURE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RAG_ARCHITECTURE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RAG_EVALUATION.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RAG_IMPLEMENTATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RECOMMENDATION_ENGINE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RECOMMENDATION_EVALUATION.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RECOMMENDATION_IMPLEMENTATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RESEARCH_1_RURAL_INTELLIGENCE_RESEARCH_LABORATORY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\RETRIEVAL_DESIGN.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\ROOT_CAUSE_ENGINE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\ROOT_CAUSE_EVALUATION.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\ROOT_CAUSE_IMPLEMENTATION_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\SCHEME_MATCHING.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\architecture\adr\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\BOOTSTRAP_VALIDATION.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\CODING_STANDARDS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\CONFIGURATION_MANAGEMENT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\DEPENDENCY_RULES.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\DEVELOPER_WORKFLOW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\SECRETS_STRATEGY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\engineering\TESTING_STRATEGY.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\ADMINISTRATOR_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\DEPLOYMENT_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\DISASTER_RECOVERY_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\ENTERPRISE_READINESS_CHECKLIST.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\FINAL_ENGINEERING_REVIEW.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\LOCAL_LLM_SETUP.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\MLOPS_MANUAL.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\OPERATIONS_MANUAL.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\PERFORMANCE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_AI_READINESS_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_ARCHITECTURE_REVIEW_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_DEPLOYMENT_CHECKLIST.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_KNOWN_LIMITATIONS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_MIGRATION_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_PERFORMANCE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_PRODUCTION_CHECKLIST.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_PRODUCTION_READINESS_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_RELEASE_CANDIDATE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_RELEASE_NOTES.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_REMAINING_BACKLOG.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_ROLLBACK_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_SECURITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_TECHNICAL_DEBT_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RC1_TESTING_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\RUNBOOKS.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\SECURITY_GUIDE.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\docs\operations\SPRINT_1_MVP_RELEASE_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\AI Governance Rules.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Architecture Decision Record.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Architecture Decision Recordlogs.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Coding Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Definition of Done (DoD).md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Documentation Standards.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Engineering Decision Log.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Engineering Meeting Templates.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Engineering Principles.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Engineering Roadmap.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Git Workflow.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Project Constitution.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Project OS Governance.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Project Risk Register.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\governance\Reviewer Checklist.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\infra\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\infra\terraform\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\infra\terraform\environments\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\infra\terraform\modules\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\data-cards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\data-cards\data-card-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\drift-monitoring\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\drift-monitoring\drift-policy.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\evaluation\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\evaluation\evaluation-framework.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\evaluation\rubrics\human-quality-rubric-v1.0.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\experiment-tracking\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\feature-store\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\feature-store\feature-store-contract.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\guardrails\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\model-cards\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\model-cards\model-card-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\model-registry\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\model-registry\model-registry.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\model-registry\promotion-policy.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\prompt-registry\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\prompt-registry\prompt-versioning-policy.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\training-pipelines\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\ml-platform\training-pipelines\dataset-v0.1-dev-synthetic\DATASET_QUALITY_REPORT.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\api-contracts\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\auth-policy\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\event-contracts\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\java-shared\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\observability\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\python-sdk\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\typescript-client\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\ui-components\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\packages\validation-rules\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\scripts\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\agent-orchestrator\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\ai-inference-service\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\ai-inference-service\logging.yaml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\core-backend\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\core-backend\src\main\resources\application-prod.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\core-backend\src\main\resources\application.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\core-backend\src\test\resources\application-test.yml
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\notification-service\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\rag-service\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\services\reporting-service\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\chaos\chaos-test-plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\contract\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\disaster-recovery\restore-validation-plan.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\e2e\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\integration\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tests\security\penetration-test-template.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\tools\README.md
+C:\Users\saira\OneDrive\Desktop\MyProps\CSP\apps\web-portal\public\images\rural-field-evidence-hero.png

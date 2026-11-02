@@ -1,0 +1,50 @@
+{
+  "document_id": "DOC-ENERGY-001",
+  "title": "MNRE & MoRD: Institutional Differential Diagnostic Guidelines for Solar Microgrid Inverters & MGNREGA Wage Delay Resolution",
+  "source": "MNRE_MORD_ENERGY_LIVELIHOOD_DIFFERENTIAL_2025",
+  "source_url": "https://mnre.gov.in/guidelines",
+  "publisher": "Ministry of New and Renewable Energy & Ministry of Rural Development, Government of India",
+  "publication_date": "2025-01-25",
+  "document_version": "1.0.0",
+  "language": "en",
+  "domain": "rural_energy_livelihood",
+  "document_type": "guideline",
+  "approved_source": true,
+  "differential_rules": [
+    {
+      "condition_a": "Inverter DC Bus Undervoltage (Fault F01/E01)",
+      "condition_b": "Inverter MPPT Tracking Collapse (Fault F02/E02)",
+      "distinguishing_features": "DC bus undervoltage manifests as DC input voltage below minimum threshold (<42V on 48V bank) due to deep battery discharge or tripped DC disconnect breaker. MPPT collapse occurs under bright sunlight (>800 W/m2) where power drops to near-zero due to module shading, blown string bypass diodes, or internal MPPT boost converter failure."
+    },
+    {
+      "condition_a": "Lead-Acid Battery Sulfation / Stratification",
+      "condition_b": "LiFePO4 Cell Voltage Imbalance",
+      "distinguishing_features": "Lead-acid sulfation causes premature voltage rise during charging and rapid voltage collapse under load, with specific gravity failing to exceed 1.180. LiFePO4 imbalance manifests as individual cell voltage divergence (>50 mV) where a single high-resistance cell triggers BMS high-cutoff (3.65V) early while total pack is only 75-80% charged, or triggers low-cutoff (2.50V) during discharge."
+    },
+    {
+      "condition_a": "Stage 1/2 Local GRS / PO Wage Delay",
+      "condition_b": "Stage 3 NeFMS Central Fund Exhaustion",
+      "distinguishing_features": "Stage 1/2 delays are local: unclosed muster rolls, missing MB entries by GRS (<8 days), or unsigned FTOs by PO (<15 days). Stage 3 delays display status 'Waiting for Sanction from Central Government' on NREGA MIS tracking portal due to exhausted central budget allocations."
+    },
+    {
+      "condition_a": "Banking Rejection ERR-01 (Account Dormant)",
+      "condition_b": "Banking Rejection ERR-02 (NPCI Mapper Conflict)",
+      "distinguishing_features": "ERR-01 indicates account frozen due to lack of transactions for >24 months, requiring branch KYC deposit. ERR-02 indicates Aadhaar mapped to a different or conflicting bank account on the NPCI mapper, requiring submission of Form-1 Aadhaar seeding mandate at the preferred bank."
+    }
+  ],
+  "negative_constraints": [
+    "NEVER bypass or jumper the solar charge controller or inverter Low-Voltage Disconnect (LVD) mechanism; discharging below 10.8V per 12V lead-acid monobloc or 2.50V per LiFePO4 cell causes irreversible capacity destruction and fire hazard.",
+    "DO NOT file an administrative grievance alleging Central Government fund exhaustion when the root cause is a Stage 1 local GRS delay (unclosed muster roll) or a Stage 4 banking mapping error (ERR-01 through ERR-04). Verify the NREGA MIS FTO portal first.",
+    "NEVER replace or condemn a solar microgrid inverter for DC undervoltage or MPPT collapse without first measuring battery bank voltage, DC string fuses, and array open-circuit voltage under sunlight."
+  ],
+  "quantitative_thresholds": {
+    "lead_acid_lvd_cutoff_per_monobloc_volts": 10.8,
+    "lifepo4_lvd_cutoff_per_cell_volts": 2.50,
+    "lifepo4_hvd_cutoff_per_cell_volts": 3.65,
+    "lifepo4_max_cell_voltage_delta_mv": 20,
+    "mgnrega_stage1_muster_roll_closure_days": 8,
+    "mgnrega_stage2_fto_sign_off_days": 15,
+    "npci_demographic_match_threshold_percent": 70
+  },
+  "text": "# Solar Microgrid Inverter Diagnostics and Fault Trees:\nRural off-grid microgrids (3 to 50 kWp) display key inverter fault codes: (a) DC Bus Undervoltage (Fault F01/E01) where DC input drops below cutout (< 42.0V on 48V bank) caused by deep battery discharge or tripped DC disconnect breaker; (b) MPPT Tracking Collapse (Fault F02/E02) where output power drops to near-zero despite clear sky irradiance (> 800 W/m2) due to module string shading, failed bypass diodes, or MPPT DC-DC boost converter failure; (c) AC Phase Unbalance (Fault F03/E03) where 3-phase inverters trip on voltage unbalance > 3% or current unbalance > 15% due to asymmetric village loads (e.g. flour mills or pumps on single phase) or neutral disconnection; (d) Over-Temperature Thermal Throttling (Fault F04/E04) where heat sink temperature exceeds 75-85°C from clogged air filters, failed cooling fans, or ambient powerhouse temperature > 45°C.\n\n# Battery Failure Modes (Lead-Acid Sulfation vs LiFePO4 Imbalance):\nBattery failure modes: Lead-acid batteries develop hard sulfation (coarse PbSO4 crystals from prolonged undercharge causing premature float voltage and rapid voltage collapse under load) and electrolyte stratification (corrected by periodic equalization at 15.5V). Lithium Iron Phosphate (LiFePO4 / LFP) batteries develop cell voltage imbalance where individual cells drift > 50 mV, prompting the BMS to disconnect charging prematurely at 3.65V or trigger low-voltage cutoff at 2.50V, requiring active cell balancing to < 20 mV delta.\n\n# MGNREGA Wage Delay 4-Stage Workflow Diagnostic Trees:\nMGNREGA wage payments follow a 4-stage electronic workflow: Stage 1 involves muster roll closure and Measurement Book (MB) entry by Gram Rojgar Sahayak (GRS) within 8 days; Stage 2 involves wage list preparation and Fund Transfer Order (FTO) digital signature by Programme Officer (PO) within 15 days; Stage 3 involves NeFMS central processing and DBT sponsor bank transmission at the Ministry level; Stage 4 involves Aadhaar Payment Bridge System (APBS) / NPCI crediting into the worker's bank account.\n\n# MGNREGA Banking Rejection Codes (ERR-01 through ERR-04):\nExplicit banking rejection codes at Stage 4: ERR-01 indicates beneficiary account is dormant, inoperative, or closed (no transactions for 24 months); ERR-02 indicates Aadhaar is seeded to multiple bank accounts causing NPCI mapper conflict; ERR-03 indicates name mismatch between Job Card and Aadhaar database exceeding 70% threshold; ERR-04 indicates invalid bank IFSC code following regional rural bank (RRB) or public sector bank merger.\n\n# NEGATIVE CONSTRAINTS AND ANTI-HALLUCINATION RULES:\n- NEVER bypass or jumper the solar charge controller or inverter Low-Voltage Disconnect (LVD) mechanism; discharging below 10.8V per 12V lead-acid monobloc or 2.50V per LiFePO4 cell causes irreversible capacity destruction and fire hazard.\n- DO NOT file an administrative grievance alleging Central Government fund exhaustion when the root cause is a Stage 1 local GRS delay (unclosed muster roll) or a Stage 4 banking mapping error (ERR-01 through ERR-04). Verify the NREGA MIS FTO portal first.\n- NEVER replace or condemn a solar microgrid inverter for DC undervoltage or MPPT collapse without first measuring battery bank voltage, DC string fuses, and array open-circuit voltage under sunlight."
+}

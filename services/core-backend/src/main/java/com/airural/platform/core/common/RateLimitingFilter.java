@@ -44,15 +44,18 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return !enabled || path.startsWith("/actuator") || path.startsWith("/api/v1/openapi") || path.startsWith("/api/v1/docs");
+        return path.startsWith("/actuator") || path.startsWith("/api/v1/openapi") || path.startsWith("/api/v1/docs");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        if (request.getRequestURI().startsWith("/api/v1/auth/")) response.setHeader("Cache-Control", "no-store");
+        if (!enabled) { filterChain.doFilter(request, response); return; }
         String key = clientKey(request);
         Window window = windows.compute(key, (ignored, current) -> nextWindow(current));
-        if (window.count > maxRequests) {
+        int limit = request.getRequestURI().startsWith("/api/v1/auth/email/") ? Math.min(maxRequests, 10) : maxRequests;
+        if (window.count > limit) {
             response.setStatus(429);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setHeader("Retry-After", String.valueOf(windowDuration.toSeconds()));
@@ -74,6 +77,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String clientKey(HttpServletRequest request) {
+        if (request.getRequestURI().startsWith("/api/v1/auth/email/")) {
+            return request.getRemoteAddr() + ":email-auth";
+        }
         String forwardedFor = request.getHeader("X-Forwarded-For");
         String ip = forwardedFor == null || forwardedFor.isBlank()
                 ? request.getRemoteAddr()

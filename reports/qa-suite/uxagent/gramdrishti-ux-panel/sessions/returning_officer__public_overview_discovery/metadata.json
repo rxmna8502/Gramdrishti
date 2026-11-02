@@ -1,0 +1,22 @@
+{
+  "sessionId": "returning_officer__public_overview_discovery",
+  "persona": {
+    "id": "returning_officer",
+    "name": "Field Surveyor / Officer",
+    "profile": "Field officer who conducts rural surveys and submits observational data."
+  },
+  "task": {
+    "id": "public_overview_discovery",
+    "title": "Explore public overview and workspace entry",
+    "description": "Inspect the public landing page and click the decision workspace CTA.",
+    "successCriteria": [
+      "GramDrishti heading is visible",
+      "Public overview sections are displayed",
+      "Enter decision workspace control is found"
+    ]
+  },
+  "targetUrl": "http://127.0.0.1:3000",
+  "startedAt": "2026-10-26T07:45:22.200Z",
+  "status": "passed",
+  "endedAt": "2026-10-26T07:45:24.884Z"
+}

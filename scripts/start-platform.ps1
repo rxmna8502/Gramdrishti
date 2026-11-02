@@ -22,11 +22,15 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Docker Desktop is not running. Start Docker Desktop and run this script again.'
 }
 
-Write-Host 'Starting the Rural Intelligence platform...' -ForegroundColor Cyan
+Write-Host 'Starting the GramDrishti platform...' -ForegroundColor Cyan
 if ($NoBuild) {
     docker compose up -d
 } else {
     docker compose up -d --build
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning 'Docker Compose build encountered an issue (e.g. registry/network timeout). Attempting to start with existing local images...'
+        docker compose up -d
+    }
 }
 if ($LASTEXITCODE -ne 0) {
     throw 'Docker Compose could not start the platform.'
@@ -62,6 +66,7 @@ foreach ($check in $healthChecks) {
 Write-Host ''
 Write-Host 'Platform is ready:' -ForegroundColor Green
 Write-Host '  Portal:  http://localhost:3000'
+Write-Host '  Email:   http://localhost:8025 (local verification-code inbox only)'
 Write-Host '  Backend: http://localhost:8080/actuator/health'
 Write-Host '  AI:      http://localhost:8101/health/ready'
 Write-Host '  RAG:     http://localhost:8102/health/ready'

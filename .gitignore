@@ -28,6 +28,8 @@ out/
 dist/
 coverage/
 *.tsbuildinfo
+apps/web-portal/test-results/
+apps/web-portal/playwright-report/
 
 # Java
 target/
@@ -62,3 +64,9 @@ override.tf.json
 var/
 logs/
 tmp/
+
+# Knowledge graph and agent scratch
+graphify-out/
+.agents/teamwork/
+tools/MiroFish/
+

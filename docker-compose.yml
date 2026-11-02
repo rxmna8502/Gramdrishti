@@ -17,6 +17,14 @@ services:
       dockerfile: services/core-backend/Dockerfile
     environment:
       CORE_BACKEND_PORT: 8080
+      EMAIL_AUTH_ENABLED: ${EMAIL_AUTH_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      EMAIL_AUTH_FROM: ${EMAIL_AUTH_FROM:-no-reply@rural.local}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: airural
@@ -29,7 +37,7 @@ services:
       EVENT_CONSUMERS_ENABLED: true
       QDRANT_URL: http://qdrant:6333
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-qwen2.5:0.5b}
+      LLM_MODEL: ${LLM_MODEL:-gramdrishti-sovereign:0.5b}
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_URL: http://ollama:11434
       AI_INFERENCE_SERVICE_URL: http://ai-inference-service:8101
@@ -37,9 +45,14 @@ services:
       RAG_SERVICE_URL: http://rag-service:8102
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
       JWT_SIGNING_SECRET: local-development-secret-must-be-rotated-before-production-32-bytes-minimum
+      JWT_ACCESS_TOKEN_MINUTES: 1440
+    volumes:
+      - ./ml-platform/evaluation/heldout:/app/ml-platform/evaluation/heldout:ro
     ports:
       - '8080:8080'
     depends_on:
+      mailpit:
+        condition: service_started
       postgres:
         condition: service_healthy
       redis:
@@ -57,6 +70,16 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    networks:
+      - platform
+    ports:
+      - '127.0.0.1:8025:8025'
+      - '127.0.0.1:1025:1025'
+    environment:
+      MP_MAX_MESSAGES: 100
 
   web-portal:
     <<: *service-env
@@ -78,6 +101,8 @@ services:
       retries: 12
 
   admin-portal:
+    # ponytail: isolated to extra profile, saves dedicated Next.js build & port 3001
+    profiles: ['extra']
     <<: *service-env
     build:
       context: .
@@ -104,7 +129,7 @@ services:
       APP_ENV: local
       PORT: 8101
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-qwen2.5:0.5b}
+      LLM_MODEL: ${LLM_MODEL:-gramdrishti-sovereign:0.5b}
       VISION_MODEL: ${VISION_MODEL:-moondream:1.8b}
       OLLAMA_BASE_URL: http://ollama:11434
       LLM_CONNECT_TIMEOUT_SECONDS: 3
@@ -134,7 +159,8 @@ services:
       QDRANT_URL: http://qdrant:6333
       AI_INFERENCE_SERVICE_URL: http://ai-inference-service:8101
       RAG_LLM_MODE: ollama
-      LLM_MODEL: ${LLM_MODEL:-qwen2.5:0.5b}
+      LLM_MODEL: ${LLM_MODEL:-gramdrishti-sovereign:0.5b}
+      RAG_MIN_EVIDENCE_SCORE: 0.15
       RAG_DATA_DIR: /app/var/rag
     ports:
       - '8102:8102'
@@ -156,6 +182,8 @@ services:
       retries: 12
 
   agent-orchestrator:
+    # ponytail: isolated to extra profile; mock 88-line service not required for runtime
+    profiles: ['extra']
     <<: *service-env
     build:
       context: ./services/agent-orchestrator
@@ -180,6 +208,8 @@ services:
       retries: 12
 
   reporting-service:
+    # ponytail: isolated to extra profile; pseudo-PDF service not required for runtime
+    profiles: ['extra']
     <<: *service-env
     build:
       context: ./services/reporting-service
@@ -199,6 +229,8 @@ services:
       retries: 12
 
   notification-service:
+    # ponytail: isolated to extra profile; in-memory mock service not required for runtime
+    profiles: ['extra']
     <<: *service-env
     build:
       context: ./services/notification-service
@@ -274,7 +306,7 @@ services:
       - platform
 
   object-storage:
-    image: minio/minio:RELEASE.2024-07-16T23-46-41Z
+    image: quay.io/minio/minio:RELEASE.2024-07-16T23-46-41Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: airural
@@ -299,11 +331,18 @@ services:
 
   ollama:
     image: ollama/ollama:0.5.7
-    gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     ports:
       - '11434:11434'
     volumes:
       - ollama-data:/root/.ollama
+      - ./artifacts:/root/.ollama/artifacts:ro
     networks:
       - platform
 

@@ -1,0 +1,201 @@
+{
+  "runName": "GramDrishti Civic UX Assessment",
+  "runId": "gramdrishti-ux-panel",
+  "generatedAt": "2026-10-26T07:45:41.489Z",
+  "taskMatrix": [
+    {
+      "sessionId": "first_time_visitor__public_overview_discovery",
+      "personaId": "first_time_visitor",
+      "taskId": "public_overview_discovery",
+      "status": "passed",
+      "summary": "Navigation journey reached target destination."
+    },
+    {
+      "sessionId": "first_time_visitor__account_sign_in_journey",
+      "personaId": "first_time_visitor",
+      "taskId": "account_sign_in_journey",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    },
+    {
+      "sessionId": "first_time_visitor__protected_workspace_access_gate",
+      "personaId": "first_time_visitor",
+      "taskId": "protected_workspace_access_gate",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    },
+    {
+      "sessionId": "returning_officer__public_overview_discovery",
+      "personaId": "returning_officer",
+      "taskId": "public_overview_discovery",
+      "status": "passed",
+      "summary": "Navigation journey reached target destination."
+    },
+    {
+      "sessionId": "returning_officer__account_sign_in_journey",
+      "personaId": "returning_officer",
+      "taskId": "account_sign_in_journey",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    },
+    {
+      "sessionId": "returning_officer__protected_workspace_access_gate",
+      "personaId": "returning_officer",
+      "taskId": "protected_workspace_access_gate",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    },
+    {
+      "sessionId": "policy_analyst__public_overview_discovery",
+      "personaId": "policy_analyst",
+      "taskId": "public_overview_discovery",
+      "status": "passed",
+      "summary": "Navigation journey reached target destination."
+    },
+    {
+      "sessionId": "policy_analyst__account_sign_in_journey",
+      "personaId": "policy_analyst",
+      "taskId": "account_sign_in_journey",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    },
+    {
+      "sessionId": "policy_analyst__protected_workspace_access_gate",
+      "personaId": "policy_analyst",
+      "taskId": "protected_workspace_access_gate",
+      "status": "passed",
+      "summary": "Authentication journey completed with visible feedback or redirection."
+    }
+  ],
+  "findings": [
+    {
+      "id": "first_time_visitor__public_overview_discovery-confirmation",
+      "severity": "low",
+      "affectedJourney": "Explore public overview and workspace entry",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "first_time_visitor__account_sign_in_journey-confirmation",
+      "severity": "low",
+      "affectedJourney": "Attempt account sign in",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "first_time_visitor__protected_workspace_access_gate-confirmation",
+      "severity": "low",
+      "affectedJourney": "Navigate to protected workspace",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "returning_officer__public_overview_discovery-confirmation",
+      "severity": "low",
+      "affectedJourney": "Explore public overview and workspace entry",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "returning_officer__account_sign_in_journey-confirmation",
+      "severity": "low",
+      "affectedJourney": "Attempt account sign in",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "returning_officer__protected_workspace_access_gate-confirmation",
+      "severity": "low",
+      "affectedJourney": "Navigate to protected workspace",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "policy_analyst__public_overview_discovery-confirmation",
+      "severity": "low",
+      "affectedJourney": "Explore public overview and workspace entry",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "policy_analyst__account_sign_in_journey-confirmation",
+      "severity": "low",
+      "affectedJourney": "Attempt account sign in",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    },
+    {
+      "id": "policy_analyst__protected_workspace_access_gate-confirmation",
+      "severity": "low",
+      "affectedJourney": "Navigate to protected workspace",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    }
+  ]
+}

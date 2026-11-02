@@ -1,0 +1,34 @@
+{
+  "sessionId": "first_time_visitor__protected_workspace_access_gate",
+  "personaId": "first_time_visitor",
+  "taskId": "protected_workspace_access_gate",
+  "outcome": {
+    "status": "passed",
+    "summary": "Authentication journey completed with visible feedback or redirection.",
+    "evidence": [
+      "screenshots/step-1-observe.png",
+      "screenshots/step-2-type.png",
+      "screenshots/step-3-type.png",
+      "screenshots/step-4-click.png",
+      "screenshots/initial.png",
+      "screenshots/final.png"
+    ]
+  },
+  "findings": [
+    {
+      "id": "first_time_visitor__protected_workspace_access_gate-confirmation",
+      "severity": "low",
+      "affectedJourney": "Navigate to protected workspace",
+      "evidence": [
+        "screenshots/step-1-observe.png",
+        "screenshots/step-2-type.png",
+        "screenshots/step-3-type.png",
+        "screenshots/step-4-click.png",
+        "screenshots/initial.png",
+        "screenshots/final.png"
+      ],
+      "suggestedFix": "Keep the successful confirmation path visible and compare this run against future design changes.",
+      "summary": "The task reached a confirmation state in the demo run."
+    }
+  ]
+}
