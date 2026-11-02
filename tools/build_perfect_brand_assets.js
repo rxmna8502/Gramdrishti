@@ -151,3 +151,4 @@ fs.writeFileSync(path.join(publicDir, 'favicon.svg'), generateAppIconSvg());
 fs.writeFileSync(path.join(brandDir, 'favicon.svg'), generateAppIconSvg());
 
 console.log('SVGs written successfully!');
+

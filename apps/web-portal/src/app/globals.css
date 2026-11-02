@@ -353,7 +353,7 @@ button:disabled {
 
 .brandLockup.inverse .brandLockupMark img,
 .brandLockup.inverse .brandLockupMarkImg {
-  filter: brightness(0) invert(1);
+  filter: none;
 }
 
 .brandLockupText {
