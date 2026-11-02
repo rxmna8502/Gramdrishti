@@ -273,8 +273,8 @@ describe('GramDrishti PWA Offline Capabilities (R2)', () => {
     it('contains required standalone PWA configuration', () => {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-      expect(manifest.name).toBe('GramDrishti - AI Rural Root Cause Platform');
-      expect(manifest.short_name).toBe('GramDrishti');
+      expect(manifest.name).toBe('GramDristi - AI Rural Root Cause Platform');
+      expect(manifest.short_name).toBe('GramDristi');
       expect(manifest.start_url).toBe('/app');
       expect(manifest.display).toBe('standalone');
       expect(manifest.theme_color).toBe('#205f49');

@@ -1,15 +1,15 @@
 'use client';
 
 // Purpose: Authoritative brand components for GramDrishti.
-// Why it exists: Provides 100% faithful representation of the official GramDrishti brand identity
+// Why it exists: Provides 100% faithful, pin-sharp 4K Retina representation of the official GramDrishti brand identity
 // (eye emblem, radiant crown rays, seedling sprout, neural network constellation, geometric typography).
 // Architecture fit: Used across landing page, workspace sidebar, navigation, auth, and metadata.
 
 import { useTranslation } from '../i18n/context';
 
 export const PRODUCT_BRAND = {
-  name: 'GramDrishti',
-  tagline: 'From field evidence to better rural decisions.',
+  name: 'GramDristi',
+  tagline: 'Insight Beyond the Obvious.',
   description: 'A rural intelligence and decision-support platform for evidence-led public action.',
 } as const;
 
@@ -31,15 +31,16 @@ export function BrandMark({
       }}
     >
       <img
-        alt="GramDrishti emblem"
+        alt="GramDristi emblem"
         className="brandLockupMarkImg"
         height={size}
-        src={inverse ? '/brand/authentic_emblem_dark.png' : '/brand/authentic_emblem_light.png'}
+        src={inverse ? '/brand/authentic_emblem_dark_4x.png' : '/brand/authentic_emblem_light_4x.png'}
         style={{
           width: '100%',
           height: '100%',
           objectFit: 'contain',
           display: 'block',
+          imageRendering: '-webkit-optimize-contrast',
         }}
         width={size}
       />
@@ -51,7 +52,7 @@ export function BrandLogo({
   width = 240,
   inverse = false,
   className = '',
-  alt = 'GramDrishti logo',
+  alt = 'GramDristi logo',
 }: Readonly<{
   width?: number;
   inverse?: boolean;
@@ -62,14 +63,15 @@ export function BrandLogo({
     <img
       alt={alt}
       className={`brandLogoImg ${className}`.trim()}
-      height={Math.round(width * (83 / 544))}
-      src={inverse ? '/brand/authentic_horizontal_dark.png' : '/brand/authentic_horizontal_light.png'}
+      height={Math.round(width * (329 / 2041))}
+      src={inverse ? '/brand/authentic_horizontal_dark_4x.png' : '/brand/authentic_horizontal_light_4x.png'}
       style={{
         width,
         height: 'auto',
         maxWidth: '100%',
         display: 'block',
         objectFit: 'contain',
+        imageRendering: '-webkit-optimize-contrast',
       }}
       width={width}
     />

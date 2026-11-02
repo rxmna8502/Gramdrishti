@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
-  "name": "GramDrishti - AI Rural Root Cause Platform",
-  "short_name": "GramDrishti",
+  "name": "GramDristi - AI Rural Root Cause Platform",
+  "short_name": "GramDristi",
   "description": "Offline-first rural intelligence and field evidence collection platform for public action.",
   "start_url": "/app",
   "scope": "/",

@@ -352,8 +352,8 @@ export const en: TranslationDictionary = {
   },
 
   common: {
-    app_name: 'GramDrishti',
-    app_tagline: 'AI Rural Root Cause Platform',
+    app_name: 'GramDristi',
+    app_tagline: 'Insight Beyond the Obvious.',
     loading: 'Loading...',
     save: 'Save',
     cancel: 'Cancel',

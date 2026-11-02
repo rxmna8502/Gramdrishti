@@ -3545,6 +3545,7 @@ export default function WebPortalSprintOnePage({
               <button
                 type="button"
                 onClick={() => {
+                  sessionStorage.removeItem('gramdristi_splash_viewed');
                   sessionStorage.removeItem('gramdrishti_splash_viewed');
                   window.location.href = '/app?splash=1';
                 }}

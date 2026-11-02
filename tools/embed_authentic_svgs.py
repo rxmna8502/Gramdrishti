@@ -12,14 +12,13 @@ def png_to_svg(png_path, svg_path, w, h):
     print(f'Wrote {svg_path} ({w}x{h})')
 
 brand_dir = 'apps/web-portal/public/brand'
-public_dir = 'apps/web-portal/public'
 
-# 1. Emblem SVGs
-png_to_svg(f'{brand_dir}/authentic_emblem_light.png', f'{brand_dir}/gramdrishti-symbol.svg', 435, 240)
-png_to_svg(f'{brand_dir}/authentic_emblem_dark.png', f'{brand_dir}/gramdrishti-symbol-dark.svg', 435, 240)
+# 1. Emblem SVGs (4X Retina 1740x968)
+png_to_svg(f'{brand_dir}/authentic_emblem_light_4x.png', f'{brand_dir}/gramdrishti-symbol.svg', 1740, 968)
+png_to_svg(f'{brand_dir}/authentic_emblem_dark_4x.png', f'{brand_dir}/gramdrishti-symbol-dark.svg', 1740, 968)
 
-# 2. Horizontal Logo SVGs
-png_to_svg(f'{brand_dir}/authentic_horizontal_light.png', f'{brand_dir}/gramdrishti-logo.svg', 544, 83)
-png_to_svg(f'{brand_dir}/authentic_horizontal_dark.png', f'{brand_dir}/gramdrishti-logo-dark.svg', 544, 83)
+# 2. Horizontal Logo SVGs (4X Retina 2041x329)
+png_to_svg(f'{brand_dir}/authentic_horizontal_light_4x.png', f'{brand_dir}/gramdrishti-logo.svg', 2041, 329)
+png_to_svg(f'{brand_dir}/authentic_horizontal_dark_4x.png', f'{brand_dir}/gramdrishti-logo-dark.svg', 2041, 329)
 
-print('All authentic SVGs updated successfully!')
+print('All 4X Retina SVGs updated successfully!')

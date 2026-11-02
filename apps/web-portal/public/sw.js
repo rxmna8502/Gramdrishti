@@ -106,7 +106,7 @@ self.addEventListener('fetch', (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GramDrishti — Offline</title>
+  <title>GramDristi — Offline</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f6f7; color: #18231f; margin: 0; padding: 2rem; display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
     .card { background: #ffffff; border: 1px solid #d7d9d2; border-radius: 12px; padding: 2.5rem; max-width: 480px; box-shadow: 0 10px 28px rgba(24, 35, 31, 0.055); }
@@ -117,7 +117,7 @@ self.addEventListener('fetch', (event) => {
 </head>
 <body>
   <div class="card">
-    <h1>GramDrishti — Offline Mode</h1>
+    <h1>GramDristi — Offline Mode</h1>
     <p>Network connectivity is currently unavailable. You can continue collecting surveys and diagnostic evidence offline; records will sync when connection returns.</p>
     <a href="/app" class="btn">Open Field Workspace</a>
   </div>

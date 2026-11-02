@@ -550,7 +550,7 @@ describe('ADVERSARIAL STRESS TEST: Requirement R2 (Offline-First PWA Field Data 
       expect(resD.status).toBe(200);
       expect(resD.headers.get('Content-Type')).toContain('text/html');
       const htmlText = await resD.text();
-      expect(htmlText).toContain('GramDrishti — Offline Mode');
+      expect(htmlText).toContain('GramDristi — Offline Mode');
       expect(htmlText).toContain('Network connectivity is currently unavailable');
     });
 
