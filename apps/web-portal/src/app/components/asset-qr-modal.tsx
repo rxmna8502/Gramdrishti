@@ -409,3 +409,4 @@ export function AssetQrModal({
     </div>
   );
 }
+

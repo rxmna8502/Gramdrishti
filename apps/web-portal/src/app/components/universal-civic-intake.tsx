@@ -34,10 +34,41 @@ export function UniversalCivicIntake({
   const [locationName, setLocationName] = useState('Pipri Gram Panchayat, Ward 3');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [gpsStatus, setGpsStatus] = useState<'acquiring' | 'locked' | 'manual'>('acquiring');
+  const [gpsStatus, setGpsStatus] = useState<'acquiring' | 'locked' | 'manual' | 'denied'>('acquiring');
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
+
+  const acquireLocation = (highAccuracy = false) => {
+    setGpsStatus('acquiring');
+    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLatitude(Number(position.coords.latitude.toFixed(6)));
+          setLongitude(Number(position.coords.longitude.toFixed(6)));
+          setGpsAccuracy(Math.round(position.coords.accuracy));
+          setGpsStatus('locked');
+        },
+        (err) => {
+          if (err.code === err.PERMISSION_DENIED) {
+            setGpsStatus('denied');
+          } else {
+            setGpsStatus('manual');
+          }
+          if (latitude === null) {
+            setLatitude(18.52043);
+            setLongitude(73.85674);
+          }
+        },
+        { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 10000 : 7000 }
+      );
+    } else {
+      setLatitude(18.52043);
+      setLongitude(73.85674);
+      setGpsStatus('manual');
+    }
+  };
 
   useEffect(() => {
     if (scannedAsset) {
@@ -51,25 +82,7 @@ export function UniversalCivicIntake({
   }, [scannedAsset]);
 
   useEffect(() => {
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setLatitude(Number(position.coords.latitude.toFixed(6)));
-          setLongitude(Number(position.coords.longitude.toFixed(6)));
-          setGpsStatus('locked');
-        },
-        () => {
-          setLatitude(18.52043);
-          setLongitude(73.85674);
-          setGpsStatus('manual');
-        },
-        { enableHighAccuracy: true, timeout: 6000 }
-      );
-    } else {
-      setLatitude(18.52043);
-      setLongitude(73.85674);
-      setGpsStatus('manual');
-    }
+    acquireLocation(false);
   }, []);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -312,11 +325,48 @@ export function UniversalCivicIntake({
 
       {/* Geolocation Section */}
       <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
           <span>Location Stamping</span>
-          <span style={{ color: '#0f172a', fontFamily: 'ui-monospace, monospace' }}>
-            {latitude ? `${latitude}° N, ${longitude}° E` : 'Detecting GPS...'}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: '#0f172a', fontFamily: 'ui-monospace, monospace' }}>
+              {latitude ? `${latitude}° N, ${longitude}° E` : 'Detecting GPS...'}
+              {gpsAccuracy ? ` (±${gpsAccuracy}m)` : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => acquireLocation(false)}
+              style={{
+                minHeight: 'auto',
+                background: '#f0fdf4',
+                color: '#166534',
+                border: '1px solid #bbf7d0',
+                borderRadius: 4,
+                padding: '2px 8px',
+                fontSize: 10,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Refresh GPS
+            </button>
+            <button
+              type="button"
+              onClick={() => acquireLocation(true)}
+              style={{
+                minHeight: 'auto',
+                background: '#f8fafc',
+                color: '#475569',
+                border: '1px solid #cbd5e1',
+                borderRadius: 4,
+                padding: '2px 8px',
+                fontSize: 10,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              High-Precision Fix
+            </button>
+          </div>
         </div>
         <input
           type="text"
@@ -335,6 +385,40 @@ export function UniversalCivicIntake({
             boxSizing: 'border-box',
           }}
         />
+        <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 10, color: '#64748b', textTransform: 'uppercase', fontWeight: 600, alignSelf: 'center' }}>
+            Presets:
+          </span>
+          {[
+            { name: 'Pipri Ward 03', lat: 18.52043, lng: 73.85674 },
+            { name: 'Vemulawada Rural', lat: 18.46821, lng: 78.86812 },
+            { name: 'Rampur Panchayat', lat: 18.61452, lng: 78.79123 },
+          ].map((preset) => (
+            <button
+              key={preset.name}
+              type="button"
+              onClick={() => {
+                setLocationName(preset.name);
+                setLatitude(preset.lat);
+                setLongitude(preset.lng);
+                setGpsStatus('locked');
+                setGpsAccuracy(12);
+              }}
+              style={{
+                minHeight: 'auto',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: 4,
+                padding: '2px 8px',
+                fontSize: 10,
+                color: '#334155',
+                cursor: 'pointer',
+              }}
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Category Grid */}

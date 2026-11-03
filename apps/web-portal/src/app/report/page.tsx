@@ -4,7 +4,7 @@
 // Why it exists: Allows rural citizens and field workers to scan infrastructure QR tags and submit complaints without friction.
 // Architecture fit: Feeds frontline observations directly into the GramDristi Root-Cause AI ingestion engine.
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BrandLogo, PRODUCT_BRAND } from '../components/brand';
 import { QrScannerModal, ScannedAssetData } from '../components/qr-scanner-modal';
 import { OfflineIndicator } from '../components/offline-indicator';
@@ -33,7 +33,10 @@ export default function PublicReportPage() {
   // GPS State
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [gpsLocked, setGpsLocked] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState<'idle' | 'acquiring' | 'locked' | 'denied' | 'unavailable' | 'manual'>('idle');
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const [gpsErrorDetail, setGpsErrorDetail] = useState<string | null>(null);
+  const [manualCoordsMode, setManualCoordsMode] = useState(false);
 
   // Media: Photo
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -82,30 +85,73 @@ export default function PublicReportPage() {
     if (pLat && pLng) {
       setLatitude(parseFloat(pLat));
       setLongitude(parseFloat(pLng));
-      setGpsLocked(true);
+      setGpsStatus('locked');
     }
   }, []);
 
-  // Request GPS position automatically
-  useEffect(() => {
-    if (gpsLocked) return;
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLatitude(Number(pos.coords.latitude.toFixed(6)));
-          setLongitude(Number(pos.coords.longitude.toFixed(6)));
-          setGpsLocked(true);
-        },
-        () => {
-          // Default fallback location for mock demonstration
-          setLatitude(18.52043);
-          setLongitude(73.85674);
-          setGpsLocked(false);
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+  // Bulletproof Geolocation acquisition with user-gesture support and graceful fallbacks
+  const acquireLocation = useCallback((highAccuracy = false) => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setGpsStatus('unavailable');
+      setGpsErrorDetail('Geolocation is not supported by your browser or device.');
+      setLatitude(18.52043);
+      setLongitude(73.85674);
+      return;
     }
-  }, [gpsLocked]);
+
+    setGpsStatus('acquiring');
+    setGpsErrorDetail(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(Number(pos.coords.latitude.toFixed(6)));
+        setLongitude(Number(pos.coords.longitude.toFixed(6)));
+        setGpsAccuracy(Math.round(pos.coords.accuracy));
+        setGpsStatus('locked');
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setGpsStatus('denied');
+          setGpsErrorDetail(
+            'Location access was blocked in browser settings. Please click the site permissions icon in your address bar to allow location, or choose a village preset below.'
+          );
+        } else if (err.code === err.TIMEOUT && highAccuracy) {
+          // If high-accuracy timed out, retry immediately with standard Wi-Fi/cellular triangulation
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              setLatitude(Number(pos.coords.latitude.toFixed(6)));
+              setLongitude(Number(pos.coords.longitude.toFixed(6)));
+              setGpsAccuracy(Math.round(pos.coords.accuracy));
+              setGpsStatus('locked');
+            },
+            () => {
+              setGpsStatus('unavailable');
+              setGpsErrorDetail('GPS timed out. Using nearest village Panchayat coordinates.');
+            },
+            { enableHighAccuracy: false, timeout: 8000 }
+          );
+          return;
+        } else {
+          setGpsStatus('unavailable');
+          setGpsErrorDetail('Location unavailable. Using nearest village Panchayat coordinates.');
+        }
+
+        // Keep fallback location so the submission is never blocked
+        setLatitude((prev) => (prev !== null ? prev : 18.52043));
+        setLongitude((prev) => (prev !== null ? prev : 73.85674));
+      },
+      {
+        enableHighAccuracy: highAccuracy,
+        timeout: highAccuracy ? 10000 : 7000,
+        maximumAge: 30000,
+      }
+    );
+  }, []);
+
+  // Request GPS position on load
+  useEffect(() => {
+    acquireLocation(false);
+  }, [acquireLocation]);
 
   // Handle Scanned QR Data
   const handleQrScanned = (data: ScannedAssetData) => {
@@ -117,7 +163,7 @@ export default function PublicReportPage() {
     if (data.lat && data.lng) {
       setLatitude(data.lat);
       setLongitude(data.lng);
-      setGpsLocked(true);
+      setGpsStatus('locked');
     }
   };
 
@@ -869,37 +915,344 @@ export default function PublicReportPage() {
               </div>
             </div>
 
-            {/* Location Stamping Confirmation */}
+            {/* Enhanced Location & GPS Stamping Section */}
             <div
               style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                borderRadius: 8,
-                padding: '12px 16px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: 12,
+                background: '#fcfbf8',
+                border: '1px solid #e8e5d9',
+                borderRadius: 12,
+                padding: '18px 20px',
+                display: 'grid',
+                gap: 14,
               }}
             >
-              <div>
-                <span style={{ color: '#64748b', display: 'block' }}>GPS Coordinates</span>
-                <strong style={{ color: '#0f172a', fontFamily: 'monospace' }}>
-                  {latitude ? `${latitude}° N, ${longitude}° E` : 'Detecting GPS...'}
-                </strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#173D32', letterSpacing: '0.04em' }}>
+                    7. Infrastructure Location & Ground Stamping
+                  </label>
+                  <span style={{ fontSize: 12, color: '#64748b' }}>
+                    Accurate coordinates ensure work orders reach the exact borewell or transformer
+                  </span>
+                </div>
+
+                {/* Status Badge */}
+                <span
+                  style={{
+                    background:
+                      gpsStatus === 'locked'
+                        ? '#f0fdf4'
+                        : gpsStatus === 'acquiring'
+                        ? '#fef3c7'
+                        : gpsStatus === 'denied'
+                        ? '#fef2f2'
+                        : '#f8fafc',
+                    color:
+                      gpsStatus === 'locked'
+                        ? '#166534'
+                        : gpsStatus === 'acquiring'
+                        ? '#b45309'
+                        : gpsStatus === 'denied'
+                        ? '#dc2626'
+                        : '#475569',
+                    border: `1px solid ${
+                      gpsStatus === 'locked'
+                        ? '#bbf7d0'
+                        : gpsStatus === 'acquiring'
+                        ? '#fde68a'
+                        : gpsStatus === 'denied'
+                        ? '#fecaca'
+                        : '#e2e8f0'
+                    }`,
+                    padding: '4px 10px',
+                    borderRadius: 6,
+                    fontWeight: 700,
+                    fontSize: 11,
+                    letterSpacing: '0.03em',
+                    textTransform: 'uppercase',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background:
+                        gpsStatus === 'locked'
+                          ? '#16a34a'
+                          : gpsStatus === 'acquiring'
+                          ? '#f59e0b'
+                          : gpsStatus === 'denied'
+                          ? '#ef4444'
+                          : '#94a3b8',
+                    }}
+                  />
+                  <span>
+                    {gpsStatus === 'locked'
+                      ? `GPS LOCKED ${gpsAccuracy ? `(±${gpsAccuracy}m)` : ''}`
+                      : gpsStatus === 'acquiring'
+                      ? 'ACQUIRING SATELLITE FIX...'
+                      : gpsStatus === 'denied'
+                      ? 'LOCATION BLOCKED'
+                      : gpsStatus === 'manual'
+                      ? 'MANUAL COORDINATES'
+                      : 'APPROX PANCHAYAT GPS'}
+                  </span>
+                </span>
               </div>
-              <span
+
+              {/* Coordinates Display / Live Actions */}
+              <div
                 style={{
-                  background: gpsLocked ? '#f0fdf4' : '#fef3c7',
-                  color: gpsLocked ? '#166534' : '#b45309',
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontWeight: 600,
-                  fontSize: 11,
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: 8,
+                  padding: '12px 16px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
                 }}
               >
-                {gpsLocked ? 'GPS LOCKED' : 'APPROX GPS'}
-              </span>
+                <div>
+                  <span style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', display: 'block' }}>
+                    Active GPS Coordinates
+                  </span>
+                  <strong style={{ fontSize: 15, color: '#0f172a', fontFamily: 'monospace' }}>
+                    {latitude !== null && longitude !== null
+                      ? `${latitude}° N, ${longitude}° E`
+                      : 'No coordinates set'}
+                  </strong>
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => acquireLocation(false)}
+                    style={{
+                      background: '#173D32',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: 6,
+                      padding: '7px 14px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <span>Detect Live GPS</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => acquireLocation(true)}
+                    style={{
+                      background: '#f8fafc',
+                      color: '#173D32',
+                      border: '1px solid #173D32',
+                      borderRadius: 6,
+                      padding: '7px 12px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    High-Precision Fix
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setManualCoordsMode(!manualCoordsMode)}
+                    style={{
+                      background: manualCoordsMode ? '#e2ece4' : '#f8fafc',
+                      color: '#334155',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: 6,
+                      padding: '7px 12px',
+                      fontSize: 12,
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {manualCoordsMode ? 'Hide Manual Inputs' : 'Edit Manually'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Error Explanation if Blocked / Unavailable */}
+              {gpsErrorDetail && (
+                <div
+                  style={{
+                    background: gpsStatus === 'denied' ? '#fef2f2' : '#fffbeb',
+                    border: `1px solid ${gpsStatus === 'denied' ? '#fecaca' : '#fef3c7'}`,
+                    color: gpsStatus === 'denied' ? '#991b1b' : '#92400e',
+                    padding: '10px 14px',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <strong>Location Notice: </strong>
+                  {gpsErrorDetail}
+                  {gpsStatus === 'denied' && (
+                    <div style={{ marginTop: 4, fontSize: 11, color: '#7f1d1d' }}>
+                      Tip: In Chrome / Edge, click the tune icon next to http://localhost:3000 in your browser address bar and enable Location.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Manual Coordinate Override Inputs */}
+              {manualCoordsMode && (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 12,
+                    background: '#ffffff',
+                    border: '1px dashed #cbd5e1',
+                    borderRadius: 8,
+                    padding: 14,
+                  }}
+                >
+                  <div>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
+                      Latitude (° N)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.000001"
+                      value={latitude ?? ''}
+                      onChange={(e) => {
+                        setLatitude(parseFloat(e.target.value) || 0);
+                        setGpsStatus('manual');
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '7px 10px',
+                        borderRadius: 6,
+                        border: '1px solid #cbd5e1',
+                        fontSize: 13,
+                        boxSizing: 'border-box',
+                        fontFamily: 'monospace',
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
+                      Longitude (° E)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.000001"
+                      value={longitude ?? ''}
+                      onChange={(e) => {
+                        setLongitude(parseFloat(e.target.value) || 0);
+                        setGpsStatus('manual');
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '7px 10px',
+                        borderRadius: 6,
+                        border: '1px solid #cbd5e1',
+                        fontSize: 13,
+                        boxSizing: 'border-box',
+                        fontFamily: 'monospace',
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Village & District Form Fields */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
+                    Village / Gram Panchayat / Ward
+                  </label>
+                  <input
+                    type="text"
+                    value={villageName}
+                    onChange={(e) => setVillageName(e.target.value)}
+                    placeholder="e.g. Pipri Gram Panchayat, Ward 03"
+                    style={{
+                      width: '100%',
+                      padding: 8,
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
+                    District
+                  </label>
+                  <input
+                    type="text"
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    placeholder="e.g. Rajanna Sircilla"
+                    style={{
+                      width: '100%',
+                      padding: 8,
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Quick Rural Presets */}
+              <div>
+                <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+                  Or Choose a Field Pilot Location Preset:
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {[
+                    { name: 'Pipri Ward 03', lat: 18.52043, lng: 73.85674, dist: 'Pune Rural' },
+                    { name: 'Vemulawada Rural', lat: 18.46821, lng: 78.86812, dist: 'Rajanna Sircilla' },
+                    { name: 'Rampur Panchayat', lat: 18.61452, lng: 78.79123, dist: 'Jagtial' },
+                    { name: 'Koremula Hamlet', lat: 17.38504, lng: 78.48671, dist: 'Medchal' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      onClick={() => {
+                        setVillageName(preset.name);
+                        setDistrict(preset.dist);
+                        setLatitude(preset.lat);
+                        setLongitude(preset.lng);
+                        setGpsAccuracy(15);
+                        setGpsStatus('locked');
+                        setGpsErrorDetail(null);
+                      }}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 14,
+                        border: '1px solid #cbd5e1',
+                        background: '#ffffff',
+                        color: '#334155',
+                        fontSize: 11,
+                        cursor: 'pointer',
+                        fontWeight: 500,
+                      }}
+                    >
+                      {preset.name} ({preset.lat.toFixed(2)}° N, {preset.lng.toFixed(2)}° E)
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Optional Citizen Contact */}
@@ -977,3 +1330,4 @@ export default function PublicReportPage() {
     </div>
   );
 }
+
