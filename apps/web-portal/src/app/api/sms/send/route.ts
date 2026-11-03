@@ -40,11 +40,16 @@ export async function POST(req: NextRequest) {
     // Mode 1: Relay to Android HTTP Gateway if URL is provided
     if (targetGateway) {
       try {
-        const normalizedUrl = targetGateway.endsWith('/')
-          ? `${targetGateway}send`
-          : targetGateway.includes('/send') || targetGateway.includes('/message')
-          ? targetGateway
-          : `${targetGateway}/send`;
+        let base = targetGateway.trim().replace(/\/+$/, '');
+        if (!base.startsWith('http://') && !base.startsWith('https://')) {
+          base = `http://${base}`;
+        }
+        // Force plain http:// for local LAN IP addresses (192.168.x.x, 10.x.x.x, localhost)
+        base = base.replace(/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|localhost|127\.0\.0\.1)/i, 'http://$1');
+
+        const normalizedUrl = base.includes('/send') || base.includes('/message')
+          ? base
+          : `${base}/send`;
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 4000);
@@ -95,3 +100,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+

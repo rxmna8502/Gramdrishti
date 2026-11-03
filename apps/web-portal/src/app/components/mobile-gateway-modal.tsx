@@ -33,7 +33,7 @@ export function MobileGatewayModal({
     if (!gatewayUrl.trim()) {
       setTestResult({
         status: 'unreachable',
-        message: 'Please enter your phone gateway URL (e.g. http://192.168.1.15:8080).',
+        message: 'Please enter your phone gateway URL (e.g. http://192.168.10.XX:8080).',
       });
       return;
     }
@@ -42,7 +42,13 @@ export function MobileGatewayModal({
     setTestResult({ status: 'idle', message: 'Pinging phone gateway...' });
 
     try {
-      const cleanUrl = gatewayUrl.replace(/\/+$/, '');
+      let cleanUrl = gatewayUrl.trim().replace(/\/+$/, '');
+      if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+        cleanUrl = `http://${cleanUrl}`;
+      }
+      // Force plain http:// for local LAN IP addresses to prevent TLS handshake errors
+      cleanUrl = cleanUrl.replace(/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|localhost|127\.0\.0\.1)/i, 'http://$1');
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3500);
 
@@ -77,7 +83,11 @@ export function MobileGatewayModal({
   };
 
   const saveConfiguration = () => {
-    const cleanUrl = gatewayUrl.trim().replace(/\/+$/, '');
+    let cleanUrl = gatewayUrl.trim().replace(/\/+$/, '');
+    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+      cleanUrl = `http://${cleanUrl}`;
+    }
+    cleanUrl = cleanUrl.replace(/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|localhost|127\.0\.0\.1)/i, 'http://$1');
     localStorage.setItem('gramdristi_mobile_gateway_url', cleanUrl);
     if (onGatewayConfigured) onGatewayConfigured(cleanUrl);
     onClose();
@@ -350,3 +360,4 @@ export function MobileGatewayModal({
     </div>
   );
 }
+
