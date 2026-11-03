@@ -28,7 +28,6 @@ export default function PublicReportPage() {
   const [category, setCategory] = useState<'water' | 'irrigation' | 'energy' | 'health' | 'roads'>('water');
   const [selectedIssueTags, setSelectedIssueTags] = useState<string[]>([]);
   const [description, setDescription] = useState('');
-  const [severity, setSeverity] = useState<'routine' | 'high' | 'critical'>('high');
 
   // GPS State
   const [latitude, setLatitude] = useState<number | null>(null);
@@ -881,40 +880,6 @@ export default function PublicReportPage() {
               />
             </div>
 
-            {/* Severity Level */}
-            <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#475569', marginBottom: 6, letterSpacing: '0.04em' }}>
-                6. Community Severity Level
-              </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                {[
-                  { id: 'routine', label: 'Routine Maintenance', desc: 'Standard 48-hour SLA' },
-                  { id: 'high', label: 'High Priority', desc: 'Affects multiple households' },
-                  { id: 'critical', label: 'Critical / Hazard', desc: 'Immediate health/power risk' },
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSeverity(s.id as 'routine' | 'high' | 'critical')}
-                    style={{
-                      padding: 10,
-                      borderRadius: 8,
-                      border: severity === s.id ? '2px solid #173D32' : '1px solid #cbd5e1',
-                      background: severity === s.id ? '#173D32' : '#ffffff',
-                      color: severity === s.id ? '#ffffff' : '#334155',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <strong style={{ display: 'block', fontSize: 12 }}>{s.label}</strong>
-                    <span style={{ fontSize: 10, color: severity === s.id ? '#e8e5d9' : '#64748b' }}>
-                      {s.desc}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Enhanced Location & GPS Stamping Section */}
             <div
               style={{
@@ -929,7 +894,7 @@ export default function PublicReportPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#173D32', letterSpacing: '0.04em' }}>
-                    7. Infrastructure Location & Ground Stamping
+                    6. Infrastructure Location & Ground Stamping
                   </label>
                   <span style={{ fontSize: 12, color: '#64748b' }}>
                     Accurate coordinates ensure work orders reach the exact borewell or transformer
