@@ -17,6 +17,8 @@ import { SurveyLibrary } from './components/survey-library';
 import { UniversalCivicIntake } from './components/universal-civic-intake';
 import { SpatialClusterView } from './components/spatial-cluster-view';
 import { MiroFishSwarmSimulation } from './components/mirofish-swarm-simulation';
+import { QrScannerModal, parseAssetQrPayload, type ScannedAssetData } from './components/qr-scanner-modal';
+import { AssetQrModal } from './components/asset-qr-modal';
 import { useTranslation } from './i18n/context';
 import {
   AiAnalysisView,
@@ -1070,6 +1072,16 @@ export default function WebPortalSprintOnePage({
   const { t } = useTranslation();
   const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
   const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'swarm'>('radar');
+  const [scannerModalOpen, setScannerModalOpen] = useState(false);
+  const [assetStickerModalOpen, setAssetStickerModalOpen] = useState(false);
+  const [scannedAssetDetails, setScannedAssetDetails] = useState<ScannedAssetData | null>(null);
+
+  const handleScanAsset = (data: ScannedAssetData) => {
+    setScannedAssetDetails(data);
+    setMessage(`Scanned Asset Tag: ${data.assetId ?? 'Unknown'} (${data.infraType ?? 'Infrastructure'})`);
+    setFieldIntelligenceTab('radar');
+    setActive('Survey');
+  };
   const [authStatus, setAuthStatus] = useState<'checking' | 'anonymous' | 'authenticated'>(
     'checking',
   );
@@ -2476,6 +2488,43 @@ export default function WebPortalSprintOnePage({
                 >
                   View AI Diagnostic Dossier
                 </button>
+                <button
+                  type="button"
+                  style={{
+                    minHeight: 'auto',
+                    background: '#b7a16a',
+                    color: '#173D32',
+                    border: 'none',
+                    borderRadius: 5,
+                    padding: '8px 16px',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                  onClick={() => setScannerModalOpen(true)}
+                >
+                  <span>Scan Asset QR Tag</span>
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    minHeight: 'auto',
+                    background: '#f8fafc',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: 5,
+                    color: '#475569',
+                    padding: '8px 16px',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => setAssetStickerModalOpen(true)}
+                >
+                  Print Asset QR Stickers
+                </button>
               </div>
             </div>
 
@@ -2630,6 +2679,8 @@ export default function WebPortalSprintOnePage({
             
             <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
               <UniversalCivicIntake
+                scannedAsset={scannedAssetDetails}
+                onOpenScanner={() => setScannerModalOpen(true)}
                 onSubmitGrievance={async (draft) => {
                   setMessage(`Grievance recorded for ${draft.locationName}. Spatial cluster updated.`);
                 }}
@@ -3570,6 +3621,28 @@ export default function WebPortalSprintOnePage({
         {active === 'Swarm Simulation' ? (
           <MiroFishSwarmSimulation />
         ) : null}
+
+        {/* QR Scanner and Asset Sticker Modals */}
+        <QrScannerModal
+          isOpen={scannerModalOpen}
+          onClose={() => setScannerModalOpen(false)}
+          onScan={handleScanAsset}
+        />
+        <AssetQrModal
+          isOpen={assetStickerModalOpen}
+          onClose={() => setAssetStickerModalOpen(false)}
+          initialSpec={
+            scannedAssetDetails
+              ? {
+                  assetId: scannedAssetDetails.assetId,
+                  infraType: scannedAssetDetails.infraType,
+                  gramPanchayat: scannedAssetDetails.location,
+                  district: scannedAssetDetails.district,
+                  scheme: scannedAssetDetails.scheme,
+                }
+              : undefined
+          }
+        />
       </section>
     </main>
   );
@@ -3678,6 +3751,7 @@ function CivicLandingPage({
           <BrandLockup />
         </a>
         <nav className="civicHeaderNav" aria-label="Landing page navigation">
+          <a href="/report" style={{ color: '#b7a16a', fontWeight: 700 }}>Citizen Grievance & QR Scan</a>
           <a href="#purpose">{t('landing.nav_purpose', undefined, 'Purpose')}</a>
           <a href="#approach">{t('landing.nav_approach', undefined, 'Approach')}</a>
           <a href="#governance">{t('landing.nav_governance', undefined, 'Governance')}</a>
@@ -3713,6 +3787,24 @@ function CivicLandingPage({
             <button onClick={() => onOpenWorkspace()} type="button">
               {authenticated ? t('landing.open_decision_workspace', undefined, 'Open decision workspace') : t('landing.enter_workspace', undefined, 'Enter decision workspace')}
             </button>
+            <a
+              href="/report"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                background: '#b7a16a',
+                color: '#173D32',
+                padding: '12px 22px',
+                borderRadius: 8,
+                fontWeight: 700,
+                fontSize: 14,
+                textDecoration: 'none',
+                boxShadow: '0 4px 14px rgba(183, 161, 106, 0.3)',
+              }}
+            >
+              <span>Scan Asset QR / Lodge Complaint</span>
+            </a>
             <a href="#decision-trace">{t('landing.see_decision_trace', undefined, 'See the decision trace')}</a>
           </div>
         </div>

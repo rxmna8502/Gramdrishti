@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n/context';
+import type { ScannedAssetData } from './qr-scanner-modal';
 
 export interface CivicGrievanceDraft {
   category: 'water_sanitation' | 'rural_healthcare' | 'rural_energy_livelihood' | 'agriculture';
@@ -19,9 +20,13 @@ export interface CivicGrievanceDraft {
 export function UniversalCivicIntake({
   onSubmitGrievance,
   isSubmitting = false,
+  scannedAsset,
+  onOpenScanner,
 }: Readonly<{
   onSubmitGrievance: (draft: CivicGrievanceDraft) => Promise<void>;
   isSubmitting?: boolean;
+  scannedAsset?: ScannedAssetData | null;
+  onOpenScanner?: () => void;
 }>) {
   const { t } = useTranslation();
   const [category, setCategory] = useState<CivicGrievanceDraft['category']>('water_sanitation');
@@ -33,6 +38,17 @@ export function UniversalCivicIntake({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (scannedAsset) {
+      if (scannedAsset.location) setLocationName(scannedAsset.location);
+      if (scannedAsset.lat && scannedAsset.lng) {
+        setLatitude(scannedAsset.lat);
+        setLongitude(scannedAsset.lng);
+        setGpsStatus('locked');
+      }
+    }
+  }, [scannedAsset]);
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
@@ -213,6 +229,86 @@ export function UniversalCivicIntake({
           {t('common.intake_subline', undefined, 'Log direct village observations. Automatically cross-referenced with nearby complaints within 50m–250m.')}
         </p>
       </div>
+
+      {/* Scanned Physical Asset Banner or Scan Trigger */}
+      {scannedAsset?.assetId ? (
+        <div
+          style={{
+            background: '#f0fdf4',
+            border: '1px solid #bbf7d0',
+            borderRadius: 6,
+            padding: '10px 14px',
+            marginBottom: 20,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <div>
+            <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#166534', letterSpacing: '0.04em' }}>
+              Scanned Public Asset
+            </span>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#14532d' }}>
+              {scannedAsset.assetId} {scannedAsset.infraType ? `· ${scannedAsset.infraType}` : ''}
+            </div>
+            {scannedAsset.scheme && (
+              <span style={{ fontSize: 11, color: '#166534' }}>{scannedAsset.scheme}</span>
+            )}
+          </div>
+          {onOpenScanner && (
+            <button
+              type="button"
+              onClick={onOpenScanner}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #bbf7d0',
+                borderRadius: 4,
+                padding: '4px 10px',
+                fontSize: 11,
+                fontWeight: 600,
+                color: '#166534',
+                cursor: 'pointer',
+              }}
+            >
+              Scan Another Tag
+            </button>
+          )}
+        </div>
+      ) : onOpenScanner ? (
+        <div
+          style={{
+            background: '#fcfbf8',
+            border: '1px dashed #b7a16a',
+            borderRadius: 6,
+            padding: '10px 14px',
+            marginBottom: 20,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <span style={{ fontSize: 12, color: '#64748b' }}>
+            Standing near equipment? Scan its weatherproof QR sticker to auto-fill asset specs.
+          </span>
+          <button
+            type="button"
+            onClick={onOpenScanner}
+            style={{
+              background: '#173D32',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: 5,
+              padding: '6px 12px',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            Scan Asset QR
+          </button>
+        </div>
+      ) : null}
 
       {/* Geolocation Section */}
       <div style={{ marginBottom: 20 }}>

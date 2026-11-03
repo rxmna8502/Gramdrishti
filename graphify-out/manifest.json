@@ -84,9 +84,9 @@
     "semantic_hash": "2be7d7887d9a8bd26add6fd61a6e85e9"
   },
   "apps/web-portal/package.json": {
-    "mtime": 1789469727.1263726,
-    "seen": 1791194508.3586135,
-    "ast_hash": "f1e6852b5d712cebcc631cbe327d7788",
+    "mtime": 1793692152.0857081,
+    "seen": 1793693275.8174503,
+    "ast_hash": "4275311652c470531152d9557cc4efb0",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/api/health/route.ts": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/page.tsx": {
-    "mtime": 1793650712.2899866,
-    "seen": 1793651084.705111,
-    "ast_hash": "2f1caa79be02e6dfe7748bc4cc238dbe",
+    "mtime": 1793692617.238844,
+    "seen": 1793693275.8297546,
+    "ast_hash": "b9097cc1df3faf7e91e6c0bb710aef10",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/signin/page.tsx": {
@@ -7920,8 +7920,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/brand.tsx": {
-    "mtime": 1793650654.5898142,
-    "seen": 1793651084.7008612,
+    "mtime": 1793651306.1710615,
+    "seen": 1793693275.8205776,
     "ast_hash": "6ecbf22e64cb06501b9c900d506044e1",
     "semantic_hash": ""
   },
@@ -9990,14 +9990,14 @@
     "semantic_hash": ""
   },
   "apps/web-portal/public/manifest.json": {
-    "mtime": 1793650730.0366857,
-    "seen": 1793651084.6996305,
+    "mtime": 1793651306.526695,
+    "seen": 1793693275.8180733,
     "ast_hash": "39879673473f931cf842695b8ca5fb0c",
     "semantic_hash": ""
   },
   "apps/web-portal/public/sw.js": {
-    "mtime": 1793650751.5435812,
-    "seen": 1793651084.6996365,
+    "mtime": 1793651306.6211305,
+    "seen": 1793693275.8180795,
     "ast_hash": "365e2e2e1591c19d6ab2a6245d547ec9",
     "semantic_hash": ""
   },
@@ -10020,8 +10020,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/i18n/en.ts": {
-    "mtime": 1793650721.052347,
-    "seen": 1793651084.7027104,
+    "mtime": 1793651306.9621916,
+    "seen": 1793693275.8245718,
     "ast_hash": "7d296c89189afaa08187b11483bde87f",
     "semantic_hash": ""
   },
@@ -10068,8 +10068,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/tests/adversarial-pwa-localization.test.ts": {
-    "mtime": 1793650817.3849914,
-    "seen": 1793651084.7055776,
+    "mtime": 1793651307.2627819,
+    "seen": 1793693275.8305857,
     "ast_hash": "00511501fbbbd7862a5c8a629db9646e",
     "semantic_hash": ""
   },
@@ -10080,8 +10080,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/tests/pwa-offline.test.ts": {
-    "mtime": 1793650808.3004012,
-    "seen": 1793651084.7063525,
+    "mtime": 1793651307.3331923,
+    "seen": 1793693275.832189,
     "ast_hash": "a1239a747d0c1ae809caa23c22141d9c",
     "semantic_hash": ""
   },
@@ -10290,9 +10290,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/universal-civic-intake.tsx": {
-    "mtime": 1793646636.4795485,
-    "seen": 1793646758.027364,
-    "ast_hash": "ed337b878d6e846a50e46762b40a2f3a",
+    "mtime": 1793692419.5413182,
+    "seen": 1793693275.8241184,
+    "ast_hash": "f99fa94a23ae4bbe5842b9068b44c7e9",
     "semantic_hash": ""
   },
   "docs/architecture/GRAMDRISHTI_COMPLETE_STRATEGY_AND_DESIGN.md": {
@@ -10308,8 +10308,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/first-load-splash.tsx": {
-    "mtime": 1793650700.4929907,
-    "seen": 1793651084.701086,
+    "mtime": 1793651306.2603738,
+    "seen": 1793693275.8211226,
     "ast_hash": "28965d9795dd0684861b5a282c9c7cc5",
     "semantic_hash": ""
   },
@@ -10464,8 +10464,8 @@
     "semantic_hash": ""
   },
   "tools/embed_authentic_svgs.py": {
-    "mtime": 1793649731.0108128,
-    "seen": 1793651084.9250977,
+    "mtime": 1793651306.342518,
+    "seen": 1793693276.4158974,
     "ast_hash": "48cb860f8d5d1de3e12c09ae906b2299",
     "semantic_hash": ""
   },
@@ -10563,6 +10563,24 @@
     "mtime": 1793649698.5200894,
     "seen": 1793651085.0489888,
     "ast_hash": "b8b5297a7facd100e8c851102b23a461",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/asset-qr-modal.tsx": {
+    "mtime": 1793692236.2996845,
+    "seen": 1793693275.8205693,
+    "ast_hash": "c917cfce6ffcf2120330af15de5f6d59",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/qr-scanner-modal.tsx": {
+    "mtime": 1793692203.9852393,
+    "seen": 1793693275.8230934,
+    "ast_hash": "4d6ab9abb3d9ab60c721e8a8de58abc6",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/report/page.tsx": {
+    "mtime": 1793692308.0436952,
+    "seen": 1793693275.82976,
+    "ast_hash": "d02fcdfde21380d5e875321da903eb6f",
     "semantic_hash": ""
   }
 }
