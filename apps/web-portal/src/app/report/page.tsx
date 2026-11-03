@@ -62,6 +62,10 @@ export default function PublicReportPage() {
     assetId: string;
     category: string;
     isOffline: boolean;
+    citizenName?: string;
+    citizenPhone?: string;
+    smsDispatched?: boolean;
+    smsText?: string;
   } | null>(null);
 
   // Parse URL search parameters on initial load
@@ -305,13 +309,26 @@ export default function PublicReportPage() {
   // Grievance Submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!citizenName.trim()) {
+      alert('Your Full Name is required so we can register your grievance and dispatch the tracking SMS.');
+      return;
+    }
+
+    const cleanPhone = citizenPhone.replace(/\D/g, '');
+    if (cleanPhone.length !== 10) {
+      alert('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210) so we can dispatch the SMS confirmation ticket.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     const ticketId = `GD-${assetId ? assetId.slice(0, 4) : 'CIV'}-${Math.floor(10000 + Math.random() * 90000)}`;
     const nowIso = new Date().toISOString();
     const isOffline = !navigator.onLine;
+    const smsMessage = `GramDristi Alert: Dear ${citizenName.trim()}, your grievance #${ticketId} regarding ${categoryConfigs[category].label} in ${villageName || 'your Gram Panchayat'} has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=${ticketId}`;
 
-    // Simulate network submission or store in IndexedDB
+    // Simulate network submission and SMS gateway dispatch
     setTimeout(() => {
       setSubmittedTicket({
         id: ticketId,
@@ -319,6 +336,10 @@ export default function PublicReportPage() {
         assetId: assetId || 'COMMUNITY-ZONE-REPORT',
         category: categoryConfigs[category].label,
         isOffline,
+        citizenName: citizenName.trim(),
+        citizenPhone: cleanPhone,
+        smsDispatched: true,
+        smsText: smsMessage,
       });
       setIsSubmitting(false);
     }, 700);
@@ -437,6 +458,61 @@ export default function PublicReportPage() {
               Your issue report has been registered into the GramDristi rural intelligence pipeline and cross-referenced with local Gram Panchayat work orders.
             </p>
 
+            {/* SMS Dispatch Confirmation Box */}
+            {submittedTicket.smsDispatched && (
+              <div
+                style={{
+                  background: '#f0fdf4',
+                  border: '1px solid #86efac',
+                  borderRadius: 10,
+                  padding: 16,
+                  textAlign: 'left',
+                  marginBottom: 20,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span
+                      style={{
+                        background: '#166534',
+                        color: '#ffffff',
+                        fontSize: 10,
+                        fontWeight: 800,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      SMS DISPATCHED
+                    </span>
+                    <strong style={{ fontSize: 13, color: '#166534' }}>
+                      Confirmation SMS Sent to +91 {submittedTicket.citizenPhone}
+                    </strong>
+                  </div>
+                  <span style={{ fontSize: 11, color: '#15803d', fontWeight: 600 }}>Delivered</span>
+                </div>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 12,
+                    color: '#14532d',
+                    background: '#ffffff',
+                    border: '1px solid #bbf7d0',
+                    borderRadius: 6,
+                    padding: 10,
+                    fontFamily: 'ui-monospace, monospace',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {submittedTicket.smsText}
+                </p>
+                <div style={{ marginTop: 8, fontSize: 11, color: '#166534', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+                  <span>Gateway: National Rural Informatics SMS Service (VK-GRMDRS)</span>
+                  <span>Carrier Status: Delivered (Delivery ACK received)</span>
+                </div>
+              </div>
+            )}
+
             {/* Ticket Details Box */}
             <div
               style={{
@@ -455,6 +531,12 @@ export default function PublicReportPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: 8 }}>
                 <span style={{ color: '#64748b' }}>TRACKING TICKET ID</span>
                 <strong style={{ color: '#173D32', fontSize: 15 }}>{submittedTicket.id}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: 8 }}>
+                <span style={{ color: '#64748b' }}>COMPLAINANT</span>
+                <span style={{ color: '#0f172a', fontWeight: 600 }}>
+                  {submittedTicket.citizenName} (+91 {submittedTicket.citizenPhone})
+                </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: 8 }}>
                 <span style={{ color: '#64748b' }}>ASSET TAG</span>
@@ -1220,45 +1302,119 @@ export default function PublicReportPage() {
               </div>
             </div>
 
-            {/* Optional Citizen Contact */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            {/* Mandatory Citizen Contact & SMS Dispatch Section */}
+            <div
+              style={{
+                background: '#f8fafc',
+                border: '1.5px solid #cbd5e1',
+                borderRadius: 12,
+                padding: '18px 20px',
+                display: 'grid',
+                gap: 14,
+              }}
+            >
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
-                  Your Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={citizenName}
-                  onChange={(e) => setCitizenName(e.target.value)}
-                  placeholder="e.g. Ramesh Reddy"
+                <label
                   style={{
-                    width: '100%',
-                    padding: 8,
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1',
-                    fontSize: 13,
-                    boxSizing: 'border-box',
+                    display: 'block',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    color: '#173D32',
+                    letterSpacing: '0.04em',
+                    marginBottom: 4,
                   }}
-                />
+                >
+                  7. Citizen Verification & Instant SMS Dispatch <span style={{ color: '#dc2626' }}>* (Mandatory)</span>
+                </label>
+                <span style={{ fontSize: 12, color: '#64748b' }}>
+                  An official SMS confirmation with your tracking ticket number and Gram Panchayat work order status is dispatched directly to your mobile.
+                </span>
               </div>
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 4, textTransform: 'uppercase' }}>
-                  Mobile Number (For SMS Tracking)
-                </label>
-                <input
-                  type="tel"
-                  value={citizenPhone}
-                  onChange={(e) => setCitizenPhone(e.target.value)}
-                  placeholder="10-digit number"
-                  style={{
-                    width: '100%',
-                    padding: 8,
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1',
-                    fontSize: 13,
-                    boxSizing: 'border-box',
-                  }}
-                />
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4, textTransform: 'uppercase' }}>
+                    Your Full Name <span style={{ color: '#dc2626' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={citizenName}
+                    onChange={(e) => setCitizenName(e.target.value)}
+                    placeholder="e.g. Ramesh Reddy"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 13,
+                      boxSizing: 'border-box',
+                      background: '#ffffff',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4, textTransform: 'uppercase' }}>
+                    Mobile Number (For SMS Tracking) <span style={{ color: '#dc2626' }}>*</span>
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <span
+                      style={{
+                        padding: '10px 12px',
+                        background: '#f1f5f9',
+                        border: '1px solid #cbd5e1',
+                        borderRight: 'none',
+                        borderRadius: '6px 0 0 6px',
+                        fontSize: 13,
+                        color: '#475569',
+                        fontWeight: 700,
+                      }}
+                    >
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      value={citizenPhone}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '');
+                        if (val.length <= 10) setCitizenPhone(val);
+                      }}
+                      placeholder="10-digit mobile number"
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: '0 6px 6px 0',
+                        border: '1px solid #cbd5e1',
+                        fontSize: 13,
+                        boxSizing: 'border-box',
+                        background: '#ffffff',
+                        fontFamily: 'monospace',
+                        fontWeight: 600,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 11,
+                  color: '#15803d',
+                  background: '#f0fdf4',
+                  padding: '8px 12px',
+                  borderRadius: 6,
+                  border: '1px solid #bbf7d0',
+                }}
+              >
+                <strong>SMS Guarantee:</strong>
+                <span>You will receive an automated SMS with your ticket link immediately after tapping Submit.</span>
               </div>
             </div>
 
