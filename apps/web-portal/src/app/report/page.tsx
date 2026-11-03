@@ -7,6 +7,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BrandLogo, PRODUCT_BRAND } from '../components/brand';
 import { QrScannerModal, ScannedAssetData } from '../components/qr-scanner-modal';
+import { MobileGatewayModal } from '../components/mobile-gateway-modal';
 import { OfflineIndicator } from '../components/offline-indicator';
 import { LanguageSelector } from '../components/language-selector';
 import { useTranslation } from '../i18n/context';
@@ -54,6 +55,13 @@ export default function PublicReportPage() {
   const [citizenName, setCitizenName] = useState('');
   const [citizenPhone, setCitizenPhone] = useState('');
 
+  // Mobile SMS Gateway State
+  const [gatewayModalOpen, setGatewayModalOpen] = useState(false);
+  const [gatewayUrl, setGatewayUrl] = useState('');
+  const [smsIntentUri, setSmsIntentUri] = useState<string | null>(null);
+  const [gatewayDispatchStatus, setGatewayDispatchStatus] = useState<string | null>(null);
+  const [copiedSms, setCopiedSms] = useState(false);
+
   // Submission Status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<{
@@ -71,6 +79,9 @@ export default function PublicReportPage() {
   // Parse URL search parameters on initial load
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const savedGateway = localStorage.getItem('gramdristi_mobile_gateway_url') || '';
+    if (savedGateway) setGatewayUrl(savedGateway);
+
     const params = new URLSearchParams(window.location.search);
     const pAssetId = params.get('asset_id') || params.get('id');
     const pType = params.get('type') || params.get('infra_type');
@@ -328,21 +339,42 @@ export default function PublicReportPage() {
     const isOffline = !navigator.onLine;
     const smsMessage = `GramDristi Alert: Dear ${citizenName.trim()}, your grievance #${ticketId} regarding ${categoryConfigs[category].label} in ${villageName || 'your Gram Panchayat'} has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=${ticketId}`;
 
-    // Simulate network submission and SMS gateway dispatch
-    setTimeout(() => {
-      setSubmittedTicket({
-        id: ticketId,
-        timestamp: nowIso,
-        assetId: assetId || 'COMMUNITY-ZONE-REPORT',
-        category: categoryConfigs[category].label,
-        isOffline,
-        citizenName: citizenName.trim(),
-        citizenPhone: cleanPhone,
-        smsDispatched: true,
-        smsText: smsMessage,
+    const intentUri = `sms:+91${cleanPhone}?body=${encodeURIComponent(smsMessage)}`;
+    setSmsIntentUri(intentUri);
+
+    // Dispatch to local / mobile gateway API
+    try {
+      const res = await fetch('/api/sms/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: cleanPhone,
+          text: smsMessage,
+          gatewayUrl: gatewayUrl || undefined,
+        }),
       });
-      setIsSubmitting(false);
-    }, 700);
+      const data = await res.json();
+      if (data.mode === 'android_http_gateway') {
+        setGatewayDispatchStatus(`Dispatched via Android Gateway (${data.gatewayUrl})`);
+      } else {
+        setGatewayDispatchStatus('Direct SIM Dispatch Ready');
+      }
+    } catch {
+      setGatewayDispatchStatus('Direct SIM Dispatch Ready');
+    }
+
+    setSubmittedTicket({
+      id: ticketId,
+      timestamp: nowIso,
+      assetId: assetId || 'COMMUNITY-ZONE-REPORT',
+      category: categoryConfigs[category].label,
+      isOffline,
+      citizenName: citizenName.trim(),
+      citizenPhone: cleanPhone,
+      smsDispatched: true,
+      smsText: smsMessage,
+    });
+    setIsSubmitting(false);
   };
 
   return (
@@ -507,8 +539,69 @@ export default function PublicReportPage() {
                   {submittedTicket.smsText}
                 </p>
                 <div style={{ marginTop: 8, fontSize: 11, color: '#166534', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                  <span>Gateway: National Rural Informatics SMS Service (VK-GRMDRS)</span>
-                  <span>Carrier Status: Delivered (Delivery ACK received)</span>
+                  <span>Gateway: {gatewayUrl ? `Mobile Phone Server (${gatewayUrl})` : 'Mobile SIM Intent Gateway (VK-GRMDRS)'}</span>
+                  <span>Carrier Status: {gatewayDispatchStatus || 'Ready to Send'}</span>
+                </div>
+
+                {/* Direct Mobile SIM Dispatch Trigger */}
+                <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px dashed #bbf7d0', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                  <a
+                    href={smsIntentUri || `sms:+91${submittedTicket.citizenPhone}?body=${encodeURIComponent(submittedTicket.smsText || '')}`}
+                    style={{
+                      background: '#166534',
+                      color: '#ffffff',
+                      textDecoration: 'none',
+                      borderRadius: 6,
+                      padding: '8px 14px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      boxShadow: '0 2px 6px rgba(22, 101, 52, 0.25)',
+                    }}
+                  >
+                    Send from My Phone SIM (Open Messages App)
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (submittedTicket.smsText) {
+                        navigator.clipboard.writeText(submittedTicket.smsText);
+                        setCopiedSms(true);
+                        setTimeout(() => setCopiedSms(false), 2500);
+                      }
+                    }}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #bbf7d0',
+                      borderRadius: 6,
+                      padding: '8px 12px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: '#166534',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copiedSms ? 'Copied to Clipboard' : 'Copy SMS Text'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setGatewayModalOpen(true)}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#166534',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Phone Gateway Settings
+                  </button>
                 </div>
               </div>
             )}
@@ -1314,19 +1407,39 @@ export default function PublicReportPage() {
               }}
             >
               <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    color: '#173D32',
-                    letterSpacing: '0.04em',
-                    marginBottom: 4,
-                  }}
-                >
-                  7. Citizen Verification & Instant SMS Dispatch <span style={{ color: '#dc2626' }}>* (Mandatory)</span>
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+                  <label
+                    style={{
+                      display: 'block',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      color: '#173D32',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    7. Citizen Verification & Instant SMS Dispatch <span style={{ color: '#dc2626' }}>* (Mandatory)</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setGatewayModalOpen(true)}
+                    style={{
+                      background: gatewayUrl ? '#f0fdf4' : '#ffffff',
+                      color: gatewayUrl ? '#166534' : '#475569',
+                      border: `1px solid ${gatewayUrl ? '#bbf7d0' : '#cbd5e1'}`,
+                      borderRadius: 14,
+                      padding: '3px 10px',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    SIM Gateway: {gatewayUrl ? 'Phone Connected' : 'Direct SIM Mode'}
+                  </button>
+                </div>
                 <span style={{ fontSize: 12, color: '#64748b' }}>
                   An official SMS confirmation with your tracking ticket number and Gram Panchayat work order status is dispatched directly to your mobile.
                 </span>
@@ -1447,6 +1560,13 @@ export default function PublicReportPage() {
         isOpen={scannerOpen}
         onClose={() => setScannerOpen(false)}
         onScan={handleQrScanned}
+      />
+
+      {/* Mobile Phone SMS Gateway Modal */}
+      <MobileGatewayModal
+        isOpen={gatewayModalOpen}
+        onClose={() => setGatewayModalOpen(false)}
+        onGatewayConfigured={(url) => setGatewayUrl(url)}
       />
     </div>
   );
