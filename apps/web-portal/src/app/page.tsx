@@ -19,6 +19,8 @@ import { SpatialClusterView } from './components/spatial-cluster-view';
 import { MiroFishSwarmSimulation } from './components/mirofish-swarm-simulation';
 import { QrScannerModal, parseAssetQrPayload, type ScannedAssetData } from './components/qr-scanner-modal';
 import { AssetQrModal } from './components/asset-qr-modal';
+import { OfficerGrievanceFeed } from './components/officer-grievance-feed';
+import { RuralGisMap } from './components/rural-gis-map';
 import { useTranslation } from './i18n/context';
 import {
   AiAnalysisView,
@@ -1071,7 +1073,7 @@ export default function WebPortalSprintOnePage({
   const router = useRouter();
   const { t } = useTranslation();
   const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
-  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'swarm'>('radar');
+  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis' | 'swarm'>('radar');
   const [scannerModalOpen, setScannerModalOpen] = useState(false);
   const [assetStickerModalOpen, setAssetStickerModalOpen] = useState(false);
   const [scannedAssetDetails, setScannedAssetDetails] = useState<ScannedAssetData | null>(null);
@@ -2580,10 +2582,28 @@ export default function WebPortalSprintOnePage({
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
-                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
-                  Active Grievances
-                </span>
+              <div
+                onClick={() => {
+                  setFieldIntelligenceTab('grievances');
+                  navigateTo('Survey');
+                }}
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #e2ece4',
+                  borderRadius: 8,
+                  padding: '16px 20px',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.15s ease',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.04em' }}>
+                    Active Grievances
+                  </span>
+                  <span style={{ fontSize: 10, background: '#f0fdf4', color: '#166534', padding: '1px 5px', borderRadius: 4, fontWeight: 700 }}>
+                    OPEN INBOX →
+                  </span>
+                </div>
                 <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
                   12
                 </span>
@@ -2616,7 +2636,7 @@ export default function WebPortalSprintOnePage({
         {active === 'Survey' ? (
           <div style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
             {/* Field Intelligence Sub-Nav Tabs */}
-            <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #e2ece4', paddingBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #e2ece4', paddingBottom: 12, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => setFieldIntelligenceTab('radar')}
@@ -2636,6 +2656,70 @@ export default function WebPortalSprintOnePage({
                 }}
               >
                 <span>Village Radar & Universal Intake (50m–250m)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFieldIntelligenceTab('grievances')}
+                style={{
+                  minHeight: 'auto',
+                  padding: '8px 16px',
+                  borderRadius: 6,
+                  border: fieldIntelligenceTab === 'grievances' ? '1px solid #1c3829' : '1px solid #e2ece4',
+                  background: fieldIntelligenceTab === 'grievances' ? '#1c3829' : '#ffffff',
+                  color: fieldIntelligenceTab === 'grievances' ? '#ffffff' : '#475569',
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span>Citizen Grievances & Work Orders</span>
+                <span
+                  style={{
+                    background: fieldIntelligenceTab === 'grievances' ? '#86efac' : '#f0fdf4',
+                    color: fieldIntelligenceTab === 'grievances' ? '#064e3b' : '#166534',
+                    fontSize: 10,
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    fontWeight: 700,
+                  }}
+                >
+                  LIVE GATEWAY
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFieldIntelligenceTab('gis')}
+                style={{
+                  minHeight: 'auto',
+                  padding: '8px 16px',
+                  borderRadius: 6,
+                  border: fieldIntelligenceTab === 'gis' ? '1px solid #1c3829' : '1px solid #e2ece4',
+                  background: fieldIntelligenceTab === 'gis' ? '#1c3829' : '#ffffff',
+                  color: fieldIntelligenceTab === 'gis' ? '#ffffff' : '#475569',
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span>Rural GIS Map Layer</span>
+                <span
+                  style={{
+                    background: fieldIntelligenceTab === 'gis' ? '#cbd5e1' : '#f1f5f9',
+                    color: fieldIntelligenceTab === 'gis' ? '#0f172a' : '#475569',
+                    fontSize: 10,
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    fontWeight: 700,
+                  }}
+                >
+                  TOPOGRAPHY
+                </span>
               </button>
               <button
                 type="button"
@@ -2673,6 +2757,10 @@ export default function WebPortalSprintOnePage({
 
             {fieldIntelligenceTab === 'swarm' ? (
               <MiroFishSwarmSimulation />
+            ) : fieldIntelligenceTab === 'grievances' ? (
+              <OfficerGrievanceFeed />
+            ) : fieldIntelligenceTab === 'gis' ? (
+              <RuralGisMap height={540} />
             ) : (
               <>
                 <SpatialClusterView />

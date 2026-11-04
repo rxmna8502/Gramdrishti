@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/page.tsx": {
-    "mtime": 1793692617.238844,
-    "seen": 1793693275.8297546,
-    "ast_hash": "b9097cc1df3faf7e91e6c0bb710aef10",
+    "mtime": 1793811956.0740564,
+    "seen": 1793812374.8976138,
+    "ast_hash": "2f3668a0de5983a6de81280e5489ccb8",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/signin/page.tsx": {
@@ -6192,10 +6192,10 @@
     "semantic_hash": "05d56eb0f17be02a5437d3af97e1fb54"
   },
   "README.md": {
-    "mtime": 1786698659.7243388,
-    "seen": 1787907805.133846,
-    "ast_hash": "4a15e8f07ce0730ceeb86c20dabb870e",
-    "semantic_hash": "4a15e8f07ce0730ceeb86c20dabb870e"
+    "mtime": 1793719237.4830754,
+    "seen": 1793812375.1073065,
+    "ast_hash": "05743174571e02759a10b8018211556f",
+    "semantic_hash": ""
   },
   "Requirements/Acceptance Criteria.md": {
     "mtime": 1785222919.13094,
@@ -10290,9 +10290,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/universal-civic-intake.tsx": {
-    "mtime": 1793692419.5413182,
-    "seen": 1793693275.8241184,
-    "ast_hash": "f99fa94a23ae4bbe5842b9068b44c7e9",
+    "mtime": 1793694494.433762,
+    "seen": 1793695007.4079177,
+    "ast_hash": "b16e233e6687eef725addf2ba3cf92ec",
     "semantic_hash": ""
   },
   "docs/architecture/GRAMDRISHTI_COMPLETE_STRATEGY_AND_DESIGN.md": {
@@ -10566,21 +10566,69 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/asset-qr-modal.tsx": {
-    "mtime": 1793692236.2996845,
-    "seen": 1793693275.8205693,
-    "ast_hash": "c917cfce6ffcf2120330af15de5f6d59",
+    "mtime": 1793693384.0150864,
+    "seen": 1793694301.32461,
+    "ast_hash": "08e55990d03db2d40ff667ab37526ed0",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/qr-scanner-modal.tsx": {
-    "mtime": 1793692203.9852393,
-    "seen": 1793693275.8230934,
-    "ast_hash": "4d6ab9abb3d9ab60c721e8a8de58abc6",
+    "mtime": 1793693523.213596,
+    "seen": 1793694301.3255599,
+    "ast_hash": "718f0b79ea90f3c96eedaa414a47aca4",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/report/page.tsx": {
-    "mtime": 1793692308.0436952,
-    "seen": 1793693275.82976,
-    "ast_hash": "d02fcdfde21380d5e875321da903eb6f",
+    "mtime": 1793811699.7238839,
+    "seen": 1793812374.8976164,
+    "ast_hash": "a0beeb105d22aa1f4d1807861f21f39b",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/public/android_sms_gateway.py": {
+    "mtime": 1793698255.2395618,
+    "seen": 1793812374.8927124,
+    "ast_hash": "118ffe16403f86c18632de14cbf4d642",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/sms/send/route.ts": {
+    "mtime": 1793717564.3539848,
+    "seen": 1793812374.893451,
+    "ast_hash": "21c3ea3f321430118dfd8d27ba9df362",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/grievance-tracker.tsx": {
+    "mtime": 1793811735.9368262,
+    "seen": 1793812374.894395,
+    "ast_hash": "02aa1e58c3c8cdc610984ef40f115db5",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/mobile-gateway-modal.tsx": {
+    "mtime": 1793717564.4864821,
+    "seen": 1793812374.8947017,
+    "ast_hash": "e58f0c1c4b712b706806b1c245d988b9",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/officer-grievance-feed.tsx": {
+    "mtime": 1793811873.6899722,
+    "seen": 1793812374.8947036,
+    "ast_hash": "1ad995bc3434fcb374ae93d0c7b75f56",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/rural-gis-map.tsx": {
+    "mtime": 1793811751.3018565,
+    "seen": 1793812374.8950796,
+    "ast_hash": "90e4fcf37c80002a15193cd761da3106",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/work-order-modal.tsx": {
+    "mtime": 1793811287.5476239,
+    "seen": 1793812374.8955219,
+    "ast_hash": "604de0efb357e3c768c5f5e7a6839062",
+    "semantic_hash": ""
+  },
+  "tools/mobile-sms-gateway/android_sms_gateway.py": {
+    "mtime": 1793698255.2395618,
+    "seen": 1793812375.0706642,
+    "ast_hash": "118ffe16403f86c18632de14cbf4d642",
     "semantic_hash": ""
   }
 }

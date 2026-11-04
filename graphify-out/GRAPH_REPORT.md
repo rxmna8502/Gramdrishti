@@ -1,55 +1,55 @@
-# Graph Report - CSP  (2026-11-03)
+# Graph Report - CSP  (2026-11-04)
 
 ## Corpus Check
-- 1611 files · ~5,980,055 words
+- 1619 files · ~5,992,065 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 24830 nodes · 35566 edges · 1717 communities (1624 shown, 93 thin omitted)
+- 24881 nodes · 35639 edges · 1738 communities (1658 shown, 80 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 2019 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `02757583`
+- Built from commit: `1d907ea7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - CitationResponse
 - jakarta.servlet.http.HttpServletRequest
-- org.junit.jupiter.api.Test
+- org.springframework.boot.test.context.SpringBootTest
 - EvaluationPlatformService
-- org.springframework.stereotype.Service
+- .DecisionIntelligenceService
 - GeospatialManagementService
 - EmailChallengeEntity
-- KnowledgeAcquisitionService
-- .AgentOrchestratorService
+- org.springframework.data.jpa.repository.JpaRepository
+- com.fasterxml.jackson.databind.ObjectMapper
 - RecommendationIntelligenceService
 - OptimizationPlatformService
 - EventOperationsService
-- RecommendationCoverageService
+- org.springframework.stereotype.Service
 - EvidenceEntity
-- HouseholdEntity
+- TrainingController
 - FineTuningLifecycleService
-- EvidenceVersionEntity
+- StorageProvider
 - RootCauseIntelligenceService
 - UserAccountEntity
 - PilotScenarioEntity
 - HumanEvaluationEntity
 - JwtTokenService
-- ContinuousLearningService
+- LearningRecordEntity
 - UXAgent/package.json
 - LocalLlmAnalysisService
 - PilotScenarioResultEntity
 - ModelVersionEntity
-- org.springframework.stereotype.Component
+- CreateQuestionRequest
 - GeneratedReportEntity
 - SurveyEntity
 - org.springframework.transaction.annotation.Transactional
 - src/types.ts
 - SurveyTemplateEntity
 - MultimodalHumanReviewEntity
-- AiGatewayService
+- AiFoundationService
 - build_dataset_v01.py
 - docs/README.md
 - Non-Functional Requirements.md
@@ -73,8 +73,8 @@
 - Testing_Architecture_Template.md
 - Design_Review_Guide.md
 - Security_Test_Report_Template.md
-- RecommendationCoverageServiceTests
-- AiFoundationService
+- .generate
+- .prompts
 - ADR_Template.md
 - 01_Authentication_Module.md
 - AI_Model_Template.md
@@ -148,7 +148,7 @@
 - Defect_Report_Template.md
 - Test_Case_Template.md
 - TC-DB-SCHEMA-001
-- Performance & Indexing
+- TC-DB-PERF-001
 - Infrastructure_Architecture_Templete.md
 - Security_Architecture_Template.md
 - 07_Root_Cause_Analysis_Module.md
@@ -161,7 +161,7 @@
 - integration_Testing_Standards.md
 - scripts
 - liveAgent.ts
-- AiException
+- org.junit.jupiter.api.Test
 - Security_Testing_Standards.md
 - TC-DB-BACKUP-001
 - Constraints & Relationships
@@ -172,8 +172,8 @@
 - Operational_Runbook_Template.md
 - AI_Implementation_Standards.md
 - Backend_Implementation_Standards.md
-- DeadLetterEventEntity
-- PilotDatasetEntity
+- ContinuousLearningService
+- EvidenceManagementService
 - OutboxEventEntity
 - Database_Implementation_Standards.md
 - Error_Handling_Design.md
@@ -186,7 +186,7 @@
 - Error_Handling_Standards.md
 - run_ts_eval
 - PilotRunMetricsEntity
-- EventLogEntity
+- EventSubscriptionEntity
 - AgentConversationEntity
 - Configuration_Template.md
 - Dockerfile_Template.md
@@ -197,7 +197,7 @@
 - Git_Workflow.md
 - Performance_Implementation_Standard.md
 - Backend_Module_Template.md
-- .analyze
+- DecisionIntelligenceService
 - SurveySubmissionEntity
 - Entity_Template.md
 - Feature_Engineering_Template.md
@@ -235,7 +235,7 @@
 - Test_Cases/readme.md
 - TC-SYS-AUTH-001
 - dataset-v0.3/manifest.json
-- test_pwa_bridge_and_localization_stress.py
+- DatasetOperationRequest
 - TC-SYS-BROWSER-001
 - TC-SYS-NOTIFY-001
 - Exception_Template.md
@@ -268,13 +268,13 @@
 - dataset-v0.1-dev-synthetic/manifest.json
 - ai_inference_service/main.py
 - Architecture Overview.md
-- ReleaseEngineeringService
+- .analyze
 - GovernedEvaluationScenarioService
 - What You Must Do When Invoked
 - Document Overview
 - Coding Standards.md
-- AgentMemoryEntity
-- EmbeddingRecordEntity
+- rag_query
+- EvidenceType
 - dataset-v0.4/manifest.json
 - .analyze_image
 - RAGCitationEntity
@@ -299,13 +299,13 @@
 - TC-INT-DB-003
 - TC-INT-SURVEY-001
 - runner.ts
-- GPUResourceEntity
+- org.springframework.stereotype.Component
 - QuestionOptionEntity
-- KafkaEventConfiguration
+- AgentController
 - TC-INT-NOTIFY-001
 - TC-REG-AUTH-001
 - TC-REG-NOTIFY-001
-- AgentEntity
+- EvidenceVersionEntity
 - Architecture Decision Record.md
 - modelClient.ts
 - RecommendationEntity
@@ -332,7 +332,7 @@
 - TC-SYS-DASH-001
 - validate_record
 - dataset-v0.2/manifest.json
-- PlatformEvent
+- review_training_corpus.py
 - ConfidenceScoreEntity
 - ResearchFindingEntity
 - TC-SYS-USER-001
@@ -341,7 +341,7 @@
 - Decision Record Template
 - Git Workflow.md
 - Training Sequence Overflow Analysis
-- context.tsx
+- adversarial-pwa-localization.test.ts
 - rag_service/main.py
 - .createExperiment
 - TestFeature16CandidateIngestionBoundary
@@ -357,8 +357,8 @@
 - test_differential_rag.py
 - .login
 - 3. High-Priority Upgrade Register (Real Engineering Needs)
-- DeploymentPackageEntity
-- ReleaseArtifactEntity
+- .createPolicy
+- RiskRegisterEntity
 - Database Test Cases.md
 - SurveyVersionEntity
 - Regression Test Cases.md
@@ -369,31 +369,31 @@
 - Project Constitution.md
 - Retrieval Alignment Remediation Report
 - demoUserAgent.ts
-- EmailAuthenticationController
+- grievance-tracker.tsx
 - compilerOptions
 - System_Design/readme.md
 - AI_Model_Validation_Suite.md
 - Integration Test Cases.md
 - build_dataset_v04.py
 - agent_orchestrator/main.py
-- InferenceRequestEntity
-- ReleaseDtos
-- ToolDefinitionEntity
+- ContinuousLearningServiceTests
+- AdministrativeLevel
+- .invoke
 - TaskPlanEntity
-- InferenceResponseEntity
-- ReleaseVersionEntity
+- GovernanceRuleEntity
+- ReleaseEngineeringService
 - Sprint 1 MVP Release Report
 - Reviewer Checklist.md
-- README.md
+- GramDristi — Insight Beyond the Obvious.
 - Problem Statement.md
 - required
 - Dataset v0.5 Candidate Quality Audit
 - TC-DB-CRUD-003
 - InfrastructureAssetType
 - DR_Failover_Test_Plan.md
-- ReleaseEngineeringServiceTests
+- ToolDefinitionEntity
 - PromptTemplateEntity
-- IdentityManagementService
+- AdminIdentityController
 - Integration Testing Approach
 - Performance Test Plan.md
 - Boards
@@ -407,12 +407,12 @@
 - build_dataset_v03.py
 - dataset-v0.5/manifest.json
 - run_lora_qlora_smoke_test.py
-- .inference
+- AIModelEntity
 - DatasetEngineeringService
 - TestFeature1WaterSanitationBoundary
 - ServingGatewayService
 - GramDrishti: Master System Architecture Specification
-- AdministrativeLevel
+- GeoBoundaryEntity
 - Review Categories
 - TC-DB-CRUD-004
 - AI-10 Enterprise AI Release Engineering
@@ -426,12 +426,12 @@
 - System_Startup_and_Shutdown_Runbook.md
 - Required Content
 - Required Content
-- .ContinuousLearningService
+- CorrectionEntity
 - Engineering Principles.md
-- EmbeddingService
+- VectorCollectionEntity
 - ResearchDtos
 - run_automated_finetuning_pipeline.py
-- EvidenceController
+- RootCauseEntity
 - Project Objectives.md
 - TC-DB-CRUD-008
 - Dataset v0.5 Post-Remediation Quality Audit
@@ -440,8 +440,8 @@
 - TC-DB-HA-001
 - TC-DB-FAIL-001
 - dataset-v0.3-contract.json
-- ReleaseApprovalEntity
-- ReleaseCertificationEntity
+- AuditRecordEntity
+- TrainingCandidateEntity
 - Model Card for Model ID
 - TC-REG-MON-001
 - AI_Model_Test_Plan.md
@@ -455,13 +455,13 @@
 - Summary of Findings
 - TestTier3PairwiseCombinations
 - build_perfect_brand_assets.js
-- adversarial-pwa-localization.test.ts
-- .handleDecision
+- offline-storage.ts
+- TestTier4RealWorldWorkloads
 - RuralAnalysisOutput
-- IdentityException
+- EvidenceMetadataEntity
 - SONAR / Qwen Benchmark
 - MockIDBRequest
-- .ReleaseEngineeringService
+- PromptCategoryEntity
 - MockIDBRequest
 - run-lighthouse-audits.mjs
 - Drift_and_Bias_Test_Report.md
@@ -483,11 +483,11 @@
 - items
 - uncertainties
 - Multimodal Grounding Remediation Report
-- .handleEvidence
+- GovernanceDtos
 - patch
 - AI_Model_Testing/README.md
 - Backup_Restore_Validation_Report.md
-- .handleServing
+- TestFeature3RuralEnergyLivelihoodGuidelines
 - Disaster_Recovery_Testing/README.md
 - Performance_Testing/README.md
 - Scalability_Benchmark_Analysis.md
@@ -511,9 +511,9 @@
 - Required Content
 - AgentRegistryEntity
 - AI-9 Enterprise AI Governance Platform
-- .handleTraining
-- EventPayloads
-- DecisionIntelligenceService
+- TestFeature12NavigationMenuLocalization
+- EventingIntegrationTests
+- DecisionTraceEntity
 - Master Production Checklist
 - Live Multimodal RAG Smoke Test Report
 - Endpoint
@@ -528,9 +528,9 @@
 - required
 - Testing Strategy
 - Performance Test Environment
-- InferenceMetricsEntity
+- SmsGatewayHandler
 - Appendices
-- ServingAuditEntity
+- promote_approved_candidates.py
 - Security Test Environment
 - test_rag_pipeline.py
 - Appendices
@@ -552,8 +552,10 @@
 - Government_Official_Decision_Support_Guide.md
 - System_Administrator_Manual.md
 - User_Guide_Template.md
+- PolicyViolationEntity
 - Glossary.md
 - Requirements Traceability.md
+- PromptRegistryEntity
 - Technology Stack
 - Release_Sanity_Verification.md
 - Penetration_Testing_Results.md
@@ -561,10 +563,12 @@
 - Civic Product UI Redesign Report
 - materialize
 - evidence_source_ids
-- ReleaseHistoryEntity
-- ReleaseMetricsEntity
-- SupportLifecycleEntity
+- Any
+- SmsGatewayHandler
+- DecisionDtos
+- RiskAssessmentEntity
 - AI Model Test Cases.md
+- HumanReviewEntity
 - API Gateway Test Cases.md
 - Authentication Test Cases.md
 - Notification Test Cases.md
@@ -606,7 +610,8 @@
 - Dataset v0.5 Quality Remediation Report
 - properties
 - split_domain_counts
-- TC-DB-PERF-008
+- _retrieve
+- Performance & Indexing
 - JsonKnowledgeStore
 - ML Pipeline Recovery Report
 - AI Inference Service
@@ -679,13 +684,17 @@
 - AI-6 Enterprise Model Optimization & Packaging Release Report
 - Recommendation Implementation Report
 - RUNBOOKS.md
+- ContextSessionEntity
 - governance/README.md
+- EvidenceTagEntity
 - Implementation Structure/standards/README.md
 - template/README.md
 - Data Card
+- PromptApprovalEntity
 - Navigation, Routing, and UX Consistency Audit
 - Vision to RAG Integration Report
-- TC-DB-CONSTRAINT-005
+- LearningDtos
+- _keyword_score
 - Designs/README.md
 - System_Design/Standards/README.md
 - Entity Name
@@ -705,9 +714,12 @@
 - .constrained_generate_v03
 - Key Testing Metrics
 - Test Deliverables
+- .createPrompt
 - Quality Gates
 - Roles & Responsibilities
 - Test_Plans/README.md
+- AiDtos
+- GovernanceReportEntity
 - test_dataset_v01.py
 - Regression Lifecycle
 - Roles & Responsibilities
@@ -723,9 +735,13 @@
 - DEPLOYMENT_GUIDE.md
 - DISASTER_RECOVERY_GUIDE.md
 - Baseline Lighthouse Audit Summary
-- AnalyticsEventRecordEntity
+- ApprovalWorkflowEntity
+- AgentAuditEntity
+- DatasetApprovalEntity
+- DatasetReviewerEntity
+- EvaluationDatasetEntity
 - pull_request_template.md
-- KafkaOutboxPublisher
+- EventRetryEntity
 - Session Review: first_time_visitor__account_sign_in_journey
 - Session Review: first_time_visitor__protected_workspace_access_gate
 - Session Review: first_time_visitor__public_overview_discovery
@@ -1158,12 +1174,14 @@
 - seed_massive_rag_corpus.py
 - TestFeature17AutomatedLoRAQLoRAPipeline
 - public/manifest.json
+- DecisionAuditEntity
 - policy_analyst__account_sign_in_journey/think-aloud.md
 - policy_analyst__protected_workspace_access_gate/think-aloud.md
 - TC-DB-CRUD-005
 - ResearchPaperEntity
 - policy_analyst__public_overview_discovery/think-aloud.md
 - returning_officer__account_sign_in_journey/think-aloud.md
+- DecisionFeedbackEntity
 - TC-NOTIFY-HISTORY-001
 - TC-NOTIFY-HISTORY-002
 - TC-NOTIFY-AUDIT-002
@@ -1263,17 +1281,23 @@
 - benchmark_models.py
 - PromptDefinition
 - TC-SURVEY-BROWSER-001
+- DecisionVersionEntity
 - returning_officer__protected_workspace_access_gate/think-aloud.md
 - returning_officer__public_overview_discovery/think-aloud.md
 - Dataset v0.4 Remediation Report
+- GeoRegionEntity
 - TC-SURVEY-BROWSER-002
+- GeoZoneEntity
+- FeedbackEventEntity
 - GramDrishti: Master Project Strategy, System Architecture & Design Specification
-- CompatibilityReportEntity
+- KnowledgeDeltaEntity
 - TC-SURVEY-BROWSER-003
 - TC-SURVEY-BROWSER-004
 - TC-SURVEY-MOBILE-001
+- LearningAuditEntity
 - test_approved_candidate_promotion.py
 - test_training_review_queue.py
+- LearningMetricsEntity
 - TC-SURVEY-CREATE-005
 - TC-SURVEY-EDIT-002
 - TC-SURVEY-PUBLISH-002
@@ -1338,6 +1362,7 @@
 - Human Evaluation Workflow Report
 - Multimodal Human Evaluation Workflow Report
 - graphify reference: query, path, explain
+- TC-DB-PERF-002
 - workspace-access.test.tsx
 - CEOS Manifest
 - Changelog
@@ -1370,7 +1395,9 @@
 - RAG Evidence Restoration Report
 - Title
 - k6-load.js
+- TC-DB-PERF-005
 - platform-qa-suite/k6-smoke.js
+- TC-DB-PERF-006
 - End-to-End Polish and Local Email Authentication
 - P0/P1 CI Validation Report
 - Training Corpus Status
@@ -1462,6 +1489,7 @@
 - file_sha256
 - split_counts
 - task_counts
+- TC-DB-PERF-007
 - test_training_setup.py
 - admin-portal/src/app/api/health/route.ts
 - admin-portal/src/app/layout.tsx
@@ -1627,41 +1655,47 @@
 - Component Interaction Diagram
 - UML Diagram
 - State Diagram
+- TC-DB-SCHEMA-003
+- TC-DB-CONSTRAINT-002
+- TC-DB-CONSTRAINT-007
 - debug_grounding.py
 - DATASET QUALITY REPORT
 - Training Candidate Generation Report
 - LoRA/QLoRA Smoke-Test Report
 - V0.5 Recommendation Coverage Report
+- TC-DB-CONSTRAINT-008
 - debug_rec.py
 - test_crop_interventions.py
 - TestFeature18OllamaRegistrationBoundary
 - test_soil_support.py
 - notion_rag_grounding_generator.py
-- org.springframework.data.jpa.repository.JpaRepository
+- CoordinateSystem
+- ToolInvocationEntity
 - org.springframework.web.multipart.MultipartFile
 - TestFeature2RuralHealthcareGuidelines
+- GeoShapeType
+- PromptTemplateRepository
 - TC-DB-PERF-004
 - Master Technical Debt Register
 - DATASET v0.2 QUALITY REPORT
 - DATASET v0.3 QUALITY REPORT
 - DATASET_V04_QUALITY_REPORT.md
 - EVALUATION_SET_V1_QUALITY_REPORT.md
-- .error
+- send/route.ts
 - useTranslation
 - Institutional Differential Diagnostic Guidelines for Drinking Water Supply & Chemical Contaminant Mitigation
 - TestFeature5QdrantScoringBoundary
-- EventProcessingService
+- PlatformEvent
 - TestFeature12NavigationLocalizationBoundary
 - Institutional Differential Diagnostic Guidelines for PHC Drug Stockouts, Maternal Anemia Tracking & Outbreak Surveillance
 - ComplianceControlEntity
 - .generate
 - TestFeature1WaterSanitationGuidelines
 - inspection-lab.spec.ts
-- GlobalExceptionHandler.java
 - CRUD Operations
 - GramDrishti: Master System Architecture Specification
 - TestFeature4NegativeConstraintsEnforcement
-- TestFeature5QdrantDifferentialVectorStorage
+- SearchFilters
 - TestFeature7PWAManifestAndServiceWorker
 - TestFeature8IndexedDBClientQueues
 - TestFeature9NetworkStatusDetection
@@ -1671,7 +1705,7 @@
 - TestFeature15LanguagePreferencePersistence
 - TestFeature16CandidateIngestionAndFiltering
 - TestFeature18SovereignOllamaModelRegistration
-- TestFeature2RuralHealthcareBoundary
+- test_tier2_boundary_corner.py
 - TestFeature3RuralEnergyBoundary
 - TestFeature4NegativeConstraintsBoundary
 - TestFeature7PWAManifestBoundary
@@ -1691,21 +1725,8 @@
 - MockCacheStorage
 - sw.js
 - MockCache
-- AuthenticatedUser
-- AiSafetyService
-- TestFeature15PersistenceBoundary
+- org.springframework.security.core.GrantedAuthority
 - TokenUsageEntity
-- .handleDataset
-- .handleEvaluation
-- .handleFineTuning
-- .handleGeospatial
-- .handleGovernance
-- .handleHumanEvaluation
-- .handleKnowledge
-- .handleLearning
-- .handleOptimization
-- .handleSurvey
-- TC-DB-CONSTRAINT-006
 
 ## God Nodes (most connected - your core abstractions)
 1. `ApiResponse` - 251 edges
@@ -1734,87 +1755,87 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1717 total, 93 thin omitted)
+## Communities (1738 total, 80 thin omitted)
 
 ### Community 0 - "CitationResponse"
-Cohesion: 0.13
-Nodes (12): org.junit.jupiter.api.DisplayName, AiDtos, CitationResponse, InferenceResponse, LlmAnalysisResponse, ModelResponse, PromptRequest, RegisterModelRequest (+4 more)
+Cohesion: 0.16
+Nodes (6): org.junit.jupiter.api.DisplayName, CitationResponse, RagQueryResponse, FactText, SemanticGroundingValidator, SemanticGroundingValidatorTests
 
 ### Community 1 - "jakarta.servlet.http.HttpServletRequest"
-Cohesion: 0.04
-Nodes (104): io.swagger.v3.oas.annotations.Operation, jakarta.servlet.http.HttpServletRequest, org.springframework.http.ResponseEntity, org.springframework.web.bind.annotation.GetMapping, AgentController, GetMapping, Pageable, PostMapping (+96 more)
-
-### Community 2 - "org.junit.jupiter.api.Test"
 Cohesion: 0.03
-Nodes (59): com.fasterxml.jackson.databind.JsonNode, com.fasterxml.jackson.databind.ObjectMapper, HttpClient, org.junit.jupiter.api.BeforeEach, org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable, org.junit.jupiter.api.Test, org.springframework.beans.factory.annotation.Autowired, org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc (+51 more)
+Nodes (120): io.swagger.v3.oas.annotations.Operation, jakarta.servlet.http.HttpServletRequest, org.springframework.http.ResponseEntity, org.springframework.web.bind.annotation.GetMapping, org.springframework.web.bind.annotation.PostMapping, PostMapping, AiController, GetMapping (+112 more)
+
+### Community 2 - "org.springframework.boot.test.context.SpringBootTest"
+Cohesion: 0.04
+Nodes (54): HttpClient, org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable, org.springframework.beans.factory.annotation.Autowired, org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc, org.springframework.boot.test.context.SpringBootTest, org.springframework.http.HttpMethod, org.springframework.security.test.context.support.WithMockUser, org.springframework.test.annotation.DirtiesContext (+46 more)
 
 ### Community 3 - "EvaluationPlatformService"
 Cohesion: 0.03
-Nodes (43): EvaluationPlatformService, BenchmarkRunEntity, Entity, Table, BenchmarkSuiteEntity, Entity, Table, CitationReportEntity (+35 more)
+Nodes (50): EvaluationPlatformService, BenchmarkRunEntity, Entity, Table, BenchmarkSuiteEntity, Entity, Table, CitationReportEntity (+42 more)
 
-### Community 4 - "org.springframework.stereotype.Service"
+### Community 4 - ".DecisionIntelligenceService"
 Cohesion: 0.07
-Nodes (15): org.springframework.stereotype.Service, AgentEvaluationEngine, Citation, ConfidenceEngine, ConfidenceResult, HypothesisGenerator, RecommendationEngine, RuleEvaluationResult (+7 more)
+Nodes (15): ConfidenceEngine, ConfidenceResult, HypothesisGenerator, RecommendationEngine, RuleEvaluationResult, HypothesisEntity, Entity, Table (+7 more)
 
 ### Community 5 - "GeospatialManagementService"
 Cohesion: 0.02
-Nodes (65): MappedSuperclass, GeospatialManagementService, GeospatialMapper, AdministrativeUnitEntity, BlockEntity, Entity, Table, CountryEntity (+57 more)
+Nodes (71): MappedSuperclass, GeographyPayload, GeospatialManagementService, GeospatialMapper, GeospatialValidationService, AdministrativeUnitEntity, BlockEntity, Entity (+63 more)
 
 ### Community 6 - "EmailChallengeEntity"
-Cohesion: 0.06
-Nodes (22): java.security.SecureRandom, Lock, Modifying, org.springframework.security.crypto.password.PasswordEncoder, EmailAuthenticationService, InvalidCodeException, TokenResponse, EmailCodeSender (+14 more)
+Cohesion: 0.08
+Nodes (14): JpaRepository, Lock, Modifying, InvalidCodeException, TokenResponse, EmailChallengeEntity, Entity, Table (+6 more)
 
-### Community 7 - "KnowledgeAcquisitionService"
+### Community 7 - "org.springframework.data.jpa.repository.JpaRepository"
 Cohesion: 0.02
-Nodes (53): ConnectorRegistry, KnowledgeAcquisitionService, KnowledgeQualityEngine, DiscoveredDocument, SourceConnector, Override, TrustedHttpConnector, Override (+45 more)
+Nodes (63): org.springframework.data.jpa.repository.JpaRepository, DatasetAnnotationEntity, Entity, Table, DatasetLineageEntity, Entity, Table, DatasetAnnotationRepository (+55 more)
 
-### Community 8 - ".AgentOrchestratorService"
-Cohesion: 0.05
-Nodes (19): AgentExecutionEngine, AgentResultAggregator, AggregatedResult, Citation, ObjectMapper, TaskRouter, AgentAuditEntity, Entity (+11 more)
+### Community 8 - "com.fasterxml.jackson.databind.ObjectMapper"
+Cohesion: 0.03
+Nodes (32): com.fasterxml.jackson.databind.ObjectMapper, io.micrometer.core.instrument.Counter, io.micrometer.core.instrument.MeterRegistry, io.micrometer.core.instrument.Timer, org.springframework.boot.autoconfigure.condition.ConditionalOnProperty, org.springframework.kafka.core.KafkaTemplate, org.springframework.scheduling.annotation.Scheduled, AgentExecutionEngine (+24 more)
 
 ### Community 9 - "RecommendationIntelligenceService"
-Cohesion: 0.07
-Nodes (21): RagQueryRequest, RecommendationReviewResponse, RecommendationSetResponse, RiskResponse, RootCauseAnalysisResponse, SuppressWarnings, RecommendationIntelligenceService, ConfidenceBreakdownResponse (+13 more)
+Cohesion: 0.08
+Nodes (17): RecommendationReviewResponse, RecommendationSetResponse, RiskResponse, SuppressWarnings, RecommendationIntelligenceService, ConfidenceBreakdownResponse, FeasibilityResponse, ImplementationPhaseResponse (+9 more)
 
 ### Community 10 - "OptimizationPlatformService"
 Cohesion: 0.03
-Nodes (37): OptimizationPlatformService, ArtifactSignatureEntity, Entity, Table, CompatibilityReportEntity, Entity, Table, HardwareProfileEntity (+29 more)
+Nodes (41): OptimizationPlatformService, ArtifactSignatureEntity, Entity, Table, CompatibilityReportEntity, Entity, Table, DeploymentPackageEntity (+33 more)
 
 ### Community 11 - "EventOperationsService"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (14): EventOperationsService, Pageable, DeadLetterResponse, EventDtos, EventResponse, EventSubscriptionResponse, OutboxResponse, ReplayEventRequest (+6 more)
 
-### Community 12 - "RecommendationCoverageService"
+### Community 12 - "org.springframework.stereotype.Service"
 Cohesion: 0.05
-Nodes (5): RecommendationCoverageService, SourceRoot, Entity, Table, PilotRunEntity
+Nodes (36): com.sun.net.httpserver.HttpServer, java.security.SecureRandom, org.junit.jupiter.api.AfterAll, org.junit.jupiter.api.BeforeAll, org.springframework.data.jpa.repository.EntityGraph, org.springframework.data.jpa.repository.JpaSpecificationExecutor, org.springframework.security.crypto.password.PasswordEncoder, org.springframework.stereotype.Service (+28 more)
 
 ### Community 13 - "EvidenceEntity"
-Cohesion: 0.04
-Nodes (31): MockMultipartFile, org.springframework.data.jpa.repository.EntityGraph, EvidenceBinary, EvidenceManagementService, EvidenceResponse, Pageable, EvidenceMapper, EvidenceResponse (+23 more)
+Cohesion: 0.14
+Nodes (4): EvidenceResponse, EvidenceEntity, Entity, Table
 
-### Community 14 - "HouseholdEntity"
-Cohesion: 0.11
-Nodes (9): JpaSpecificationExecutor, GeographyPayload, HouseholdEntity, Entity, Table, HouseholdRepository, CreateHouseholdRequest, HouseholdResponse (+1 more)
+### Community 14 - "TrainingController"
+Cohesion: 0.12
+Nodes (16): CancelTrainingRequest, CheckpointResponse, ExperimentResponse, ModelResponse, StartTrainingRequest, TrainingDtos, TrainingJobResponse, TrainingOperationResponse (+8 more)
 
 ### Community 15 - "FineTuningLifecycleService"
-Cohesion: 0.04
-Nodes (31): BaseModelBenchmarkService, BenchmarkRecommendation, FineTuningLifecycleService, AdapterVersionEntity, Entity, Table, EvaluationMetricsEntity, Entity (+23 more)
+Cohesion: 0.03
+Nodes (35): BaseModelBenchmarkService, BenchmarkRecommendation, FineTuningLifecycleService, AdapterVersionEntity, Entity, Table, EvaluationMetricsEntity, Entity (+27 more)
 
-### Community 16 - "EvidenceVersionEntity"
-Cohesion: 0.07
-Nodes (18): StoredEvidenceObject, EvidenceVersionEntity, Entity, Table, StorageProvider, AZURE_BLOB, GOOGLE_CLOUD_STORAGE, LOCAL (+10 more)
+### Community 16 - "StorageProvider"
+Cohesion: 0.10
+Nodes (15): EvidenceMapper, StoredEvidenceObject, StorageProvider, AZURE_BLOB, GOOGLE_CLOUD_STORAGE, LOCAL, S3_COMPATIBLE, Override (+7 more)
 
 ### Community 17 - "RootCauseIntelligenceService"
-Cohesion: 0.07
-Nodes (22): RagQueryResponse, ConfidenceResponse, RootCauseAnalysisResponse, SuppressWarnings, RootCauseIntelligenceService, RagQueryRequest, AlternativeHypothesisResponse, CandidateRootCauseResponse (+14 more)
+Cohesion: 0.09
+Nodes (16): ConfidenceResponse, SuppressWarnings, RootCauseIntelligenceService, AlternativeHypothesisResponse, CandidateRootCauseResponse, CausalRelationshipResponse, ConfidenceResponse, EvidenceAssessmentResponse (+8 more)
 
 ### Community 18 - "UserAccountEntity"
 Cohesion: 0.04
-Nodes (30): UserPayload, OutboxService, AuditService, AuthenticationService, TokenResponse, TokenHashingService, AccountStatus, ACTIVE (+22 more)
+Nodes (24): UserPayload, TokenResponse, AccountStatus, ACTIVE, DEACTIVATED, SUSPENDED, Entity, Table (+16 more)
 
 ### Community 19 - "PilotScenarioEntity"
-Cohesion: 0.07
-Nodes (12): Entity, Table, PilotScenarioEntity, PilotRunRepository, PilotScenarioRepository, PilotScenarioResultRepository, EvaluationCandidateData, TrainingCandidateQueue (+4 more)
+Cohesion: 0.04
+Nodes (18): com.fasterxml.jackson.databind.JsonNode, Entity, Table, PilotScenarioEntity, PilotRunRepository, PilotScenarioRepository, PilotScenarioResultRepository, GovernedEvaluationDtos (+10 more)
 
 ### Community 20 - "HumanEvaluationEntity"
 Cohesion: 0.05
@@ -1822,35 +1843,35 @@ Nodes (17): HumanEvaluationService, Scores, Example, HumanEvaluationSetCatalog, 
 
 ### Community 21 - "JwtTokenService"
 Cohesion: 0.07
-Nodes (25): io.jsonwebtoken.Claims, jakarta.servlet.FilterChain, jakarta.servlet.http.HttpServletResponse, javax.crypto.SecretKey, org.springframework.context.annotation.Bean, org.springframework.context.annotation.Configuration, org.springframework.data.web.config.EnableSpringDataWebSupport, org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity (+17 more)
+Nodes (26): io.jsonwebtoken.Claims, jakarta.servlet.FilterChain, jakarta.servlet.http.HttpServletResponse, javax.crypto.SecretKey, org.springframework.context.annotation.Bean, org.springframework.context.annotation.Configuration, org.springframework.data.web.config.EnableSpringDataWebSupport, org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity (+18 more)
 
-### Community 22 - "ContinuousLearningService"
-Cohesion: 0.05
-Nodes (23): ContinuousLearningService, Override, Pattern, ReviewRequest, TrainingCandidateResponse, Entity, Table, LearningRecordEntity (+15 more)
+### Community 22 - "LearningRecordEntity"
+Cohesion: 0.08
+Nodes (4): TrainingCandidateResponse, Entity, Table, LearningRecordEntity
 
 ### Community 23 - "UXAgent/package.json"
 Cohesion: 0.05
 Nodes (37): ai-rural-root-cause-platform, openai, playwright, author, bin, uxagent, bugs, url (+29 more)
 
 ### Community 24 - "LocalLlmAnalysisService"
-Cohesion: 0.06
-Nodes (19): com.sun.net.httpserver.HttpServer, org.junit.jupiter.api.AfterAll, org.junit.jupiter.api.BeforeAll, org.springframework.test.context.DynamicPropertyRegistry, org.springframework.test.context.DynamicPropertySource, LlmAnalysisResponse, RuralAnalysisOutput, SuppressWarnings (+11 more)
+Cohesion: 0.05
+Nodes (19): AiException, LlmAnalysisResponse, RuralAnalysisOutput, SuppressWarnings, LocalLlmAnalysisService, OperationalError, VisionAnalysisService, Entity (+11 more)
 
 ### Community 25 - "PilotScenarioResultEntity"
-Cohesion: 0.05
-Nodes (5): Entity, Table, PilotScenarioResultEntity, CandidateData, EvaluationTrainingCandidateService
+Cohesion: 0.06
+Nodes (5): RecommendationCoverageService, SourceRoot, Entity, Table, PilotScenarioResultEntity
 
 ### Community 26 - "ModelVersionEntity"
-Cohesion: 0.10
-Nodes (7): ModelResponse, AIModelEntity, Entity, Table, Entity, Table, ModelVersionEntity
+Cohesion: 0.18
+Nodes (4): Entity, Table, ModelVersionEntity, ModelVersionRepository
 
-### Community 27 - "org.springframework.stereotype.Component"
-Cohesion: 0.05
-Nodes (24): org.springframework.boot.ApplicationArguments, org.springframework.boot.ApplicationRunner, org.springframework.core.env.Environment, org.springframework.mail.javamail.JavaMailSender, org.springframework.stereotype.Component, Override, ProductionSecretValidator, EventPayloadMapper (+16 more)
+### Community 27 - "CreateQuestionRequest"
+Cohesion: 0.16
+Nodes (6): BasicQuestionTypeHandler, Override, QuestionTypeHandler, QuestionTypeRegistry, CreateQuestionOptionRequest, CreateQuestionRequest
 
 ### Community 28 - "GeneratedReportEntity"
 Cohesion: 0.07
-Nodes (15): DecisionResponse, Pageable, ReportResponse, ReportGenerationService, GeneratedReportEntity, Entity, Table, ReportType (+7 more)
+Nodes (16): DecisionResponse, Pageable, ReportResponse, ReportGenerationService, GeneratedReportEntity, Entity, Table, ReportType (+8 more)
 
 ### Community 29 - "SurveyEntity"
 Cohesion: 0.08
@@ -1858,7 +1879,7 @@ Nodes (9): Pageable, SurveyResponse, Entity, Table, SurveyEntity, Entity, Table,
 
 ### Community 30 - "org.springframework.transaction.annotation.Transactional"
 Cohesion: 0.04
-Nodes (52): org.springframework.data.domain.Page, org.springframework.data.domain.Pageable, org.springframework.transaction.annotation.Transactional, AgentMemoryResponse, PromptResponse, EvaluationRunResponse, FineTunedModelResponse, FineTuningDtos (+44 more)
+Nodes (41): org.springframework.data.domain.Page, org.springframework.data.domain.Pageable, org.springframework.transaction.annotation.Transactional, EvaluationRunResponse, FineTunedModelResponse, FineTuningDtos, FineTuningOperationResponse, FineTuningReportResponse (+33 more)
 
 ### Community 31 - "src/types.ts"
 Cohesion: 0.12
@@ -1872,13 +1893,13 @@ Nodes (19): SurveyTemplateCategory, AGRICULTURE, CUSTOM, EDUCATION, GOVERNANCE, 
 Cohesion: 0.06
 Nodes (17): jakarta.persistence.Entity, jakarta.persistence.Table, MultimodalEvaluationTraceCatalog, Trace, ReviewRequest, Scores, MultimodalHumanEvaluationService, MultimodalHumanReviewEntity (+9 more)
 
-### Community 34 - "AiGatewayService"
-Cohesion: 0.08
-Nodes (9): AiGatewayService, InferenceServiceResult, InferenceLogEntity, Entity, Table, AIModelRepository, InferenceLogRepository, ChatRequest (+1 more)
+### Community 34 - "AiFoundationService"
+Cohesion: 0.03
+Nodes (35): java.util.regex.Pattern, org.testcontainers.containers.PostgreSQLContainer, org.testcontainers.junit.jupiter.Testcontainers, AiFoundationService, RagQueryRequest, RagServiceResult, AiGatewayService, InferenceServiceResult (+27 more)
 
 ### Community 35 - "build_dataset_v01.py"
-Cohesion: 0.10
-Nodes (47): _bool(), build_dataset(), _citations(), _citations_are_valid(), _contains_pii(), _fingerprint(), main(), _normalise() (+39 more)
+Cohesion: 0.26
+Nodes (19): _bool(), build_dataset(), _citations(), _citations_are_valid(), _contains_pii(), _fingerprint(), main(), _normalise() (+11 more)
 
 ### Community 36 - "docs/README.md"
 Cohesion: 0.04
@@ -1909,8 +1930,8 @@ Cohesion: 0.04
 Nodes (45): Alerts, Architecture, Architecture References, Assumptions, Backup & Recovery, Cache Architecture, Cache Eligibility, Cache Failure Handling (+37 more)
 
 ### Community 43 - "SurveyStatus"
-Cohesion: 0.10
-Nodes (15): canTransitionTo(), SurveyStatus, ACTIVE, APPROVED, ARCHIVED, COMPLETED, DELETED, DRAFT (+7 more)
+Cohesion: 0.09
+Nodes (16): canTransitionTo(), SurveyStatus, ACTIVE, APPROVED, ARCHIVED, COMPLETED, DELETED, DRAFT (+8 more)
 
 ### Community 44 - "Data_Governance_Template.md"
 Cohesion: 0.04
@@ -1937,8 +1958,8 @@ Cohesion: 0.04
 Nodes (44): AI Design Principles, API Design Principles, Architectural Design Principles, Common Anti-Patterns, Composition over Inheritance, Core Engineering Principles, Core Principles, Database Design Principles (+36 more)
 
 ### Community 50 - "AgentOrchestratorService"
-Cohesion: 0.05
-Nodes (26): AgentOrchestratorService, Citation, Pageable, AgentExecutionEntity, Entity, Table, AgentFeedbackEntity, Entity (+18 more)
+Cohesion: 0.03
+Nodes (37): AgentEvaluationEngine, AgentOrchestratorService, Citation, AgentResultAggregator, AggregatedResult, Citation, ObjectMapper, AgentEntity (+29 more)
 
 ### Community 51 - "GramDrishti Platform QA, UX & Performance Engineering Report"
 Cohesion: 0.08
@@ -1946,7 +1967,7 @@ Nodes (24): 1.1 Technical Stack & Architecture, 1.2 Representative Routes Audite
 
 ### Community 52 - "decision-support.tsx"
 Cohesion: 0.05
-Nodes (39): AiAnalysisView(), createEvaluationArtifactId(), DecisionSnapshot, emptyMultimodalFlags(), emptyMultimodalScores(), EmptyState(), EvidenceRagView(), EvidenceSnapshot (+31 more)
+Nodes (40): AiAnalysisView(), createEvaluationArtifactId(), DecisionSnapshot, emptyMultimodalFlags(), emptyMultimodalScores(), EmptyState(), EvidenceRagView(), EvidenceSnapshot (+32 more)
 
 ### Community 53 - "Activity_Diagram_Template.md"
 Cohesion: 0.04
@@ -1968,13 +1989,13 @@ Nodes (43): AI Components (If Applicable), Approval Process, Approved, Approved 
 Cohesion: 0.04
 Nodes (43): AI Security Validation, API Security Assessment, Appendices, Appendix A – Vulnerability Scan Results, Appendix B – Penetration Testing Results, Appendix C – OWASP Compliance Checklist, Appendix D – API Security Assessment, Appendix E – Infrastructure Security Review (+35 more)
 
-### Community 58 - "RecommendationCoverageServiceTests"
-Cohesion: 0.13
-Nodes (8): org.junit.jupiter.api.extension.ExtendWith, org.mockito.junit.jupiter.MockitoExtension, org.springframework.jdbc.core.JdbcOperations, RootCauseRagClient, RecommendationSetResponse, SuppressWarnings, RecommendationIntelligenceServiceTests, RecommendationCoverageServiceTests
+### Community 58 - ".generate"
+Cohesion: 0.21
+Nodes (6): RootCauseAnalysisResponse, RecommendationGenerateRequest, RootCauseInput, RecommendationSetResponse, SuppressWarnings, RecommendationIntelligenceServiceTests
 
-### Community 59 - "AiFoundationService"
-Cohesion: 0.11
-Nodes (9): AiFoundationService, InferenceResponse, Pageable, RagQueryRequest, RagServiceResult, UsageResponse, AiFoundationRootCauseRagClient, Override (+1 more)
+### Community 59 - ".prompts"
+Cohesion: 0.29
+Nodes (4): InferenceResponse, Pageable, PromptResponse, UsageResponse
 
 ### Community 60 - "ADR_Template.md"
 Cohesion: 0.05
@@ -2005,8 +2026,8 @@ Cohesion: 0.05
 Nodes (41): Actors, AI Service Unavailable, Alternative Flows, Architecture References, Assumptions, Constraints, Diagram, Document Information (+33 more)
 
 ### Community 67 - "GovernanceService"
-Cohesion: 0.02
-Nodes (49): GovernanceService, Pageable, RiskResponse, AuditRecordEntity, Entity, Table, GovernancePolicyEntity, Entity (+41 more)
+Cohesion: 0.25
+Nodes (4): GovernanceService, AuditRecordResponse, GovernanceDecisionRequest, GovernanceServiceTests
 
 ### Community 68 - "AI_Architecture_Template.md"
 Cohesion: 0.05
@@ -2178,7 +2199,7 @@ Nodes (36): API Versioning, Approval, Assumptions, Authentication, Authorization
 
 ### Community 111 - "EvidenceIntegrationTests"
 Cohesion: 0.15
-Nodes (3): EvidenceIntegrationTests, ResultMatcher, BeforeEach
+Nodes (6): MockMultipartFile, EvidenceValidationService, ValidatedEvidenceUpload, EvidenceIntegrationTests, ResultMatcher, EvidenceValidationServiceTests
 
 ### Community 112 - "REST_API_Template.md"
 Cohesion: 0.05
@@ -2265,12 +2286,12 @@ Cohesion: 0.05
 Nodes (35): Acceptance Criteria, Accessibility Validation, Actual Results, AI Validation, Appendices, Appendix A – Screenshots, Appendix B – API Responses, Appendix C – Database Validation (+27 more)
 
 ### Community 133 - "TC-DB-SCHEMA-001"
-Cohesion: 0.05
-Nodes (37): Expected Result, Expected Result, Expected Result, Expected Result, Expected Result, Preconditions, Priority, Priority (+29 more)
+Cohesion: 0.07
+Nodes (30): Expected Result, Expected Result, Expected Result, Expected Result, Preconditions, Priority, Priority, Priority (+22 more)
 
-### Community 134 - "Performance & Indexing"
-Cohesion: 0.05
-Nodes (37): Expected Result, Expected Result, Expected Result, Expected Result, Expected Result, Performance & Indexing, Preconditions, Priority (+29 more)
+### Community 134 - "TC-DB-PERF-001"
+Cohesion: 0.25
+Nodes (8): Expected Result, Preconditions, Priority, Requirement, Severity, Steps, TC-DB-PERF-001, Title
 
 ### Community 135 - "Infrastructure_Architecture_Templete.md"
 Cohesion: 0.06
@@ -2320,9 +2341,9 @@ Nodes (41): @commitlint/cli, @commitlint/config-conventional, husky, lint-staged
 Cohesion: 0.11
 Nodes (29): USER_AGENT_CONTRACT, capturePageSnapshot(), findLabel(), normalizeText(), describeDecision(), evidence(), executeDecision(), fail() (+21 more)
 
-### Community 147 - "AiException"
-Cohesion: 0.10
-Nodes (14): org.springframework.mock.web.MockMultipartFile, AiException, VisionAnalysisService, Override, ValidatedImage, VisionImageUploadValidator, VisionAnalysisResponse, VisionDtos (+6 more)
+### Community 147 - "org.junit.jupiter.api.Test"
+Cohesion: 0.05
+Nodes (12): org.junit.jupiter.api.BeforeEach, org.junit.jupiter.api.Test, org.springframework.mock.web.MockMultipartFile, Override, ValidatedImage, VisionImageUploadValidator, AiSafetyServiceTests, VisionImageUploadValidatorTests (+4 more)
 
 ### Community 148 - "Security_Testing_Standards.md"
 Cohesion: 0.06
@@ -2333,8 +2354,8 @@ Cohesion: 0.06
 Nodes (36): Backup & Recovery, Expected Result, Expected Result, Expected Result, Expected Result, Expected Result, Priority, Priority (+28 more)
 
 ### Community 150 - "Constraints & Relationships"
-Cohesion: 0.06
-Nodes (36): Constraints & Relationships, Expected Result, Expected Result, Expected Result, Expected Result, Expected Result, Priority, Priority (+28 more)
+Cohesion: 0.07
+Nodes (29): Constraints & Relationships, Expected Result, Expected Result, Expected Result, Expected Result, Priority, Priority, Priority (+21 more)
 
 ### Community 151 - "TC-DB-SEC-001"
 Cohesion: 0.06
@@ -2364,17 +2385,17 @@ Nodes (33): AI Architecture Principles, AI Implementation Standards, AI Security
 Cohesion: 0.06
 Nodes (33): API Documentation, Architecture Principles, Asynchronous Processing, Backend Implementation Standards, Build & Deployment, Caching, Code Quality, Configuration Management (+25 more)
 
-### Community 158 - "DeadLetterEventEntity"
-Cohesion: 0.19
-Nodes (3): DeadLetterEventEntity, Entity, Table
+### Community 158 - "ContinuousLearningService"
+Cohesion: 0.16
+Nodes (4): ContinuousLearningService, Override, Pattern, ReviewRequest
 
-### Community 159 - "PilotDatasetEntity"
-Cohesion: 0.12
-Nodes (4): Entity, Table, PilotDatasetEntity, PilotDatasetRepository
+### Community 159 - "EvidenceManagementService"
+Cohesion: 0.17
+Nodes (4): EvidenceBinary, EvidenceManagementService, EvidenceResponse, EvidenceStorageService
 
 ### Community 160 - "OutboxEventEntity"
-Cohesion: 0.15
-Nodes (4): Entity, Table, OutboxEventEntity, OutboxEventEntityTests
+Cohesion: 0.05
+Nodes (11): EventMapper, DeadLetterEventEntity, Entity, Table, EventLogEntity, Entity, Table, Entity (+3 more)
 
 ### Community 161 - "Database_Implementation_Standards.md"
 Cohesion: 0.06
@@ -2420,9 +2441,9 @@ Nodes (11): Any, Stress tests translate(), getLocalizedDomain(), and dictionary 
 Cohesion: 0.06
 Nodes (3): Entity, Table, PilotRunMetricsEntity
 
-### Community 172 - "EventLogEntity"
-Cohesion: 0.05
-Nodes (17): org.springframework.data.jpa.repository.JpaSpecificationExecutor, EventMapper, EventLogEntity, Entity, Table, EventSubscriptionEntity, Entity, Table (+9 more)
+### Community 172 - "EventSubscriptionEntity"
+Cohesion: 0.20
+Nodes (4): EventSubscriptionEntity, Entity, Table, EventSubscriptionRepository
 
 ### Community 173 - "AgentConversationEntity"
 Cohesion: 0.17
@@ -2464,13 +2485,13 @@ Nodes (32): AI Performance, API Performance, Asynchronous Processing, Backend Pe
 Cohesion: 0.06
 Nodes (31): API Endpoints, Approval, Assumptions, Backend Module Template, Business Rules, Caching, Configuration, Database Access (+23 more)
 
-### Community 183 - ".analyze"
-Cohesion: 0.06
-Nodes (21): DecisionResponse, Pageable, EvidenceFusionEngine, DecisionEntity, Entity, Table, Entity, Table (+13 more)
+### Community 183 - "DecisionIntelligenceService"
+Cohesion: 0.10
+Nodes (11): DecisionIntelligenceService, DecisionResponse, Pageable, EvidenceFusionEngine, DecisionEntity, Entity, Table, DecisionRepository (+3 more)
 
 ### Community 184 - "SurveySubmissionEntity"
-Cohesion: 0.11
-Nodes (8): Entity, Table, SurveySubmissionAnswerEntity, Entity, Table, SurveySubmissionEntity, EntityGraph, Query
+Cohesion: 0.10
+Nodes (10): SubmissionResponse, Entity, Table, SurveySubmissionAnswerEntity, Entity, Table, SurveySubmissionEntity, EntityGraph (+2 more)
 
 ### Community 185 - "Entity_Template.md"
 Cohesion: 0.06
@@ -2533,8 +2554,8 @@ Cohesion: 0.06
 Nodes (30): Advantages, Alternatives Considered, Anti-Patterns, Architecture References, Assumptions, Constraints, Context, Design Pattern Documentation (+22 more)
 
 ### Community 200 - "SurveyDtos"
-Cohesion: 0.11
-Nodes (17): QuestionTypeHandler, QuestionTypeRegistry, CloneSurveyRequest, CreateQuestionOptionRequest, CreateQuestionRequest, CreateSectionRequest, CreateSurveyRequest, QuestionOptionResponse (+9 more)
+Cohesion: 0.21
+Nodes (12): CloneSurveyRequest, CreateSectionRequest, CreateSurveyRequest, QuestionOptionResponse, QuestionResponse, SubmissionResponse, SubmitAnswerRequest, SubmitSurveyRequest (+4 more)
 
 ### Community 201 - "WebPortalSprintOnePage"
 Cohesion: 0.10
@@ -2565,7 +2586,7 @@ Cohesion: 0.10
 Nodes (17): FixtureRequest, MonkeyPatch, Purpose: Marks the AI inference service package boundary., FakeProvider, fixture, RuralAnalysisOutput, Purpose: Verifies the local LLM provider boundary. Why it exists: The platform…, Test provider used to avoid requiring Ollama in CI. (+9 more)
 
 ### Community 208 - "EvidenceAuditEntity"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (11): EvidenceAuditAction, DOWNLOADED, METADATA_UPDATED, RESTORED, SIGNED_URL_REQUESTED, SOFT_DELETED, UPLOADED, EvidenceAuditEntity (+3 more)
 
 ### Community 209 - "compilerOptions"
@@ -2586,7 +2607,7 @@ Nodes (28): API Versioning, Approval, Assumptions, Business Context, Dependencie
 
 ### Community 213 - "SurveyManagementService"
 Cohesion: 0.19
-Nodes (7): SubmissionResponse, SurveyResponse, SurveyManagementService, TransitionSurveyRequest, RequestMapping, RestController, QuestionTypeController
+Nodes (6): SurveyResponse, SurveyManagementService, TransitionSurveyRequest, RequestMapping, RestController, QuestionTypeController
 
 ### Community 214 - "Class_Diagram_Template.md"
 Cohesion: 0.07
@@ -2616,9 +2637,9 @@ Nodes (30): Authentication, Expected Result, Expected Result, Expected Result, E
 Cohesion: 0.07
 Nodes (29): accepted_examples, approved_records, citation_context_validated, corrected_records, dataset_version, duplicate_count, excluded_approved_records, exclusion_reasons (+21 more)
 
-### Community 221 - "test_pwa_bridge_and_localization_stress.py"
-Cohesion: 0.10
-Nodes (13): fixture, Adversarial Stress Test Suite for PWA Offline Bridge and Multilingual…, Simulates connection drops during offline queue synchronization., Simulate enqueuing items, dropping network mid-sync, verifying non-loss, and…, Stress tests binary blob storage, payload diversity, and rehydration., Test zero-byte, medium JPEG, octet-stream, and 512KB binary buffers., Empirical adversarial stress testing of SyncMutex via PWAOfflineBridge., Verify mutex under 10 concurrent requests. (+5 more)
+### Community 221 - "DatasetOperationRequest"
+Cohesion: 0.15
+Nodes (13): DatasetController, DatasetResponse, GetMapping, Pageable, PostMapping, RequestMapping, RestController, DatasetDtos (+5 more)
 
 ### Community 222 - "TC-SYS-BROWSER-001"
 Cohesion: 0.07
@@ -2748,13 +2769,13 @@ Nodes (34): health(), inference(), InferenceRequest, InferenceResponse, _legacy_
 Cohesion: 0.08
 Nodes (25): Advantages, API Layer, Architectural Principles, Architectural Style, Architectural Vision, 🏗️ Architecture Overview, Business Layer, Component Communication (+17 more)
 
-### Community 254 - "ReleaseEngineeringService"
-Cohesion: 0.22
-Nodes (3): CompatibilityReportEntity, Pageable, ReleaseEngineeringService
+### Community 254 - ".analyze"
+Cohesion: 0.21
+Nodes (5): RootCauseAnalysisResponse, RagQueryRequest, ProblemRequest, RootCauseAnalysisRequest, RootCauseIntelligenceServiceTests
 
 ### Community 255 - "GovernedEvaluationScenarioService"
-Cohesion: 0.11
-Nodes (4): GovernedEvaluationScenarioService, RecommendationSetResponse, RootCauseAnalysisResponse, ScenarioSpec
+Cohesion: 0.04
+Nodes (13): GovernedEvaluationScenarioService, RecommendationSetResponse, RootCauseAnalysisResponse, ScenarioSpec, Entity, Table, PilotDatasetEntity, Entity (+5 more)
 
 ### Community 256 - "What You Must Do When Invoked"
 Cohesion: 0.08
@@ -2768,13 +2789,13 @@ Nodes (24): AI_Architecture, API_Architecture, 🏗️ Architecture, Architectur
 Cohesion: 0.08
 Nodes (24): API Standards, Classes, Code Formatting, Code Reviews, 💻 Coding Standards, Comments, Constants, Database Standards (+16 more)
 
-### Community 259 - "AgentMemoryEntity"
-Cohesion: 0.15
-Nodes (5): AgentMemoryManager, AgentMemoryEntity, Entity, Table, AgentMemoryRepository
+### Community 259 - "rag_query"
+Cohesion: 0.13
+Nodes (22): _audit(), KnowledgeMetadata, KnowledgeSearchRequest, _now(), BaseModel, post, rag_query(), RagQueryRequest (+14 more)
 
-### Community 260 - "EmbeddingRecordEntity"
-Cohesion: 0.15
-Nodes (6): VectorSearchService, EmbeddingRecordEntity, Entity, Table, EmbeddingRecordRepository, Query
+### Community 260 - "EvidenceType"
+Cohesion: 0.13
+Nodes (10): Pageable, EvidenceType, AUDIO, GENERIC_ATTACHMENT, GPS_FILE, IMAGE, OFFICE_DOCUMENT, PDF (+2 more)
 
 ### Community 261 - "dataset-v0.4/manifest.json"
 Cohesion: 0.08
@@ -2789,8 +2810,8 @@ Cohesion: 0.09
 Nodes (8): Entity, Table, RAGCitationEntity, Entity, Table, RAGRequestEntity, RAGCitationRepository, RAGRequestRepository
 
 ### Community 264 - "EmailAuthenticationIntegrationTests"
-Cohesion: 0.40
-Nodes (4): EmailAuthenticationIntegrationTests, JsonNode, ObjectMapper, Test
+Cohesion: 0.31
+Nodes (5): EmailAuthenticationIntegrationTests, BeforeEach, JsonNode, ObjectMapper, Test
 
 ### Community 265 - "config.ts"
 Cohesion: 0.13
@@ -2837,12 +2858,12 @@ Cohesion: 0.11
 Nodes (4): AdministrativeHierarchyEntity, Entity, Table, AdministrativeHierarchyRepository
 
 ### Community 276 - "GeoLocationEntity"
-Cohesion: 0.09
-Nodes (16): CoordinateSystem, LOCAL_GRID, WEB_MERCATOR, WGS84, GeoLocationEntity, Entity, Table, GeoShapeType (+8 more)
+Cohesion: 0.33
+Nodes (4): GeoLocationEntity, Entity, Table, GeoLocationRepository
 
 ### Community 277 - "SurveyAssignmentEntity"
 Cohesion: 0.12
-Nodes (11): AssignmentType, GEOGRAPHIC_REGION, ORGANIZATION, TEAM, USER, Entity, Table, SurveyAssignmentEntity (+3 more)
+Nodes (10): AssignmentType, GEOGRAPHIC_REGION, ORGANIZATION, TEAM, USER, Entity, Table, SurveyAssignmentEntity (+2 more)
 
 ### Community 278 - "System Scope.md"
 Cohesion: 0.09
@@ -2872,17 +2893,17 @@ Nodes (23): Expected Result, Expected Result, Expected Result, Preconditions, Pr
 Cohesion: 0.24
 Nodes (19): ensureDir(), relativeArtifact(), writeJson(), writeText(), browserErrorMessage(), closeBrowserBestEffort(), closeContextBestEffort(), contextOptions() (+11 more)
 
-### Community 285 - "GPUResourceEntity"
-Cohesion: 0.16
-Nodes (5): GPUResourceManager, GPUResourceEntity, Entity, Table, GPUResourceRepository
+### Community 285 - "org.springframework.stereotype.Component"
+Cohesion: 0.06
+Nodes (18): org.springframework.boot.ApplicationArguments, org.springframework.boot.ApplicationRunner, org.springframework.core.env.Environment, org.springframework.stereotype.Component, Override, ProductionSecretValidator, ConnectorRegistry, DiscoveredDocument (+10 more)
 
 ### Community 286 - "QuestionOptionEntity"
 Cohesion: 0.17
 Nodes (5): SurveyMapper, Entity, Table, QuestionOptionEntity, QuestionOptionRepository
 
-### Community 287 - "KafkaEventConfiguration"
-Cohesion: 0.19
-Nodes (9): ConcurrentKafkaListenerContainerFactory, ConsumerFactory, NewTopics, org.springframework.kafka.annotation.EnableKafka, ProducerFactory, Bean, Configuration, KafkaTemplate (+1 more)
+### Community 287 - "AgentController"
+Cohesion: 0.16
+Nodes (10): Pageable, AgentController, GetMapping, Pageable, RequestMapping, RestController, AgentHistoryResponse, AgentMemoryResponse (+2 more)
 
 ### Community 288 - "TC-INT-NOTIFY-001"
 Cohesion: 0.09
@@ -2896,9 +2917,9 @@ Nodes (23): Authentication Regression, Expected Result, Expected Result, Expecte
 Cohesion: 0.09
 Nodes (23): Expected Result, Expected Result, Expected Result, Notification Regression, Preconditions, Priority, Priority, Priority (+15 more)
 
-### Community 291 - "AgentEntity"
-Cohesion: 0.19
-Nodes (4): AgentEntity, Entity, Table, AgentRepository
+### Community 291 - "EvidenceVersionEntity"
+Cohesion: 0.17
+Nodes (4): EvidenceVersionEntity, Entity, Table, EvidenceVersionRepository
 
 ### Community 292 - "Architecture Decision Record.md"
 Cohesion: 0.09
@@ -3004,9 +3025,9 @@ Nodes (19): validate_record(), main(), Any, Path, Purpose: Validates governed da
 Cohesion: 0.10
 Nodes (20): accepted_examples, citation_context_validated, dataset_version, immutable, max_output_tokens_observed, rejected_examples, scenario_leakage_count, split_counts (+12 more)
 
-### Community 318 - "PlatformEvent"
-Cohesion: 0.46
-Nodes (4): org.apache.kafka.clients.consumer.ConsumerRecord, org.springframework.kafka.annotation.KafkaListener, PlatformEvent, PlatformEventConsumers
+### Community 318 - "review_training_corpus.py"
+Cohesion: 0.26
+Nodes (18): create_queue(), main(), materialize_queue(), Any, Path, RuntimeError, _queue_counts(), Purpose: Creates and materializes the human review queue for training examples.… (+10 more)
 
 ### Community 319 - "ConfidenceScoreEntity"
 Cohesion: 0.19
@@ -3040,13 +3061,13 @@ Nodes (20): Branch Strategy, Branch Types, Code Review Checklist, Commit Message
 Cohesion: 0.09
 Nodes (22): `0e454d77-aed4-4ce9-a019-c1d92a97aab7`, `437b4674-d344-4ce7-be2e-32a2973f6d68`, `43ea9cc6-45cf-43af-b746-e7bca8ff7128`, `6122d108-a6a8-44c7-8351-6d2ab5cef88e`, `92191669-e7f4-41db-87fc-bc57c7f710cf`, Audit Method, `de3a0449-b8a8-43b1-b27b-5ffb5e22e3bd`, Files Changed (+14 more)
 
-### Community 327 - "context.tsx"
-Cohesion: 0.08
-Nodes (42): LanguageSelectorProps, getInitialLanguage(), LanguageContext, LanguageContextValue, LanguageProvider(), shouldSkip(), translateAttributes(), translateTextNode() (+34 more)
+### Community 327 - "adversarial-pwa-localization.test.ts"
+Cohesion: 0.09
+Nodes (40): getInitialLanguage(), LanguageContext, LanguageContextValue, LanguageProvider(), shouldSkip(), translateAttributes(), translateTextNode(), walk() (+32 more)
 
 ### Community 328 - "rag_service/main.py"
-Cohesion: 0.06
-Nodes (75): Request, _assert_collection_compatible(), _audit(), _chunk_document(), Citation, _citation_from_chunk(), citations(), _clean_text() (+67 more)
+Cohesion: 0.16
+Nodes (23): Request, _assert_collection_compatible(), _chunk_document(), _clean_text(), _document_type_from_mime(), _ensure_collection(), _extract_text(), ingest_document() (+15 more)
 
 ### Community 329 - ".createExperiment"
 Cohesion: 0.22
@@ -3089,28 +3110,28 @@ Cohesion: 0.16
 Nodes (8): OllamaProvider, ProviderError, Any, RuntimeError, Ollama provider adapter for locally hosted Qwen-compatible models., Experimental local adapter for the SONAR-LLM Hugging Face checkpoint., Operational error raised by AI provider adapters., SONARProvider
 
 ### Community 339 - "KnowledgeRagGatewayService"
-Cohesion: 0.18
-Nodes (8): HttpEntity, HttpHeaders, org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.web.client.RestTemplate, HttpMethod, Override, KnowledgeRagGatewayService, NamedByteArrayResource
+Cohesion: 0.09
+Nodes (13): HttpEntity, HttpHeaders, org.junit.jupiter.api.extension.ExtendWith, org.mockito.junit.jupiter.MockitoExtension, org.springframework.boot.web.client.RestTemplateBuilder, org.springframework.jdbc.core.JdbcOperations, org.springframework.web.client.RestTemplate, RootCauseRagClient (+5 more)
 
 ### Community 340 - "test_differential_rag.py"
 Cohesion: 0.05
 Nodes (63): get_notion_token(), ingest_all(), ingest_document_to_rag(), load_guidelines(), main(), Any, Path, GramDrishti — Multi-Domain Differential Knowledge Base Ingestion & Notion Dual-… (+55 more)
 
 ### Community 341 - ".login"
-Cohesion: 0.42
-Nodes (5): AuthenticationController, PostMapping, RequestMapping, RestController, TokenResponse
+Cohesion: 0.11
+Nodes (17): AuthenticationController, PostMapping, RequestMapping, RestController, TokenResponse, RegisterRequest, Capabilities, ChallengeResponse (+9 more)
 
 ### Community 342 - "3. High-Priority Upgrade Register (Real Engineering Needs)"
 Cohesion: 0.11
 Nodes (18): 1. Executive Summary & Architecture Reality Check, 2. Ponytail Ultra Deletion Ledger (Kill Before Building), 3. High-Priority Upgrade Register (Real Engineering Needs), 4. Scorecard: Current vs. Target Post-Upgrade, 5. Phased Execution Sequence, ❌ Cut 1: Delete `services/agent-orchestrator` (88 LOC), ❌ Cut 2: Delete `services/notification-service` (93 LOC), ❌ Cut 3: Delete `services/reporting-service` (98 LOC) (+10 more)
 
-### Community 343 - "DeploymentPackageEntity"
-Cohesion: 0.22
-Nodes (3): DeploymentPackageEntity, Entity, Table
+### Community 343 - ".createPolicy"
+Cohesion: 0.18
+Nodes (6): GovernancePolicyEntity, Entity, Table, GovernancePolicyRepository, GovernancePolicyRequest, GovernanceRuleRequest
 
-### Community 344 - "ReleaseArtifactEntity"
-Cohesion: 0.22
-Nodes (4): Entity, Table, ReleaseArtifactEntity, ReleaseArtifactRepository
+### Community 344 - "RiskRegisterEntity"
+Cohesion: 0.13
+Nodes (5): RiskResponse, Entity, Table, RiskRegisterEntity, RiskRegisterRepository
 
 ### Community 345 - "Database Test Cases.md"
 Cohesion: 0.10
@@ -3152,9 +3173,9 @@ Nodes (18): Actual post-fix retrieval evidence, Before/after results, Before-Sta
 Cohesion: 0.18
 Nodes (17): UserAgent, UserAgentResult, DemoUserAgent, failed(), hasStepsRemaining(), isAuthTask(), isBuyingTask(), isEventTask() (+9 more)
 
-### Community 355 - "EmailAuthenticationController"
-Cohesion: 0.29
-Nodes (5): Capabilities, EmailAuthenticationController, GetMapping, RequestMapping, RestController
+### Community 355 - "grievance-tracker.tsx"
+Cohesion: 0.17
+Nodes (14): GrievanceRecord, GrievanceTracker(), GrievanceTrackerProps, SAMPLE_GRIEVANCES, INITIAL_GRIEVANCES, OfficerGrievance, OfficerGrievanceFeed(), DEFAULT_PINS (+6 more)
 
 ### Community 356 - "compilerOptions"
 Cohesion: 0.11
@@ -3180,29 +3201,29 @@ Nodes (17): _contains_pii(), _correction_record(), DatasetV04Error, _json(), _lo
 Cohesion: 0.14
 Nodes (14): health(), lifespan(), live(), orchestrate(), OrchestrationRequest, Any, BaseModel, FastAPI (+6 more)
 
-### Community 362 - "InferenceRequestEntity"
-Cohesion: 0.29
-Nodes (3): InferenceRequestEntity, Entity, Table
+### Community 362 - "ContinuousLearningServiceTests"
+Cohesion: 0.19
+Nodes (4): CandidateReviewRequest, PromoteLearningRequest, RejectLearningRequest, ContinuousLearningServiceTests
 
-### Community 363 - "ReleaseDtos"
-Cohesion: 0.31
-Nodes (6): CompatibilityReportResponse, ReleaseArtifactResponse, ReleaseArtifactsResponse, ReleaseDtos, ReleaseHistoryResponse, ReleaseVersionResponse
+### Community 363 - "AdministrativeLevel"
+Cohesion: 0.12
+Nodes (12): AdministrativeLevel, BLOCK, COUNTRY, DISTRICT, GRAM_PANCHAYAT, HAMLET, HOUSEHOLD, MANDAL (+4 more)
 
-### Community 364 - "ToolDefinitionEntity"
-Cohesion: 0.07
-Nodes (10): AgentTool, AgentToolRegistry, Override, PlatformAgentTool, ToolResult, Entity, Table, ToolDefinitionEntity (+2 more)
+### Community 364 - ".invoke"
+Cohesion: 0.13
+Nodes (5): AgentTool, Override, PlatformAgentTool, ToolResult, PlatformAgentToolTests
 
 ### Community 365 - "TaskPlanEntity"
 Cohesion: 0.20
 Nodes (4): Entity, Table, TaskPlanEntity, TaskPlanRepository
 
-### Community 366 - "InferenceResponseEntity"
-Cohesion: 0.29
-Nodes (3): InferenceResponseEntity, Entity, Table
+### Community 366 - "GovernanceRuleEntity"
+Cohesion: 0.14
+Nodes (7): Pageable, GovernanceRuleEntity, Entity, Table, GovernanceRuleRepository, GovernancePolicyResponse, GovernanceRuleResponse
 
-### Community 367 - "ReleaseVersionEntity"
-Cohesion: 0.16
-Nodes (5): Entity, Table, ReleaseVersionEntity, ReleaseVersionRepository, ModelCardResponse
+### Community 367 - "ReleaseEngineeringService"
+Cohesion: 0.03
+Nodes (49): CompatibilityReportEntity, Pageable, ReleaseEngineeringService, CompatibilityReportEntity, Entity, Table, Entity, Table (+41 more)
 
 ### Community 368 - "Sprint 1 MVP Release Report"
 Cohesion: 0.11
@@ -3212,9 +3233,9 @@ Nodes (17): AI Integration, API Surface, Architecture Review Summary, Backend, D
 Cohesion: 0.11
 Nodes (17): AI Review, API Review, Architecture Review, Database Review, Deployment Review, Documentation Review, Final Decision, Final Principle (+9 more)
 
-### Community 370 - "README.md"
-Cohesion: 0.11
-Nodes (17): AI Rural Root Cause Discovery System, AI Rural Root Cause Discovery System — Enterprise Repository Index, Approval, Canonical Implementation Structure, Core Architecture Philosophy:, Document Information, Documentation Module Summary, End of Document (+9 more)
+### Community 370 - "GramDristi — Insight Beyond the Obvious."
+Cohesion: 0.09
+Nodes (22): 1. Launch Platform via Docker Compose, 1. Physical Infrastructure QR Ecosystem & Printable Asset Tags, 2. Frictionless Public Grievance Portal (`/report`), 2. Verified Local Endpoints, 3. Mobile Phone SMS Sender Gateway, 4. High-Precision Resilient Geolocation Engine, 5. Multi-Agent Root Cause Discovery & MiroFish Simulation Swarm, 6. Vernacular Localization (i18n) (+14 more)
 
 ### Community 371 - "Problem Statement.md"
 Cohesion: 0.11
@@ -3234,19 +3255,23 @@ Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CRUD-0
 
 ### Community 375 - "InfrastructureAssetType"
 Cohesion: 0.03
-Nodes (44): org.springframework.data.jpa.domain.Specification, Pageable, GeospatialValidationService, BoundingBox, SpatialCalculationService, GeoPoint, InfrastructureAssetEntity, Entity (+36 more)
+Nodes (47): JpaSpecificationExecutor, org.springframework.data.jpa.domain.Specification, Pageable, BoundingBox, SpatialCalculationService, GeoPoint, InfrastructureAssetEntity, Entity (+39 more)
 
 ### Community 376 - "DR_Failover_Test_Plan.md"
 Cohesion: 0.11
 Nodes (17): Approval, Business Context, Disaster Recovery Failover Test Plan, Document Information, DR Failover Test Plan, End of Document, Phase 1: Pre-Execution Baseline Check, Phase 2: Induced Primary Failover Scenarios (+9 more)
 
-### Community 378 - "PromptTemplateEntity"
-Cohesion: 0.07
-Nodes (13): Entity, Table, PromptCategoryEntity, Entity, Table, PromptTemplateEntity, Entity, Table (+5 more)
+### Community 377 - "ToolDefinitionEntity"
+Cohesion: 0.14
+Nodes (4): Entity, Table, ToolDefinitionEntity, ToolDefinitionRepository
 
-### Community 379 - "IdentityManagementService"
-Cohesion: 0.10
-Nodes (17): IdentityManagementService, AdminIdentityController, GetMapping, PostMapping, RequestMapping, RestController, CreateOrganizationRequest, CreateRoleRequest (+9 more)
+### Community 378 - "PromptTemplateEntity"
+Cohesion: 0.12
+Nodes (7): Entity, Table, PromptTemplateEntity, Entity, Table, PromptVersionEntity, PromptVersionRepository
+
+### Community 379 - "AdminIdentityController"
+Cohesion: 0.13
+Nodes (12): AdminIdentityController, GetMapping, PostMapping, RequestMapping, RestController, CreateOrganizationRequest, CreateRoleRequest, IdentityDtos (+4 more)
 
 ### Community 380 - "Integration Testing Approach"
 Cohesion: 0.11
@@ -3300,29 +3325,29 @@ Nodes (15): dataset_version, heldout_evaluation_set, heldout_overlap, historical
 Cohesion: 0.29
 Nodes (16): _dtype(), format_example(), load_config(), main(), _on_model_device(), Any, Path, RuntimeError (+8 more)
 
-### Community 393 - ".inference"
-Cohesion: 0.11
-Nodes (13): Pageable, ServingDtos, ServingHealthResponse, ServingInferenceResponse, ServingMetricsResponse, ServingModelResponse, ServingSessionResponse, GetMapping (+5 more)
+### Community 393 - "AIModelEntity"
+Cohesion: 0.13
+Nodes (3): AIModelEntity, Entity, Table
 
 ### Community 394 - "DatasetEngineeringService"
 Cohesion: 0.03
-Nodes (27): DatasetEngineeringService, DatasetResponse, DatasetEntity, Entity, Table, DatasetQualityEntity, Entity, Table (+19 more)
+Nodes (23): DatasetEngineeringService, DatasetResponse, DatasetEntity, Entity, Table, DatasetQualityEntity, Entity, Table (+15 more)
 
 ### Community 395 - "TestFeature1WaterSanitationBoundary"
 Cohesion: 0.17
 Nodes (7): Boundary conditions for drinking water contaminant limits and hydraulics., Boundary 1: Fluoride at exactly 1.500 mg/L is permissible; 1.501 mg/L is non-…, Boundary 2: Arsenic at exactly 0.010 mg/L is permissible; 0.011 mg/L is toxic., Boundary 3: Free residual chlorine <0.20 mg/L fails terminal safety; >0.50 mg/L…, Boundary 4: Contact time < 30 minutes is non-compliant; >= 30 minutes is…, Boundary 5: Activated alumina pH must operate between 5.5 and 6.5., TestFeature1WaterSanitationBoundary
 
 ### Community 396 - "ServingGatewayService"
-Cohesion: 0.06
-Nodes (23): ServingGatewayService, InferenceSessionEntity, Entity, Table, Entity, Table, ModelDeploymentEntity, Entity (+15 more)
+Cohesion: 0.03
+Nodes (40): Pageable, ServingGatewayService, InferenceMetricsEntity, Entity, Table, InferenceRequestEntity, Entity, Table (+32 more)
 
 ### Community 397 - "GramDrishti: Master System Architecture Specification"
 Cohesion: 0.13
 Nodes (14): 1. Executive Summary & Core Mission, 2. End-to-End System Architecture, 3.1. Frontend Web Portal & PWA Architecture, 3.2. Core Backend Service, 3.3. RAG Retrieval & Knowledge Subsystem, 3.4. Local AI Inference & Serving Subsystem, 3.5. Model Training & Fine-Tuning Pipeline, 3. Subsystem Specifications (+6 more)
 
-### Community 398 - "AdministrativeLevel"
-Cohesion: 0.08
-Nodes (16): JpaRepository, AdministrativeLevel, BLOCK, COUNTRY, DISTRICT, GRAM_PANCHAYAT, HAMLET, HOUSEHOLD (+8 more)
+### Community 398 - "GeoBoundaryEntity"
+Cohesion: 0.19
+Nodes (3): GeoBoundaryEntity, Entity, Table
 
 ### Community 399 - "Review Categories"
 Cohesion: 0.12
@@ -3376,17 +3401,17 @@ Nodes (15): Alternatives Considered, Anti-Patterns, Consequences, Context, Decis
 Cohesion: 0.13
 Nodes (15): Anti-Patterns, Dependencies, Engineering Plan Template, Failure Modes, Impacted Areas, Implementation Plan, Non-Goals, Objective (+7 more)
 
-### Community 412 - ".ContinuousLearningService"
-Cohesion: 0.04
-Nodes (29): ObjectMapper, ApprovalWorkflowEntity, Entity, Table, CorrectionEntity, Entity, Table, FeedbackEventEntity (+21 more)
+### Community 412 - "CorrectionEntity"
+Cohesion: 0.22
+Nodes (4): CorrectionEntity, Entity, Table, CorrectionRepository
 
 ### Community 413 - "Engineering Principles.md"
 Cohesion: 0.13
 Nodes (14): Engineering Checklist, ⚙️ Engineering Principles, Final Statement, Principle 10 — Continuous Improvement, Principle 1 — Evidence Before Intelligence, Principle 2 — Simplicity First, Principle 3 — Modularity, Principle 4 — Separation of Concerns (+6 more)
 
-### Community 414 - "EmbeddingService"
-Cohesion: 0.07
-Nodes (11): EmbeddingService, EmbeddingJobEntity, Entity, Table, Entity, Table, VectorCollectionEntity, EmbeddingJobRepository (+3 more)
+### Community 414 - "VectorCollectionEntity"
+Cohesion: 0.18
+Nodes (4): Entity, Table, VectorCollectionEntity, VectorCollectionRepository
 
 ### Community 415 - "ResearchDtos"
 Cohesion: 0.33
@@ -3394,11 +3419,11 @@ Nodes (3): PublicationResponse, ResearchDtos, ResearchFindingResponse
 
 ### Community 416 - "run_automated_finetuning_pipeline.py"
 Cohesion: 0.07
-Nodes (47): assemble_modelfile(), clean_citations(), construct_dataset_splits(), contains_pii(), EvaluationCandidate, execute_lora_training(), extract_approved_candidates(), extract_candidates_from_api() (+39 more)
+Nodes (49): assemble_modelfile(), clean_citations(), construct_dataset_splits(), contains_pii(), EvaluationCandidate, execute_lora_training(), extract_approved_candidates(), extract_candidates_from_api() (+41 more)
 
-### Community 417 - "EvidenceController"
-Cohesion: 0.19
-Nodes (11): EvidenceController, ByteArrayResource, DeleteMapping, EvidenceResponse, GetMapping, Pageable, PostMapping, PutMapping (+3 more)
+### Community 417 - "RootCauseEntity"
+Cohesion: 0.20
+Nodes (4): Entity, Table, RootCauseEntity, RootCauseRepository
 
 ### Community 418 - "Project Objectives.md"
 Cohesion: 0.13
@@ -3432,13 +3457,13 @@ Nodes (15): Expected Result, Expected Result, Failover, Priority, Priority, Requ
 Cohesion: 0.13
 Nodes (14): citation_contract, rule, source_id_pattern, $defs, source_id, $id, $schema, sequence_contract (+6 more)
 
-### Community 426 - "ReleaseApprovalEntity"
-Cohesion: 0.24
-Nodes (4): Entity, Table, ReleaseApprovalEntity, ReleaseApprovalRepository
+### Community 426 - "AuditRecordEntity"
+Cohesion: 0.15
+Nodes (4): AuditRecordEntity, Entity, Table, AuditRecordRepository
 
-### Community 427 - "ReleaseCertificationEntity"
-Cohesion: 0.29
-Nodes (4): Entity, Table, ReleaseCertificationEntity, ReleaseCertificationRepository
+### Community 427 - "TrainingCandidateEntity"
+Cohesion: 0.16
+Nodes (3): Entity, Table, TrainingCandidateEntity
 
 ### Community 428 - "Model Card for Model ID"
 Cohesion: 0.05
@@ -3486,19 +3511,27 @@ Nodes (11): GramDrishti — UI Visual Layout & Responsive Audit Report, Protecte
 
 ### Community 439 - "TestTier3PairwiseCombinations"
 Cohesion: 0.06
-Nodes (18): Pairwise 3: RAG query retrieves water guidelines and strictly enforces negative…, Pairwise 4: Marathi UI intake preserves canonical 'water_sanitation' ->…, Pairwise 5: Approved evaluation record -> supervised training JSONL -> Ollama…, Pairwise 7: Zero network -> SW serves cached app shell -> IndexedDB renders…, Pairwise 8: Rapid network flapping -> Mutex locking + Retry backoff calculation., Pairwise 9: Device storage near quota -> Mutex protects queue from race…, Pairwise 10: Language switch in tab 2 updates tab 1 without wiping active…, Pairwise 11: Severe anemia query in Hindi -> Negative constraint blocks Sub-… (+10 more)
+Nodes (19): Pairwise 3: RAG query retrieves water guidelines and strictly enforces negative…, Pairwise 4: Marathi UI intake preserves canonical 'water_sanitation' ->…, Pairwise 5: Approved evaluation record -> supervised training JSONL -> Ollama…, Pairwise 7: Zero network -> SW serves cached app shell -> IndexedDB renders…, Pairwise 8: Rapid network flapping -> Mutex locking + Retry backoff calculation., Pairwise 9: Device storage near quota -> Mutex protects queue from race…, Pairwise 10: Language switch in tab 2 updates tab 1 without wiping active…, Pairwise 11: Severe anemia query in Hindi -> Negative constraint blocks Sub-… (+11 more)
 
 ### Community 440 - "build_perfect_brand_assets.js"
 Cohesion: 0.28
 Nodes (8): BRAND_COLORS, brandDir, fs, generateAppIconSvg(), generateHorizontalLogoSvg(), generateSymbolSvg(), path, publicDir
 
-### Community 441 - "adversarial-pwa-localization.test.ts"
+### Community 441 - "offline-storage.ts"
 Cohesion: 0.09
 Nodes (51): main(), memoryFactory, memoryState, STATE_FILE, OfflineIndicator(), OfflineIndicatorProps, CachedSurveyRecord, cacheSurveyDefinition() (+43 more)
+
+### Community 442 - "TestTier4RealWorldWorkloads"
+Cohesion: 0.14
+Nodes (8): GramDrishti Platform — End-to-End Test Suite Tier 4: Real-World Rural…, Scenario 2: Outbreak Surveillance Differential Diagnostics (Hindi). Journey: 1.…, Scenario 3: MGNREGA Wage Rejection & Root Cause Analysis (Marathi). Journey: 1.…, Scenario 4: Sovereign Model Adaptation Cycle (Ollama Registration). Journey: 1.…, Scenario 5: Resilient Notion Degradation (Simulated Expiry Nov 4, 2026).…, Executes the 5 canonical end-to-end rural deployment journeys., Scenario 1: Zero-Connectivity Water Contamination Field Survey (Telugu).…, TestTier4RealWorldWorkloads
 
 ### Community 443 - "RuralAnalysisOutput"
 Cohesion: 0.25
 Nodes (6): field_validator, _canonical_rural_analysis_payload(), Strict schema required for persisted rural root-cause analysis., Normalize model JSON into the canonical schema before strict validation., RuralAnalysisOutput, _stringify_list_item()
+
+### Community 444 - "EvidenceMetadataEntity"
+Cohesion: 0.17
+Nodes (3): EvidenceMetadataEntity, Entity, Table
 
 ### Community 445 - "SONAR / Qwen Benchmark"
 Cohesion: 0.12
@@ -3508,9 +3541,9 @@ Nodes (15): 1. Environment, 2. Model Configuration, 3. Qwen Results, 4. SONAR Re
 Cohesion: 0.12
 Nodes (7): MockIDBDatabase, MockIDBFactory, MockIDBIndex, MockIDBObjectStore, MockIDBOpenDBRequest, MockIDBRequest, MockIDBTransaction
 
-### Community 447 - ".ReleaseEngineeringService"
-Cohesion: 0.18
-Nodes (4): Entity, Table, ReleaseCandidateEntity, ModelReleaseCandidateRepository
+### Community 447 - "PromptCategoryEntity"
+Cohesion: 0.20
+Nodes (4): Entity, Table, PromptCategoryEntity, PromptCategoryRepository
 
 ### Community 448 - "MockIDBRequest"
 Cohesion: 0.12
@@ -3577,8 +3610,8 @@ Cohesion: 0.13
 Nodes (14): Agriculture Evidence Gap, Final Water/Sanitation Result, Healthcare Safety, Image Validation, Input Rejection Regression, Livelihoods Root-Cause Analysis, Multimodal Evidence Gap Remediation Report, Remaining Blockers (+6 more)
 
 ### Community 464 - "EventTopic"
-Cohesion: 0.11
-Nodes (17): EventTopic, AUDIT_CREATED, EVIDENCE_UPLOADED, EVIDENCE_VALIDATED, GEO_HOUSEHOLD_CREATED, GEO_INFRASTRUCTURE_UPDATED, KNOWLEDGE_DOCUMENT_UPDATED, KNOWLEDGE_DOCUMENT_UPLOADED (+9 more)
+Cohesion: 0.07
+Nodes (26): ConcurrentKafkaListenerContainerFactory, ConsumerFactory, NewTopics, org.springframework.kafka.annotation.EnableKafka, EventTopic, AUDIT_CREATED, EVIDENCE_UPLOADED, EVIDENCE_VALIDATED (+18 more)
 
 ### Community 465 - "Technology Stack"
 Cohesion: 0.15
@@ -3596,9 +3629,13 @@ Nodes (13): $ref, citations, recommendations, summary, uncertainties, properties
 Cohesion: 0.13
 Nodes (14): Before and After Evidence, Confirmed Defect, Domain Coverage, Evidence to root cause, Files Changed for This Remediation, Frontend behavior, Live Multimodal Verification, Multimodal Grounding Remediation Report (+6 more)
 
+### Community 469 - "GovernanceDtos"
+Cohesion: 0.21
+Nodes (6): ComplianceControlResponse, ComplianceResponse, GovernanceDecisionResponse, GovernanceDtos, RiskRegisterResponse, RiskResponse
+
 ### Community 470 - "patch"
-Cohesion: 0.06
-Nodes (22): Test Modelfile generation and Ollama API interaction., Optional live probe: verify Ollama server connectivity if service is active., End-to-end integration and orchestration tests., TestModelfileAndOllamaRegistration, TestPipelineIntegrationSmoke, patch, Verifies Notion synchronization and non-blocking degradation upon expiry (Nov…, Rule 1: Master repository JSON/Markdown files are authoritative. (+14 more)
+Cohesion: 0.08
+Nodes (18): End-to-end integration and orchestration tests., TestPipelineIntegrationSmoke, patch, Verifies Notion synchronization and non-blocking degradation upon expiry (Nov…, Rule 1: Master repository JSON/Markdown files are authoritative., Rule 2: load_guidelines correctly loads all guideline objects., Rule 3: 401 Unauthorized (expired token) logs warning and does not crash., Rule 4: 403 Forbidden (workspace expired Nov 4, 2026) does not block pipeline. (+10 more)
 
 ### Community 471 - "AI_Model_Testing/README.md"
 Cohesion: 0.15
@@ -3607,6 +3644,10 @@ Nodes (12): AI Model Testing, AI Model Testing Documentation, Approval, Containe
 ### Community 472 - "Backup_Restore_Validation_Report.md"
 Cohesion: 0.15
 Nodes (12): Approval, Backup Restore Validation Report, Backup Restore Validation Report, Document Information, End of Document, Key Compliance Checkpoints, Point-In-Time Recovery (PITR) Test Results, Purpose (+4 more)
+
+### Community 473 - "TestFeature3RuralEnergyLivelihoodGuidelines"
+Cohesion: 0.17
+Nodes (7): Verifies institutional guidelines for rural solar microgrids and MGNREGA., Rule 1: Asserts solar inverter diagnostic fault tree (DC bus, MPPT collapse, AC…, Rule 2: Differentiates lead-acid sulfation from LiFePO4 cell imbalance and BMS…, Rule 3: Asserts the 4 distinct operational stages of MGNREGA wage delays., Rule 4: Asserts exact error codes ERR-01, ERR-02, ERR-03, ERR-04., Rule 5: Differentiates local GRS administrative delay from NPCI bank rejection., TestFeature3RuralEnergyLivelihoodGuidelines
 
 ### Community 474 - "Disaster_Recovery_Testing/README.md"
 Cohesion: 0.15
@@ -3700,13 +3741,17 @@ Nodes (4): AgentRegistryEntity, Entity, Table, AgentRegistryRepository
 Cohesion: 0.17
 Nodes (11): AI-9 Enterprise AI Governance Platform, Architecture Fit, Database Schema, Explainability Contract, Implemented Capabilities, Out Of Scope, Purpose, Release Review (+3 more)
 
-### Community 498 - "EventPayloads"
-Cohesion: 0.13
-Nodes (7): AuditPayload, EventPayloads, EvidencePayload, KnowledgeDocumentPayload, NotificationPayload, SurveyPayload, JsonNode
+### Community 497 - "TestFeature12NavigationMenuLocalization"
+Cohesion: 0.17
+Nodes (7): Verifies multilingual navigation menus and titles., Rule 1: Dashboard title translated across en, hi, te, mr., Rule 2: Survey and evidence tabs translated across en, hi, te, mr., Rule 3: Recommendations view translated across en, hi, te, mr., Rule 4: Direction is 'ltr' for all four languages., Rule 5: LanguageSelector component is implemented., TestFeature12NavigationMenuLocalization
 
-### Community 499 - "DecisionIntelligenceService"
-Cohesion: 0.05
-Nodes (20): DecisionIntelligenceService, DecisionTraceEngine, DecisionAuditEntity, Entity, Table, DecisionTraceEntity, Entity, Table (+12 more)
+### Community 498 - "EventingIntegrationTests"
+Cohesion: 0.15
+Nodes (8): EventPayloads, EvidencePayload, KnowledgeDocumentPayload, NotificationPayload, SurveyPayload, EventingIntegrationTests, JsonNode, ObjectMapper
+
+### Community 499 - "DecisionTraceEntity"
+Cohesion: 0.15
+Nodes (5): DecisionTraceEngine, DecisionTraceEntity, Entity, Table, DecisionTraceRepository
 
 ### Community 500 - "Master Production Checklist"
 Cohesion: 0.14
@@ -3764,17 +3809,17 @@ Nodes (12): AI Testing Strategy, Automation Strategy, Continuous Testing, Defect
 Cohesion: 0.17
 Nodes (12): AI Service Metrics, Application Metrics, Database Metrics, Environment Availability Requirements, Environment Overview, Environment Validation Checklist, Infrastructure Configuration, Infrastructure Metrics (+4 more)
 
-### Community 514 - "InferenceMetricsEntity"
-Cohesion: 0.33
-Nodes (3): InferenceMetricsEntity, Entity, Table
+### Community 514 - "SmsGatewayHandler"
+Cohesion: 0.27
+Nodes (4): detect_environment(), main(), BaseHTTPRequestHandler, SmsGatewayHandler
 
 ### Community 515 - "Appendices"
 Cohesion: 0.17
 Nodes (12): Appendices, Appendix A – Regression Scope Matrix, Appendix B – Regression Execution Checklist, Appendix C – Regression Exit Checklist, Appendix D – Regression Quality Gates, Appendix E – Automation Coverage Matrix, Appendix F – Change Impact Categories, Appendix G – Regression Risk Categories (+4 more)
 
-### Community 516 - "ServingAuditEntity"
-Cohesion: 0.33
-Nodes (3): Entity, Table, ServingAuditEntity
+### Community 516 - "promote_approved_candidates.py"
+Cohesion: 0.35
+Nodes (10): CandidateExportError, fetch_export(), main(), materialize_export(), Any, Path, RuntimeError, Purpose: Materializes the authenticated learning API export through the… (+2 more)
 
 ### Community 517 - "Security Test Environment"
 Cohesion: 0.17
@@ -3856,6 +3901,10 @@ Nodes (10): Approval, Core Administrative Tasks, Document Information, End of Do
 Cohesion: 0.18
 Nodes (10): Approval, Document Information, End of Document, <Guide Title>, Introduction & Purpose, Prerequisites & Access Requirements, Step-by-Step Task Procedures, Task 1: <Task Title> (+2 more)
 
+### Community 538 - "PolicyViolationEntity"
+Cohesion: 0.20
+Nodes (4): Entity, Table, PolicyViolationEntity, PolicyViolationRepository
+
 ### Community 539 - "Glossary.md"
 Cohesion: 0.18
 Nodes (10): Acronyms, Document Relationships, 📖 Glossary, Guiding Principle, Maintenance, Naming Conventions, Purpose, Scope (+2 more)
@@ -3863,6 +3912,10 @@ Nodes (10): Acronyms, Document Relationships, 📖 Glossary, Guiding Principle, 
 ### Community 540 - "Requirements Traceability.md"
 Cohesion: 0.18
 Nodes (10): Change Management, Guiding Principle, Objectives, Purpose, Requirement Status, 🔗 Requirements Traceability Matrix (RTM), Success Criteria, Traceability Benefits (+2 more)
+
+### Community 541 - "PromptRegistryEntity"
+Cohesion: 0.20
+Nodes (4): Entity, Table, PromptRegistryEntity, PromptRegistryRepository
 
 ### Community 542 - "Technology Stack"
 Cohesion: 0.18
@@ -3892,21 +3945,29 @@ Nodes (10): _fingerprint(), _has_citation_context(), _load_v01_builder(), main()
 Cohesion: 0.18
 Nodes (11): minLength, type, items, minItems, type, description, evidence_source_ids, root_cause (+3 more)
 
-### Community 549 - "ReleaseHistoryEntity"
-Cohesion: 0.33
-Nodes (4): Entity, Table, ReleaseHistoryEntity, ReleaseHistoryRepository
+### Community 549 - "Any"
+Cohesion: 0.27
+Nodes (11): citations(), get_document(), health(), _http_json(), list_documents(), live(), Any, get (+3 more)
 
-### Community 550 - "ReleaseMetricsEntity"
-Cohesion: 0.33
-Nodes (4): Entity, Table, ReleaseMetricsEntity, ReleaseMetricsRepository
+### Community 550 - "SmsGatewayHandler"
+Cohesion: 0.27
+Nodes (4): detect_environment(), main(), BaseHTTPRequestHandler, SmsGatewayHandler
 
-### Community 551 - "SupportLifecycleEntity"
-Cohesion: 0.33
-Nodes (4): Entity, Table, SupportLifecycleEntity, SupportLifecycleRepository
+### Community 551 - "DecisionDtos"
+Cohesion: 0.38
+Nodes (8): ConfidenceResponse, DecisionDtos, DecisionResponse, DecisionTraceResponse, ExplanationResponse, HypothesisResponse, RecommendationResponse, RootCauseResponse
+
+### Community 552 - "RiskAssessmentEntity"
+Cohesion: 0.22
+Nodes (4): Entity, Table, RiskAssessmentEntity, RiskAssessmentRepository
 
 ### Community 553 - "AI Model Test Cases.md"
 Cohesion: 0.18
 Nodes (10): AI Model Test Cases, End of Document, Purpose, Quality Metrics, References, Requirement Traceability, Revision History, Scope (+2 more)
+
+### Community 554 - "HumanReviewEntity"
+Cohesion: 0.22
+Nodes (4): HumanReviewEntity, Entity, Table, HumanReviewRepository
 
 ### Community 555 - "API Gateway Test Cases.md"
 Cohesion: 0.18
@@ -4072,9 +4133,13 @@ Nodes (10): properties, confidence, feasibility, id, implementation_steps, name,
 Cohesion: 0.20
 Nodes (10): split_domain_counts, test, train, validation, Education, Livelihoods/markets, Agriculture & food production, Education (+2 more)
 
-### Community 597 - "TC-DB-PERF-008"
+### Community 596 - "_retrieve"
 Cohesion: 0.29
-Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-008, Title
+Nodes (10): Citation, _citation_from_chunk(), _deterministic_answer(), _extract_negative_constraints(), _generate_grounded_answer(), Citation returned to callers after validation against indexed chunks., Extract negative constraints from retrieved citation sections and excerpts., Programmatic post-generation guardrail: Inspects generated answer against… (+2 more)
+
+### Community 597 - "Performance & Indexing"
+Cohesion: 0.25
+Nodes (8): Expected Result, Performance & Indexing, Priority, Requirement, Severity, Steps, TC-DB-PERF-008, Title
 
 ### Community 598 - "JsonKnowledgeStore"
 Cohesion: 0.24
@@ -4101,8 +4166,8 @@ Cohesion: 0.14
 Nodes (7): DatasetRepository, Entity, Table, KnowledgeDatasetEntity, KnowledgeDatasetRepository, DatasetResolver, DatasetResolverTests
 
 ### Community 604 - "TestFeature11TypedVernacularDictionaries"
-Cohesion: 0.07
-Nodes (15): fixture, Verifies institutional guidelines for rural solar microgrids and MGNREGA., Rule 1: Asserts solar inverter diagnostic fault tree (DC bus, MPPT collapse, AC…, Rule 2: Differentiates lead-acid sulfation from LiFePO4 cell imbalance and BMS…, Rule 3: Asserts the 4 distinct operational stages of MGNREGA wage delays., Rule 4: Asserts exact error codes ERR-01, ERR-02, ERR-03, ERR-04., Rule 5: Differentiates local GRS administrative delay from NPCI bank rejection., Verifies typed multilingual dictionaries for English, Hindi, Telugu, and… (+7 more)
+Cohesion: 0.15
+Nodes (7): Verifies typed multilingual dictionaries for English, Hindi, Telugu, and…, Rule 1: Supported languages include en, hi, te, mr., Rule 2: Dictionaries cover nav, survey, evidence, problem, recommendations,…, Rule 3: Hindi dictionary contains Devanagari strings., Rule 4: Telugu dictionary contains Telugu script strings., Rule 5: Marathi dictionary contains Marathi script strings., TestFeature11TypedVernacularDictionaries
 
 ### Community 605 - "Screen Name"
 Cohesion: 0.20
@@ -4364,9 +4429,17 @@ Nodes (8): Acceptance Evidence, Backend, Database, Frontend, Known Limitations, 
 Cohesion: 0.22
 Nodes (8): Architecture fit: Supports Milestone 11 SRE, alerting, disaster recovery, and incident response., Core Backend Down, Decision Confidence Drop, High Error Rate, Purpose: Defines incident runbooks for production operations., Restore Validation Failed, Runbooks, Why it exists: Reduces response ambiguity during outages, degradation, drift, and security events.
 
+### Community 670 - "ContextSessionEntity"
+Cohesion: 0.25
+Nodes (4): ContextSessionEntity, Entity, Table, ContextSessionRepository
+
 ### Community 671 - "governance/README.md"
 Cohesion: 0.22
 Nodes (8): Approval, Contained Documents, Document Information, End of Document, Governance, Governance & Compliance, Governance Documentation, Purpose
+
+### Community 672 - "EvidenceTagEntity"
+Cohesion: 0.22
+Nodes (3): EvidenceTagEntity, Entity, Table
 
 ### Community 673 - "Implementation Structure/standards/README.md"
 Cohesion: 0.22
@@ -4380,6 +4453,10 @@ Nodes (8): Approval, Contained Documents, Document Information, End of Document,
 Cohesion: 0.22
 Nodes (8): Architecture fit: Supports Milestone 11 dataset lifecycle, compliance, and continuous learning., Data Card, Dataset Identity, Governance, Lineage, Purpose: Provides the mandatory data card template for datasets used in AI and analytics., Quality, Why it exists: Captures dataset ownership, quality, lineage, retention, and privacy controls.
 
+### Community 676 - "PromptApprovalEntity"
+Cohesion: 0.25
+Nodes (4): Entity, Table, PromptApprovalEntity, PromptApprovalRepository
+
 ### Community 677 - "Navigation, Routing, and UX Consistency Audit"
 Cohesion: 0.18
 Nodes (10): Architecture Contract, Confirmed: authentication and authorization boundaries, Confirmed: navigation and interaction coverage, Findings and Changes, Fixed: existing AI Analysis view was unreachable, Fixed: protected CTA intent was discarded, Interaction Inventory, Navigation, Routing, and UX Consistency Audit (+2 more)
@@ -4388,9 +4465,13 @@ Nodes (10): Architecture Contract, Confirmed: authentication and authorization b
 Cohesion: 0.18
 Nodes (10): End-to-End Test Result, Failure Behavior, Live Verification, Regression Coverage Status, Remaining Blocker, Required Smallest Integration Once Capability Is Restored, Status, Trace Results (+2 more)
 
-### Community 679 - "TC-DB-CONSTRAINT-005"
-Cohesion: 0.29
-Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CONSTRAINT-005, Title
+### Community 679 - "LearningDtos"
+Cohesion: 0.25
+Nodes (7): CorrectionProposalRequest, DatasetExportResponse, FeedbackRequest, LearningDtos, ReviewRequest, TrainingCandidateResponse, TrainingDatasetExampleResponse
+
+### Community 680 - "_keyword_score"
+Cohesion: 0.25
+Nodes (7): _cosine_counter(), DeterministicEmbeddingProvider, _keyword_score(), Counter, Provider abstraction that creates reproducible local embeddings without…, _tokens(), Boundary 1: Empty search query text returns zero evidence without crashing.
 
 ### Community 681 - "Designs/README.md"
 Cohesion: 0.22
@@ -4480,6 +4561,14 @@ Nodes (9): AI Engineering Team, Database Administrator, Development Team, DevOps
 Cohesion: 0.22
 Nodes (8): Approval, Contained Documents, Document Information, End of Document, Governance & Compliance, Purpose, Test Plans, Test Plans Documentation
 
+### Community 704 - "AiDtos"
+Cohesion: 0.29
+Nodes (7): AiDtos, InferenceResponse, LlmAnalysisResponse, ModelResponse, RagQueryRequest, RegisterModelRequest, RuralAnalysisOutput
+
+### Community 705 - "GovernanceReportEntity"
+Cohesion: 0.29
+Nodes (4): GovernanceReportEntity, Entity, Table, GovernanceReportRepository
+
 ### Community 706 - "test_dataset_v01.py"
 Cohesion: 0.33
 Nodes (6): Path, Purpose: Verifies the dataset-v0.1 materializer's governance and leakage…, _record(), test_accepts_approved_and_validated_correction_and_rejects_unsafe_input(), test_synthetic_records_are_not_allowed_in_production_dataset(), _write()
@@ -4514,7 +4603,7 @@ Nodes (3): Findings, Task Matrix, UXAgent Aggregate Report: GramDrishti Civic UX
 
 ### Community 714 - "TrainingFactoryService"
 Cohesion: 0.03
-Nodes (46): CheckpointManager, TrainingFactoryService, AdapterRegistryEntity, Entity, Table, HyperparameterSetEntity, Entity, Table (+38 more)
+Nodes (49): CheckpointManager, TrainingFactoryService, AdapterRegistryEntity, Entity, Table, HyperparameterSetEntity, Entity, Table (+41 more)
 
 ### Community 715 - "AI-7 Enterprise Continuous Learning Review Report"
 Cohesion: 0.25
@@ -4536,17 +4625,33 @@ Nodes (7): Architecture fit: Supports Milestone 11 CI/CD, Kubernetes, Terraform,
 Cohesion: 0.25
 Nodes (7): Architecture fit: Supports Milestone 11 high availability, backup, PITR, cross-region backup, and restore validation., Backup Strategy, Disaster Recovery Guide, Objectives, Purpose: Defines disaster recovery objectives, procedures, and validation evidence., Restore Validation, Why it exists: Makes backup and restore expectations explicit before production launch.
 
-### Community 722 - "AnalyticsEventRecordEntity"
-Cohesion: 0.19
-Nodes (5): AnalyticsIngestionService, AnalyticsEventRecordEntity, Entity, Table, AnalyticsEventRecordRepository
+### Community 721 - "ApprovalWorkflowEntity"
+Cohesion: 0.29
+Nodes (4): ApprovalWorkflowEntity, Entity, Table, ApprovalWorkflowRepository
+
+### Community 722 - "AgentAuditEntity"
+Cohesion: 0.33
+Nodes (4): AgentAuditEntity, Entity, Table, AgentAuditRepository
+
+### Community 723 - "DatasetApprovalEntity"
+Cohesion: 0.33
+Nodes (4): DatasetApprovalEntity, Entity, Table, DatasetApprovalRepository
+
+### Community 724 - "DatasetReviewerEntity"
+Cohesion: 0.33
+Nodes (4): DatasetReviewerEntity, Entity, Table, DatasetReviewerRepository
+
+### Community 725 - "EvaluationDatasetEntity"
+Cohesion: 0.33
+Nodes (4): EvaluationDatasetEntity, Entity, Table, EvaluationDatasetRepository
 
 ### Community 726 - "pull_request_template.md"
 Cohesion: 0.25
 Nodes (7): Affected Areas, AI / Model / Prompt Impact, Migration / Deployment Notes, Purpose, Rollback Notes, Security / Secrets Impact, Validation
 
-### Community 727 - "KafkaOutboxPublisher"
-Cohesion: 0.13
-Nodes (13): io.micrometer.core.instrument.Counter, io.micrometer.core.instrument.MeterRegistry, io.micrometer.core.instrument.Timer, org.springframework.boot.autoconfigure.condition.ConditionalOnProperty, org.springframework.kafka.core.KafkaTemplate, org.springframework.scheduling.annotation.Scheduled, Logger, KafkaOutboxPublisher (+5 more)
+### Community 727 - "EventRetryEntity"
+Cohesion: 0.33
+Nodes (4): EventRetryEntity, Entity, Table, EventRetryRepository
 
 ### Community 731 - "Training Pipelines"
 Cohesion: 0.25
@@ -6216,6 +6321,10 @@ Nodes (7): Verifies LoRA/QLoRA dataset formatting, hyperparameters, and smoke mo
 Cohesion: 0.12
 Nodes (15): background_color, categories, description, display, icons, name, orientation, $schema (+7 more)
 
+### Community 1160 - "DecisionAuditEntity"
+Cohesion: 0.33
+Nodes (4): DecisionAuditEntity, Entity, Table, DecisionAuditRepository
+
 ### Community 1163 - "TC-DB-CRUD-005"
 Cohesion: 0.29
 Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CRUD-005, Title
@@ -6223,6 +6332,10 @@ Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CRUD-0
 ### Community 1164 - "ResearchPaperEntity"
 Cohesion: 0.33
 Nodes (4): Entity, Table, ResearchPaperEntity, ResearchPaperRepository
+
+### Community 1168 - "DecisionFeedbackEntity"
+Cohesion: 0.33
+Nodes (4): DecisionFeedbackEntity, Entity, Table, DecisionFeedbackRepository
 
 ### Community 1170 - "TC-NOTIFY-HISTORY-001"
 Cohesion: 0.29
@@ -6620,21 +6733,37 @@ Nodes (4): PromptDefinition, PromptRegistry, Versioned prompt metadata and rende
 Cohesion: 0.29
 Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-SURVEY-BROWSER-001, Title
 
+### Community 1270 - "DecisionVersionEntity"
+Cohesion: 0.33
+Nodes (4): DecisionVersionEntity, Entity, Table, DecisionVersionRepository
+
 ### Community 1273 - "Dataset v0.4 Remediation Report"
 Cohesion: 0.22
 Nodes (8): Affected Records, Correction Proposals, Current Dataset Baseline, Dataset v0.4 Remediation Report, Required Next Gate, Scope, Validation and Exclusions, Verification
+
+### Community 1274 - "GeoRegionEntity"
+Cohesion: 0.33
+Nodes (4): GeoRegionEntity, Entity, Table, GeoRegionRepository
 
 ### Community 1275 - "TC-SURVEY-BROWSER-002"
 Cohesion: 0.29
 Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-SURVEY-BROWSER-002, Title
 
+### Community 1276 - "GeoZoneEntity"
+Cohesion: 0.33
+Nodes (4): GeoZoneEntity, Entity, Table, GeoZoneRepository
+
+### Community 1277 - "FeedbackEventEntity"
+Cohesion: 0.33
+Nodes (4): FeedbackEventEntity, Entity, Table, FeedbackEventRepository
+
 ### Community 1278 - "GramDrishti: Master Project Strategy, System Architecture & Design Specification"
 Cohesion: 0.09
 Nodes (21): 1. Executive Summary & Core Mission, 2.1 The Citizen (Public / Villager), 2.2 The Field Worker (Gram Sevak / Junior Engineer / ASHA Worker), 2.3 The Block Development Officer (BDO) / District Collector, 2.4 The Platform Auditor / Governance Officer, 2. User Roles & Experiences, 3.1 The Problem of Fragmented Rural Reporting, 3.2 How Spatial & Causal Clustering Works (+13 more)
 
-### Community 1279 - "CompatibilityReportEntity"
-Cohesion: 0.16
-Nodes (4): CompatibilityReportEntity, Entity, Table, ModelReleaseCompatibilityReportRepository
+### Community 1279 - "KnowledgeDeltaEntity"
+Cohesion: 0.33
+Nodes (4): Entity, Table, KnowledgeDeltaEntity, KnowledgeDeltaRepository
 
 ### Community 1280 - "TC-SURVEY-BROWSER-003"
 Cohesion: 0.29
@@ -6648,9 +6777,17 @@ Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-SURVEY-BR
 Cohesion: 0.29
 Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-SURVEY-MOBILE-001, Title
 
+### Community 1283 - "LearningAuditEntity"
+Cohesion: 0.33
+Nodes (4): Entity, Table, LearningAuditEntity, LearningAuditRepository
+
 ### Community 1284 - "test_approved_candidate_promotion.py"
 Cohesion: 0.43
 Nodes (5): _export(), Purpose: Verifies the authenticated candidate export boundary into…, test_approved_real_export_passes_existing_materializer(), test_pending_export_is_blocked(), test_synthetic_export_is_blocked()
+
+### Community 1286 - "LearningMetricsEntity"
+Cohesion: 0.33
+Nodes (4): Entity, Table, LearningMetricsEntity, LearningMetricsRepository
 
 ### Community 1287 - "TC-SURVEY-CREATE-005"
 Cohesion: 0.29
@@ -6908,6 +7045,10 @@ Nodes (8): Authorization, Endpoints, Existing Traces Available, Frontend Changes
 Cohesion: 0.33
 Nodes (5): For /graphify explain, For /graphify path, graphify reference: query, path, explain, Step 0 — Constrained query expansion (REQUIRED before traversal), Step 1 — Traversal
 
+### Community 1351 - "TC-DB-PERF-002"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-002, Title
+
 ### Community 1352 - "workspace-access.test.tsx"
 Cohesion: 0.33
 Nodes (4): fetchMock, profile, router, token
@@ -7009,8 +7150,8 @@ Cohesion: 0.60
 Nodes (5): mvnw script, concat_lines(), find_maven_basedir(), log(), trim()
 
 ### Community 1377 - "org.springframework.http.HttpStatus"
-Cohesion: 0.17
-Nodes (4): org.springframework.http.HttpStatus, AgentException, ReleaseException, ResearchException
+Cohesion: 0.04
+Nodes (33): jakarta.validation.ConstraintViolationException, org.springframework.http.HttpStatus, org.springframework.mail.javamail.JavaMailSender, org.springframework.security.access.AccessDeniedException, org.springframework.security.core.AuthenticationException, org.springframework.web.bind.annotation.ExceptionHandler, org.springframework.web.bind.annotation.RestControllerAdvice, org.springframework.web.bind.MethodArgumentNotValidException (+25 more)
 
 ### Community 1378 - "Fine-Tuning Experiment qwen2.5-0.5b-instruct-dataset-v0.3-experiment-003"
 Cohesion: 0.22
@@ -7031,6 +7172,14 @@ Nodes (8): Fix, RAG Evidence Restoration Report, Remaining Blockers, Replacement
 ### Community 1382 - "Title"
 Cohesion: 0.33
 Nodes (6): ADR-001, Consequences, Context, Decision, Status, Title
+
+### Community 1384 - "TC-DB-PERF-005"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-005, Title
+
+### Community 1387 - "TC-DB-PERF-006"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-006, Title
 
 ### Community 1388 - "End-to-End Polish and Local Email Authentication"
 Cohesion: 0.25
@@ -7391,6 +7540,10 @@ Nodes (4): split_counts, test, train, validation
 ### Community 1478 - "task_counts"
 Cohesion: 0.50
 Nodes (4): task_counts, rag-grounded-responses, recommendation-generation, root-cause-analysis
+
+### Community 1479 - "TC-DB-PERF-007"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-007, Title
 
 ### Community 1484 - "AccountAccess"
 Cohesion: 0.22
@@ -7900,6 +8053,18 @@ Nodes (7): Actual Runtime Verification, Capability Audit, Live Multimodal RAG In
 Cohesion: 0.25
 Nodes (7): Fix, Migration Test Compatibility Report, Production Impact, Purpose, Remaining Blockers, Root Cause, Verification
 
+### Community 1655 - "TC-DB-SCHEMA-003"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-SCHEMA-003, Title
+
+### Community 1656 - "TC-DB-CONSTRAINT-002"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CONSTRAINT-002, Title
+
+### Community 1657 - "TC-DB-CONSTRAINT-007"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CONSTRAINT-007, Title
+
 ### Community 1659 - "DATASET QUALITY REPORT"
 Cohesion: 0.29
 Nodes (6): Artifacts, Counts, DATASET QUALITY REPORT, Scope, Task Counts, Validation Failures
@@ -7916,21 +8081,33 @@ Nodes (6): Dataset Compatibility, LoRA/QLoRA Smoke-Test Report, Remaining Blocke
 Cohesion: 0.29
 Nodes (6): Blocked Records, Coverage, Eligible Validated Root Causes, Recommendations Generated, V0.5 Recommendation Coverage Report, Verification
 
+### Community 1663 - "TC-DB-CONSTRAINT-008"
+Cohesion: 0.29
+Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CONSTRAINT-008, Title
+
 ### Community 1666 - "TestFeature18OllamaRegistrationBoundary"
 Cohesion: 0.20
 Nodes (6): Boundary conditions for daemon timeouts, temperature limits, and model name…, Boundary 1: Ollama port offline raises ConnectionRefusedError and is caught., Boundary 2: Temperature 0.0 is valid for deterministic inference., Boundary 3: Temperature 1.0 is valid for maximum entropy., Boundary 5: Malformed JSON chunk in Ollama response stream is handled safely., TestFeature18OllamaRegistrationBoundary
 
-### Community 1670 - "org.springframework.data.jpa.repository.JpaRepository"
-Cohesion: 0.02
-Nodes (65): org.springframework.data.jpa.repository.JpaRepository, Entity, Table, ToolInvocationEntity, ToolInvocationRepository, ContextSessionEntity, Entity, Table (+57 more)
+### Community 1669 - "CoordinateSystem"
+Cohesion: 0.40
+Nodes (4): CoordinateSystem, LOCAL_GRID, WEB_MERCATOR, WGS84
+
+### Community 1670 - "ToolInvocationEntity"
+Cohesion: 0.20
+Nodes (4): Entity, Table, ToolInvocationEntity, ToolInvocationRepository
 
 ### Community 1671 - "org.springframework.web.multipart.MultipartFile"
-Cohesion: 0.11
-Nodes (16): io.swagger.v3.oas.annotations.tags.Tag, org.springframework.boot.info.BuildProperties, org.springframework.boot.info.GitProperties, org.springframework.core.io.ByteArrayResource, org.springframework.web.bind.annotation.RequestMapping, org.springframework.web.bind.annotation.RestController, org.springframework.web.multipart.MultipartFile, RequestIds (+8 more)
+Cohesion: 0.10
+Nodes (17): io.swagger.v3.oas.annotations.tags.Tag, org.springframework.boot.info.BuildProperties, org.springframework.boot.info.GitProperties, org.springframework.core.io.ByteArrayResource, org.springframework.web.bind.annotation.RequestMapping, org.springframework.web.bind.annotation.RestController, org.springframework.web.multipart.MultipartFile, RequestIds (+9 more)
 
 ### Community 1672 - "TestFeature2RuralHealthcareGuidelines"
 Cohesion: 0.15
 Nodes (7): Verifies institutional differential diagnostic guidelines for rural healthcare., Rule 1: Differentiates DVDMS portal indenting delay vs supplier defaults., Rule 2: Asserts cold chain temperature boundary excursion (>8°C) for sensitive…, Rule 3: Asserts quantitative Hb stratification in pregnancy., Rule 4: Differentiates iron deficiency anemia from sickle cell / thalassemia., Rule 5: Asserts IDSP clustering threshold (>=5 cases ADD, >=1 suspected…, TestFeature2RuralHealthcareGuidelines
+
+### Community 1674 - "GeoShapeType"
+Cohesion: 0.40
+Nodes (4): GeoShapeType, MULTIPOLYGON, POINT, POLYGON
 
 ### Community 1678 - "TC-DB-PERF-004"
 Cohesion: 0.29
@@ -7940,25 +8117,21 @@ Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-PERF-0
 Cohesion: 0.40
 Nodes (5): Debt Acceptance Rules, Debt Register, Executive Summary, Master Technical Debt Register, Scorecard
 
-### Community 1691 - ".error"
-Cohesion: 0.41
-Nodes (3): org.springframework.web.bind.annotation.ExceptionHandler, ErrorResponse, GlobalExceptionHandler
-
 ### Community 1693 - "useTranslation"
-Cohesion: 0.07
-Nodes (30): Challenge, Mode, Session, AssetQrModal(), AssetTagSpec, BrandLockup(), BrandLogo(), PRODUCT_BRAND (+22 more)
+Cohesion: 0.06
+Nodes (33): Challenge, Mode, Session, AssetQrModal(), AssetTagSpec, BrandLockup(), BrandLogo(), PRODUCT_BRAND (+25 more)
 
 ### Community 1697 - "Institutional Differential Diagnostic Guidelines for Drinking Water Supply & Chemical Contaminant Mitigation"
 Cohesion: 0.14
 Nodes (13): 1.1 Physical Pipeline Leaks vs Pressure Losses, 1.2 Air-Lock and Kinetic Air-Release Valve Failure, 1.3 Water Hammer Mitigation & Pipeline Flushing, 2.1 Fluoride Testing, Quantitative Limits & Activated Alumina Media Exhaustion, 2.2 Arsenic Contamination & Iron-Arsenic Co-Precipitation, 3.1 Free Residual Chlorine Limits and Disinfection Safety, 3.2 Breakpoint Chlorination Calculations, Institutional Differential Diagnostic Guidelines for Drinking Water Supply & Chemical Contaminant Mitigation (+5 more)
 
 ### Community 1698 - "TestFeature5QdrantScoringBoundary"
-Cohesion: 0.13
-Nodes (9): _cosine_vector(), Boundary conditions for search inputs, vector lengths, and score cutoffs., Boundary 1: Empty search query text returns zero evidence without crashing., Boundary 2: 5000-character query text handled cleanly without memory crash., Boundary 3: Score 0.099 fails evidence gate; 0.100 passes evidence gate., Boundary 4: Domain filter with no matching chunks produces empty citations., Boundary 5: Cosine vector calculation with zero vectors returns 0.0 without…, TestFeature5QdrantScoringBoundary (+1 more)
+Cohesion: 0.22
+Nodes (6): _cosine_vector(), Boundary conditions for search inputs, vector lengths, and score cutoffs., Boundary 2: 5000-character query text handled cleanly without memory crash., Boundary 3: Score 0.099 fails evidence gate; 0.100 passes evidence gate., Boundary 5: Cosine vector calculation with zero vectors returns 0.0 without…, TestFeature5QdrantScoringBoundary
 
-### Community 1699 - "EventProcessingService"
-Cohesion: 0.10
-Nodes (13): EventProcessingService, Counter, Logger, MeterRegistry, Timer, EventProcessingLogEntity, Entity, Table (+5 more)
+### Community 1699 - "PlatformEvent"
+Cohesion: 0.07
+Nodes (22): org.apache.kafka.clients.consumer.ConsumerRecord, org.springframework.kafka.annotation.KafkaListener, PlatformEvent, AnalyticsIngestionService, EventProcessingService, Counter, Logger, MeterRegistry (+14 more)
 
 ### Community 1703 - "TestFeature12NavigationLocalizationBoundary"
 Cohesion: 0.17
@@ -7969,20 +8142,16 @@ Cohesion: 0.15
 Nodes (12): 1.1 Essential Drug List (EDL) Inventory Control & Root Cause Isolation, 1.2 Cold-Chain Failure vs Ambient Stockouts, 2.1 Anemia Mukt Bharat Diagnostic Severity Stratification in Pregnancy, 2.2 Differential Diagnostic Protocol for Microcytic / Hypochromic Anemia, 3.1 IDSP Syndromic & Presumptive Surveillance Outbreak Triggers, 3.2 Epidemic Curve Differentiation: Common Point-Source vs Secondary Spread, Institutional Differential Diagnostic Guidelines for PHC Drug Stockouts, Maternal Anemia Tracking & Outbreak Surveillance, NATIONAL HEALTH MISSION (NHM) & NATIONAL CENTRE FOR DISEASE CONTROL (NCDC) (+4 more)
 
 ### Community 1708 - "ComplianceControlEntity"
-Cohesion: 0.18
-Nodes (3): ComplianceControlEntity, Entity, Table
+Cohesion: 0.17
+Nodes (4): ComplianceControlEntity, Entity, Table, ComplianceControlRepository
 
 ### Community 1709 - ".generate"
-Cohesion: 0.23
+Cohesion: 0.26
 Nodes (8): GetMapping, Pageable, PostMapping, ReportResponse, RequestMapping, ResponseEntity, RestController, ReportController
 
 ### Community 1715 - "TestFeature1WaterSanitationGuidelines"
-Cohesion: 0.15
-Nodes (7): Rule 5: Asserts activated alumina media exhaustion threshold and 2-stage…, Verifies institutional differential diagnostic guidelines for drinking water., Rule 1: Differentiates physical pipe leaks from summit air-locks., Rule 2: Asserts quantitative BIS 10500 fluoride limit and clinical signs., Rule 3: Asserts quantitative BIS 10500 arsenic limit and clinical signs., Rule 4: Asserts free residual chlorine standards (0.2-0.5 mg/L, >=30 min)., TestFeature1WaterSanitationGuidelines
-
-### Community 1723 - "GlobalExceptionHandler.java"
-Cohesion: 0.18
-Nodes (8): jakarta.validation.ConstraintViolationException, org.springframework.security.access.AccessDeniedException, org.springframework.security.core.AuthenticationException, org.springframework.web.bind.annotation.RestControllerAdvice, org.springframework.web.bind.MethodArgumentNotValidException, org.springframework.web.multipart.MaxUploadSizeExceededException, org.springframework.web.server.ResponseStatusException, ReportException
+Cohesion: 0.12
+Nodes (8): fixture, Rule 5: Asserts activated alumina media exhaustion threshold and 2-stage…, Verifies institutional differential diagnostic guidelines for drinking water., Rule 1: Differentiates physical pipe leaks from summit air-locks., Rule 2: Asserts quantitative BIS 10500 fluoride limit and clinical signs., Rule 3: Asserts quantitative BIS 10500 arsenic limit and clinical signs., Rule 4: Asserts free residual chlorine standards (0.2-0.5 mg/L, >=30 min)., TestFeature1WaterSanitationGuidelines
 
 ### Community 1725 - "CRUD Operations"
 Cohesion: 0.25
@@ -7996,9 +8165,9 @@ Nodes (14): 1. Executive Summary & Core Mission, 2. End-to-End System Architectu
 Cohesion: 0.17
 Nodes (7): Verifies strict negative constraints preventing harmful interventions., Constraint 1: Never prescribe chlorination to treat chemical contaminants., Constraint 2: Sand filters must never be deployed for fluoride removal., Constraint 3: Never treat severe decompensated maternal anemia solely with oral…, Constraint 4: Never attribute clustered rapid dehydrating diarrhea to sporadic…, Constraint 5: Never bypass solar LVD; do not file central grievance for local…, TestFeature4NegativeConstraintsEnforcement
 
-### Community 1747 - "TestFeature5QdrantDifferentialVectorStorage"
-Cohesion: 0.17
-Nodes (7): Verifies Qdrant vector collection parameters, deterministic embeddings, and…, Rule 1: Collection rural_knowledge_v1 requires 96 dimensions and Cosine…, Rule 2: Embeddings are normalized 96-dimensional vectors with unit length., Rule 3: Verifies 58% vector + 34% keyword + 8% metadata formula., Rule 4: Search filters isolate chunks by domain., Rule 5: governed_only flag filters out DEVELOPMENT_SYNTHETIC chunks., TestFeature5QdrantDifferentialVectorStorage
+### Community 1747 - "SearchFilters"
+Cohesion: 0.12
+Nodes (11): _metadata_boost(), Metadata filters applied before and after vector retrieval., SearchFilters, Verifies Qdrant vector collection parameters, deterministic embeddings, and…, Rule 1: Collection rural_knowledge_v1 requires 96 dimensions and Cosine…, Rule 2: Embeddings are normalized 96-dimensional vectors with unit length., Rule 3: Verifies 58% vector + 34% keyword + 8% metadata formula., Rule 4: Search filters isolate chunks by domain. (+3 more)
 
 ### Community 1748 - "TestFeature7PWAManifestAndServiceWorker"
 Cohesion: 0.17
@@ -8013,8 +8182,8 @@ Cohesion: 0.17
 Nodes (7): Verifies online/offline state detection, event listeners, and banners., Rule 1: Sync manager maintains isOnline reactive state., Rule 2: Registers window online and offline event handlers., Rule 3: Offline indicator component exists and exports NetworkStatusIndicator., Rule 4: Pending items count is tracked in UI state., Rule 5: Component includes visual warning when offline., TestFeature9NetworkStatusDetection
 
 ### Community 1751 - "test_tier1_feature_coverage.py"
-Cohesion: 0.08
-Nodes (15): GramDrishti Platform — End-to-End Test Suite Tier 1: Feature Coverage (Opaque-…, Verifies queue flushing, mutex locking, and idempotent tokens., Rule 1: SyncMutex prevents concurrent duplicate sync runs., Rule 2: generateIdempotencyKey generates UUIDs preventing duplicate submissions., Rule 3: Online event triggers queue flush., Rule 4: Exposes manual syncNow trigger., Rule 5: Sync manager and storage track error details and retry constraints., Verifies multilingual navigation menus and titles. (+7 more)
+Cohesion: 0.14
+Nodes (8): GramDrishti Platform — End-to-End Test Suite Tier 1: Feature Coverage (Opaque-…, Verifies queue flushing, mutex locking, and idempotent tokens., Rule 1: SyncMutex prevents concurrent duplicate sync runs., Rule 2: generateIdempotencyKey generates UUIDs preventing duplicate submissions., Rule 3: Online event triggers queue flush., Rule 4: Exposes manual syncNow trigger., Rule 5: Sync manager and storage track error details and retry constraints., TestFeature10BackgroundSyncManager
 
 ### Community 1752 - "TestFeature13ProblemIntakeLocalization"
 Cohesion: 0.17
@@ -8036,9 +8205,9 @@ Nodes (7): Verifies extraction and quality gating for approved human evaluation 
 Cohesion: 0.17
 Nodes (7): Verifies Modelfile assembly and Ollama REST registration., Rule 1: Modelfile specifies FROM base model and ADAPTER path., Rule 2: POST /api/create payload has 'name' and 'modelfile'., Rule 3: Parses streamed progress events ending in status: success., Rule 4: GET /api/tags response schema contains models list., Rule 5: System prompt configures rural differential diagnostic role., TestFeature18SovereignOllamaModelRegistration
 
-### Community 1758 - "TestFeature2RuralHealthcareBoundary"
-Cohesion: 0.17
-Nodes (7): Boundary 2: Hb 10.99 g/dL is mild anemia; Hb 11.00 g/dL is normal., Boundary 3: ILR temp 8.00°C is acceptable; 8.01°C triggers breach logging., Boundary 4: 4 cases of ADD is below cluster threshold; 5 cases triggers IDSP…, Boundary 5: Exactly 1 suspected cholera case triggers emergency outbreak…, Boundary conditions for maternal anemia, cold chain, and outbreak triggers., Boundary 1: Hb 6.99 g/dL triggers mandatory FRU referral; Hb 7.00 g/dL is…, TestFeature2RuralHealthcareBoundary
+### Community 1758 - "test_tier2_boundary_corner.py"
+Cohesion: 0.07
+Nodes (17): Purpose: Python bridge client interfacing with the genuine TypeScript PWA…, GramDrishti Platform — End-to-End Test Suite Tier 2: Boundary & Corner Cases…, Boundary 2: Hb 10.99 g/dL is mild anemia; Hb 11.00 g/dL is normal., Boundary 3: ILR temp 8.00°C is acceptable; 8.01°C triggers breach logging., Boundary 4: 4 cases of ADD is below cluster threshold; 5 cases triggers IDSP…, Boundary 5: Exactly 1 suspected cholera case triggers emergency outbreak…, Boundary conditions for localStorage failures, private browsing, and resets., Boundary 1: When localStorage raises SecurityError, falls back to memory state. (+9 more)
 
 ### Community 1759 - "TestFeature3RuralEnergyBoundary"
 Cohesion: 0.17
@@ -8061,8 +8230,8 @@ Cohesion: 0.17
 Nodes (7): Boundary conditions for network flapping, captive portals, and timeouts., Boundary 1: checkNetworkReachability uses 5000ms timeout controller., Boundary 2: checkNetworkReachability uses cache: 'no-store' to prevent stale…, Boundary 3: NetworkStatusBanner renders offline warning when isOnline is false., Boundary 4: Zero pending items displays clean state., Boundary 5: 100+ queued items tracked without integer overflow., TestFeature9NetworkStatusBoundary
 
 ### Community 1765 - "PWAOfflineBridge"
-Cohesion: 0.06
-Nodes (28): PWAOfflineBridge, Any, Purpose: Python bridge client interfacing with the genuine TypeScript PWA…, Retrieve all stored surveys from IndexedDB., Retrieve all stored evidence records from IndexedDB., Retrieve pending queue counts., Clear synced records from IndexedDB., Verify SyncMutex concurrency guarantees. (+20 more)
+Cohesion: 0.05
+Nodes (32): fixture, Adversarial Stress Test Suite for PWA Offline Bridge and Multilingual…, Simulates connection drops during offline queue synchronization., Simulate enqueuing items, dropping network mid-sync, verifying non-loss, and…, Stress tests binary blob storage, payload diversity, and rehydration., Test zero-byte, medium JPEG, octet-stream, and 512KB binary buffers., Empirical adversarial stress testing of SyncMutex via PWAOfflineBridge., Verify mutex under 10 concurrent requests. (+24 more)
 
 ### Community 1766 - "TestFeature11VernacularDictionariesBoundary"
 Cohesion: 0.17
@@ -8108,45 +8277,33 @@ Nodes (5): 1. Test Suite Summary, 2. Feature Coverage Matrix (18 Features Covere
 Cohesion: 0.50
 Nodes (3): APP_SHELL_URLS, PRECACHE_URLS, STATIC_ASSETS
 
-### Community 1813 - "AuthenticatedUser"
-Cohesion: 0.07
-Nodes (28): org.springframework.security.core.GrantedAuthority, org.springframework.security.core.userdetails.UserDetails, org.springframework.web.bind.annotation.PostMapping, PostMapping, RecommendationReviewResponse, RecommendationSetResponse, RequestMapping, RestController (+20 more)
-
-### Community 1842 - "AiSafetyService"
-Cohesion: 0.18
-Nodes (6): java.util.regex.Pattern, org.testcontainers.containers.PostgreSQLContainer, org.testcontainers.junit.jupiter.Testcontainers, AiSafetyService, AiSafetyServiceTests, PostgreSqlMigrationIntegrationTests
-
-### Community 1846 - "TestFeature15PersistenceBoundary"
-Cohesion: 0.17
-Nodes (7): Boundary conditions for localStorage failures, private browsing, and resets., Boundary 1: When localStorage raises SecurityError, falls back to memory state., Boundary 2: Storage containing 'corrupted_payload_!@#' resets to 'en'., Boundary 3: Setting language to 'te' sets document lang='te'., Boundary 4: StorageEvent with key 'gramdrishti.language' triggers state update., Boundary 5: Clearing storage returns default 'en'., TestFeature15PersistenceBoundary
+### Community 1813 - "org.springframework.security.core.GrantedAuthority"
+Cohesion: 0.29
+Nodes (3): org.springframework.security.core.GrantedAuthority, org.springframework.security.core.userdetails.UserDetails, Override
 
 ### Community 1847 - "TokenUsageEntity"
 Cohesion: 0.18
-Nodes (4): Entity, Table, TokenUsageEntity, TokenUsageRepository
-
-### Community 1882 - "TC-DB-CONSTRAINT-006"
-Cohesion: 0.29
-Nodes (7): Expected Result, Priority, Requirement, Severity, Steps, TC-DB-CONSTRAINT-006, Title
+Nodes (3): Entity, Table, TokenUsageEntity
 
 ## Knowledge Gaps
-- **14902 isolated node(s):** `x-purpose`, `x-why-it-exists`, `x-architecture-fit`, `@commitlint/config-conventional`, `singleQuote` (+14897 more)
+- **14914 isolated node(s):** `x-purpose`, `x-why-it-exists`, `x-architecture-fit`, `@commitlint/config-conventional`, `singleQuote` (+14909 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **93 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **80 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `TestFeature6NotionDualSyncFallback` connect `patch` to `test_tier1_feature_coverage.py`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
-- **Why does `TestFeature6NotionExpiryBoundary` connect `patch` to `PWAOfflineBridge`?**
   _High betweenness centrality (0.005) - this node is a cross-community bridge._
-- **Why does `PWAOfflineBridge` connect `PWAOfflineBridge` to `test_pwa_bridge_and_localization_stress.py`, `TestTier3PairwiseCombinations`?**
+- **Why does `PWAOfflineBridge` connect `PWAOfflineBridge` to `TestTier4RealWorldWorkloads`, `test_tier2_boundary_corner.py`, `TestTier3PairwiseCombinations`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `TestFeature6NotionExpiryBoundary` connect `patch` to `test_tier2_boundary_corner.py`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **What connects `x-purpose`, `x-why-it-exists`, `x-architecture-fit` to the rest of the system?**
-  _14902 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `CitationResponse` be split into smaller, more focused modules?**
-  _Cohesion score 0.12701612903225806 - nodes in this community are weakly interconnected._
+  _14914 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `jakarta.servlet.http.HttpServletRequest` be split into smaller, more focused modules?**
-  _Cohesion score 0.03605583605583606 - nodes in this community are weakly interconnected._
-- **Should `org.junit.jupiter.api.Test` be split into smaller, more focused modules?**
-  _Cohesion score 0.03435047951176983 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.031988382947826986 - nodes in this community are weakly interconnected._
+- **Should `org.springframework.boot.test.context.SpringBootTest` be split into smaller, more focused modules?**
+  _Cohesion score 0.03878094009513827 - nodes in this community are weakly interconnected._
+- **Should `EvaluationPlatformService` be split into smaller, more focused modules?**
+  _Cohesion score 0.02857142857142857 - nodes in this community are weakly interconnected._

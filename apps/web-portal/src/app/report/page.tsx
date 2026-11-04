@@ -10,6 +10,7 @@ import { QrScannerModal, ScannedAssetData } from '../components/qr-scanner-modal
 import { MobileGatewayModal } from '../components/mobile-gateway-modal';
 import { OfflineIndicator } from '../components/offline-indicator';
 import { LanguageSelector } from '../components/language-selector';
+import { GrievanceTracker } from '../components/grievance-tracker';
 import { useTranslation } from '../i18n/context';
 
 export default function PublicReportPage() {
@@ -55,6 +56,10 @@ export default function PublicReportPage() {
   const [citizenName, setCitizenName] = useState('');
   const [citizenPhone, setCitizenPhone] = useState('');
 
+  // Portal Mode: Lodge Report vs Track Existing Grievance
+  const [activeMode, setActiveMode] = useState<'report' | 'track'>('report');
+  const [trackedTicketId, setTrackedTicketId] = useState('');
+
   // Mobile SMS Gateway State
   const [gatewayModalOpen, setGatewayModalOpen] = useState(false);
   const [gatewayUrl, setGatewayUrl] = useState('');
@@ -83,6 +88,15 @@ export default function PublicReportPage() {
     if (savedGateway) setGatewayUrl(savedGateway);
 
     const params = new URLSearchParams(window.location.search);
+    const pTicket = params.get('ticket') || params.get('ticketId');
+    const pMode = params.get('mode') || params.get('tab');
+    if (pTicket) {
+      setTrackedTicketId(pTicket);
+      setActiveMode('track');
+    } else if (pMode === 'track') {
+      setActiveMode('track');
+    }
+
     const pAssetId = params.get('asset_id') || params.get('id');
     const pType = params.get('type') || params.get('infra_type');
     const pScheme = params.get('scheme');
@@ -91,7 +105,11 @@ export default function PublicReportPage() {
     const pLat = params.get('lat');
     const pLng = params.get('lng');
 
-    if (pAssetId) setAssetId(pAssetId);
+    if (pAssetId && !pAssetId.startsWith('GD-CIV-')) setAssetId(pAssetId);
+    if (pAssetId && pAssetId.startsWith('GD-CIV-')) {
+      setTrackedTicketId(pAssetId);
+      setActiveMode('track');
+    }
     if (pType) setInfraType(pType);
     if (pScheme) setScheme(pScheme);
     if (pVillage) setVillageName(pVillage);
@@ -442,18 +460,73 @@ export default function PublicReportPage() {
         </div>
       </header>
 
-      {/* Main Form Content */}
+      {/* Main Content */}
       <main
         style={{
           flex: 1,
-          maxWidth: 720,
+          maxWidth: activeMode === 'track' ? 880 : 720,
           width: '100%',
           margin: '0 auto',
-          padding: '24px 16px 64px',
+          padding: '20px 16px 64px',
           boxSizing: 'border-box',
         }}
       >
-        {submittedTicket ? (
+        {/* Portal View Switcher */}
+        <div
+          style={{
+            display: 'flex',
+            background: '#ffffff',
+            border: '1px solid #e8e5d9',
+            borderRadius: 10,
+            padding: 4,
+            marginBottom: 20,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveMode('report')}
+            style={{
+              flex: 1,
+              padding: '10px 16px',
+              border: 'none',
+              borderRadius: 8,
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: activeMode === 'report' ? '#173D32' : 'transparent',
+              color: activeMode === 'report' ? '#ffffff' : '#64748b',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            Lodge Grievance & Scan QR
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveMode('track')}
+            style={{
+              flex: 1,
+              padding: '10px 16px',
+              border: 'none',
+              borderRadius: 8,
+              fontSize: 13,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: activeMode === 'track' ? '#173D32' : 'transparent',
+              color: activeMode === 'track' ? '#ffffff' : '#64748b',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            Track Grievance Status & Work Order
+          </button>
+        </div>
+
+        {activeMode === 'track' ? (
+          <GrievanceTracker
+            initialTicketId={trackedTicketId || 'GD-CIV-22535'}
+            onBackToReport={() => setActiveMode('report')}
+          />
+        ) : submittedTicket ? (
           /* Confirmation Receipt Card */
           <div
             style={{
@@ -651,7 +724,27 @@ export default function PublicReportPage() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setTrackedTicketId(submittedTicket.id);
+                  setActiveMode('track');
+                }}
+                style={{
+                  background: '#166534',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: 8,
+                  padding: '10px 20px',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(22, 101, 52, 0.25)',
+                }}
+              >
+                Track Live Progress & Work Order
+              </button>
               <button
                 type="button"
                 onClick={() => window.print()}
