@@ -147,6 +147,8 @@ docker compose up -d --build
 | **Work Orders API** | `http://localhost:8080/api/v1/work-orders` | Gram Panchayat engineering tenders & budgets |
 | **Swarm Simulation API** | `http://localhost:3000/api/swarm/simulate-round` | MiroFish sovereign LLM multi-agent rounds |
 | **Knowledge RAG API** | `http://localhost:3000/api/knowledge/query` | Institutional Qdrant vector retrieval |
+| **Vision Defect Triage API** | `http://localhost:3000/api/vision/inspect` | Sovereign vision defect classification via Ollama Moondream |
+| **Vernacular Voice Triage API** | `http://localhost:3000/api/voice/transcribe` | Indic multilingual audio transcription and intent extraction |
 | **Mobile SMS Dispatch API** | `http://localhost:3000/api/sms/send` | Phone gateway relay endpoint |
 | **Kafka Event Control Plane**| `http://localhost:8080/api/v1/events` | Outbox, event logs, dead-letter & replay |
 | **Core Backend Health** | `http://localhost:8080/actuator/health` | Spring Boot 21 system health |
