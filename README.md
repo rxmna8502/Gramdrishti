@@ -158,6 +158,16 @@ docker compose up -d --build
 | **Ollama Local LLM** | `http://localhost:11434` | Local Qwen 2.5 inference engine |
 | **Mailpit Dev Inbox** | `http://localhost:8025` | Mock email and notification viewer |
 
+### 3. Automated Diagnostic Audit
+
+Run the deep health audit script to probe all 16 microservices, neural vision triage, vector retrieval, and database connectivity in one step:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/audit-platform.ps1
+```
+
+All 15 platform subsystems run live latency and functional integrity checks with color-coded PASS/FAIL reporting.
+
 ---
 
 ## Mobile Phone SMS Gateway Setup
