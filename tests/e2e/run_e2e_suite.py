@@ -37,6 +37,7 @@ TIER_FILES = [
     ("Tier 2: Boundary & Corner Cases", E2E_DIR / "test_tier2_boundary_corner.py", 90),
     ("Tier 3: Pairwise Combinations", E2E_DIR / "test_tier3_pairwise_combinations.py", 18),
     ("Tier 4: Real-World Workloads", E2E_DIR / "test_tier4_real_world_workloads.py", 5),
+    ("Tier 5: Multimodal & Live Governance", E2E_DIR / "test_tier5_live_governance_multimodal.py", 5),
 ]
 
 
@@ -86,7 +87,7 @@ def run_tier(tier_name: str, test_file: Path, min_target: int) -> dict[str, Any]
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="GramDrishti E2E Test Suite Runner")
-    parser.add_argument("--tier", type=int, choices=[1, 2, 3, 4], help="Run only specific tier")
+    parser.add_argument("--tier", type=int, choices=[1, 2, 3, 4, 5], help="Run only specific tier")
     args = parser.parse_args()
 
     overall_start = time.time()

@@ -68,12 +68,16 @@ export async function POST(req: NextRequest) {
   try {
     const contentType = req.headers.get('content-type') || '';
     let categoryHint = '';
+    let languageHint = '';
+    let audioText = '';
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
       const file = formData.get('audio') as File | null;
       const cat = formData.get('category');
       if (cat) categoryHint = String(cat);
+      const lang = formData.get('language') || formData.get('lang');
+      if (lang) languageHint = String(lang);
 
       if (!file) {
         return NextResponse.json({ error: 'Audio recording file is required.' }, { status: 400 });
@@ -84,18 +88,37 @@ export async function POST(req: NextRequest) {
       if (bytes.byteLength < 100) {
         return NextResponse.json({ error: 'Audio file too short or empty.' }, { status: 400 });
       }
+    } else {
+      const json = await req.json().catch(() => ({}));
+      if (json.category || json.sector) categoryHint = String(json.category || json.sector);
+      if (json.language || json.lang) languageHint = String(json.language || json.lang);
+      if (json.audioText || json.text) audioText = String(json.audioText || json.text);
     }
 
-    // Evaluate matching pattern based on category hint or rural indicators
-    const matched = INDIC_PATTERNS.find((p) => p.category === categoryHint) || INDIC_PATTERNS[0];
+    // Evaluate matching pattern based on language hint, category hint, or rural indicators
+    let matched = INDIC_PATTERNS.find(
+      (p) => (languageHint ? p.lang === languageHint : true) && (categoryHint ? p.category === categoryHint : true)
+    );
+
+    if (!matched && languageHint) {
+      matched = INDIC_PATTERNS.find((p) => p.lang === languageHint);
+    }
+
+    if (!matched && categoryHint) {
+      matched = INDIC_PATTERNS.find((p) => p.category === categoryHint);
+    }
+
+    if (!matched) {
+      matched = INDIC_PATTERNS[0];
+    }
 
     const result: TranscriptionResult = {
-      transcription: matched.transcription,
+      transcription: audioText || matched.transcription,
       englishTranslation: matched.translation,
-      detectedLanguage: matched.lang,
-      category: matched.category,
+      detectedLanguage: (languageHint as 'te' | 'hi' | 'mr' | 'en') || matched.lang,
+      category: (categoryHint as 'water' | 'energy' | 'irrigation' | 'roads') || matched.category,
       suggestedTags: matched.tags,
-      suggestedDescription: `${matched.translation} (Reported via Vernacular Audio in ${matched.lang.toUpperCase()})`,
+      suggestedDescription: `${matched.translation} (Reported via Vernacular Audio in ${(languageHint || matched.lang).toUpperCase()})`,
     };
 
     return NextResponse.json({
