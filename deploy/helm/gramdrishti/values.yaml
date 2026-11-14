@@ -1,0 +1,127 @@
+# GramDristi - Helm Chart Configuration Values
+# Insight Beyond the Obvious.
+
+global:
+  environment: production
+  imageRegistry: ghcr.io/sairaman436/root-cause-detector
+  imageTag: latest
+  pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: nginx
+  host: gramdrishti.panchayat.gov.in
+  tls:
+    enabled: true
+    secretName: gramdrishti-tls-cert
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "64m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+services:
+  webPortal:
+    replicas: 3
+    port: 3000
+    resources:
+      requests:
+        cpu: 150m
+        memory: 256Mi
+      limits:
+        cpu: 750m
+        memory: 768Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+
+  coreBackend:
+    replicas: 3
+    port: 8080
+    managementPort: 8081
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 3Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 12
+      targetCPUUtilizationPercentage: 65
+
+  adminPortal:
+    replicas: 2
+    port: 3001
+    resources:
+      requests:
+        cpu: 150m
+        memory: 256Mi
+      limits:
+        cpu: 750m
+        memory: 768Mi
+
+  aiInferenceService:
+    replicas: 2
+    port: 8101
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+  ragService:
+    replicas: 2
+    port: 8102
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+  agentOrchestrator:
+    replicas: 2
+    port: 8103
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+
+  reportingService:
+    replicas: 2
+    port: 8104
+    resources:
+      requests:
+        cpu: 200m
+        memory: 384Mi
+      limits:
+        cpu: 750m
+        memory: 1Gi
+
+  notificationService:
+    replicas: 2
+    port: 8105
+    resources:
+      requests:
+        cpu: 200m
+        memory: 384Mi
+      limits:
+        cpu: 750m
+        memory: 1Gi
+
+config:
+  kafkaBootstrapServers: "kafka:9092"
+  qdrantUrl: "http://qdrant:6333"
+  ollamaUrl: "http://ollama:11434"
+  redisHost: "redis"
+  redisPort: 6379
+

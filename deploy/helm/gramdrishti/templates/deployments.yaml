@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-web-portal
+  labels:
+    app.kubernetes.io/name: web-portal
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.services.webPortal.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-portal
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-portal
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: web-portal
+          image: "{{ .Values.global.imageRegistry }}/web-portal:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.services.webPortal.port }}
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          resources:
+            {{- toYaml .Values.services.webPortal.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-web-portal
+  labels:
+    app.kubernetes.io/name: web-portal
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: web-portal
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.services.webPortal.port }}
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-core-backend
+  labels:
+    app.kubernetes.io/name: core-backend
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.services.coreBackend.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: core-backend
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: core-backend
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: core-backend
+          image: "{{ .Values.global.imageRegistry }}/core-backend:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.global.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.services.coreBackend.port }}
+              name: http
+            - containerPort: {{ .Values.services.coreBackend.managementPort }}
+              name: management
+          envFrom:
+            - configMapRef:
+                name: {{ include "gramdrishti.fullname" . }}-config
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: management
+          resources:
+            {{- toYaml .Values.services.coreBackend.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-core-backend
+  labels:
+    app.kubernetes.io/name: core-backend
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: core-backend
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.services.coreBackend.port }}
+      targetPort: http
+    - name: management
+      port: {{ .Values.services.coreBackend.managementPort }}
+      targetPort: management
+

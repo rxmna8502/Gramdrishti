@@ -1,0 +1,51 @@
+{{- if .Values.ingress.enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-ingress
+  labels:
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /api/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "gramdrishti.fullname" . }}-core-backend
+                port:
+                  number: {{ .Values.services.coreBackend.port }}
+          - path: /actuator
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "gramdrishti.fullname" . }}-core-backend
+                port:
+                  number: {{ .Values.services.coreBackend.port }}
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "gramdrishti.fullname" . }}-admin-portal
+                port:
+                  number: {{ .Values.services.adminPortal.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "gramdrishti.fullname" . }}-web-portal
+                port:
+                  number: {{ .Values.services.webPortal.port }}
+{{- end }}
+

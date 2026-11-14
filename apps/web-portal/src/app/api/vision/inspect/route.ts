@@ -138,9 +138,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Base64 image data is required.' }, { status: 400 });
     }
 
-    // Call internal AI inference service with timeout
+    // Call internal AI inference service with generous timeout for cold starts
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     const inferenceResponse = await fetch(`${AI_INFERENCE_SERVICE_URL}/v1/vision/analyze`, {
       method: 'POST',

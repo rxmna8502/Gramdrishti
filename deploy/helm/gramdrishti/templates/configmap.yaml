@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gramdrishti.fullname" . }}-config
+  labels:
+    {{- include "gramdrishti.labels" . | nindent 4 }}
+data:
+  APP_ENV: {{ .Values.global.environment | quote }}
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.config.kafkaBootstrapServers | quote }}
+  QDRANT_URL: {{ .Values.config.qdrantUrl | quote }}
+  OLLAMA_URL: {{ .Values.config.ollamaUrl | quote }}
+  REDIS_HOST: {{ .Values.config.redisHost | quote }}
+  REDIS_PORT: {{ .Values.config.redisPort | quote }}
+  CORE_BACKEND_PORT: "8080"
+  CORE_BACKEND_MANAGEMENT_PORT: "8081"
+
