@@ -3,6 +3,7 @@ import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { GET as getStatus } from '../src/app/api/status/route';
+import { GET as getStream } from '../src/app/api/status/stream/route';
 import { POST as postAudit } from '../src/app/api/audit/route';
 import AdminPortalPage from '../src/app/page';
 
@@ -57,6 +58,25 @@ describe('Admin Operations Command Center', () => {
       expect(body.summary.operationalStatus).toBe('100% OPERATIONAL');
       expect(Array.isArray(body.checks)).toBe(true);
       expect(body.checks.length).toBeGreaterThan(0);
+    });
+
+    it('GET /api/status/stream proxies backend Server-Sent Events', async () => {
+      const mockStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('event: connection.established\ndata: {"status":"CONNECTED"}\n\n'));
+          controller.close();
+        },
+      });
+
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        body: mockStream,
+        headers: new Headers({ 'Content-Type': 'text/event-stream' }),
+      });
+      global.fetch = mockFetch as unknown as typeof fetch;
+
+      const res = await getStream(new Request('http://localhost:3001/api/status/stream') as any);
+      expect(res.headers.get('Content-Type')).toBe('text/event-stream');
     });
   });
 

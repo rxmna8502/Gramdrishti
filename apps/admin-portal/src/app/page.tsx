@@ -72,11 +72,24 @@ interface AuditReport {
   }>;
 }
 
+interface LiveFeedEvent {
+  id: string;
+  type: 'GRIEVANCE' | 'DISPATCH' | 'WORK_ORDER' | 'SYSTEM' | 'HEARTBEAT';
+  timestamp: string;
+  title: string;
+  subtitle: string;
+}
+
 export default function AdminPortalPage() {
-  const [activeTab, setActiveTab] = useState<'fleet' | 'grievances' | 'ai' | 'audit'>('fleet');
+  const [activeTab, setActiveTab] = useState<'fleet' | 'grievances' | 'live' | 'ai' | 'audit'>('fleet');
   const [data, setData] = useState<PlatformStatusData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Real-Time SSE Telemetry State
+  const [sseStatus, setSseStatus] = useState<'CONNECTED' | 'CONNECTING' | 'DISCONNECTED'>('CONNECTING');
+  const [liveEvents, setLiveEvents] = useState<LiveFeedEvent[]>([]);
+  const [lastHeartbeat, setLastHeartbeat] = useState<string | null>(null);
 
   // Diagnostic Audit State
   const [auditReport, setAuditReport] = useState<AuditReport | null>(null);
@@ -121,6 +134,173 @@ export default function AdminPortalPage() {
     }, 15000);
     return () => clearInterval(interval);
   }, [fetchStatus]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('EventSource' in window)) {
+      setSseStatus('DISCONNECTED');
+      return;
+    }
+
+    let eventSource: EventSource | null = null;
+    let retryTimeout: NodeJS.Timeout | null = null;
+
+    const connectSSE = () => {
+      setSseStatus('CONNECTING');
+      try {
+        eventSource = new EventSource('/api/status/stream');
+
+        eventSource.onopen = () => {
+          setSseStatus('CONNECTED');
+        };
+
+        eventSource.onerror = () => {
+          setSseStatus('DISCONNECTED');
+          if (eventSource) {
+            eventSource.close();
+          }
+          retryTimeout = setTimeout(connectSSE, 6000);
+        };
+
+        eventSource.addEventListener('connection.established', (e: MessageEvent) => {
+          try {
+            const payload = JSON.parse(e.data);
+            setLiveEvents((prev) => [
+              {
+                id: payload.id || `conn-${Date.now()}`,
+                type: 'SYSTEM',
+                timestamp: new Date().toLocaleTimeString(),
+                title: 'Telemetry Stream Connected',
+                subtitle: `Active Subscribers: ${payload.data?.activeSubscribers ?? 1}`,
+              },
+              ...prev.slice(0, 24),
+            ]);
+          } catch {}
+        });
+
+        eventSource.addEventListener('telemetry.heartbeat', (e: MessageEvent) => {
+          try {
+            setLastHeartbeat(new Date().toLocaleTimeString());
+          } catch {}
+        });
+
+        eventSource.addEventListener('grievance.created', (e: MessageEvent) => {
+          try {
+            const payload = JSON.parse(e.data);
+            const d = payload.data || {};
+            setLiveEvents((prev) => [
+              {
+                id: payload.id || `grv-${Date.now()}`,
+                type: 'GRIEVANCE',
+                timestamp: new Date().toLocaleTimeString(),
+                title: `Grievance #${d.ticketId || 'N/A'} Reported`,
+                subtitle: `${d.citizenName || 'Citizen'} (${d.village || 'Village'}) - ${d.infraTitle || d.category || 'Asset'}`,
+              },
+              ...prev.slice(0, 24),
+            ]);
+
+            setData((curr) => {
+              if (!curr) return curr;
+              const newEntry = {
+                id: d.id || `g-${Date.now()}`,
+                ticketId: d.ticketId || 'TKT-LIVE',
+                citizenName: d.citizenName || 'Citizen',
+                citizenPhone: d.citizenPhone || '',
+                village: d.village || 'Village',
+                ward: d.ward || 'Ward 01',
+                category: d.category || 'water',
+                priority: 'High',
+                status: d.status || 'SUBMITTED',
+                scheme: d.category === 'water' ? 'Jal Jeevan Mission (JJM)' : 'Gram Panchayat Fund',
+                createdAt: new Date().toISOString(),
+              };
+              return {
+                ...curr,
+                kpis: {
+                  ...curr.kpis,
+                  totalGrievances: curr.kpis.totalGrievances + 1,
+                },
+                grievancesSample: [newEntry, ...curr.grievancesSample.slice(0, 9)],
+              };
+            });
+          } catch {}
+        });
+
+        eventSource.addEventListener('grievance.dispatched', (e: MessageEvent) => {
+          try {
+            const payload = JSON.parse(e.data);
+            const d = payload.data || {};
+            setLiveEvents((prev) => [
+              {
+                id: payload.id || `dsp-${Date.now()}`,
+                type: 'DISPATCH',
+                timestamp: new Date().toLocaleTimeString(),
+                title: `Lineman Dispatched #${d.ticketId || 'N/A'}`,
+                subtitle: `${d.linemanName || 'Field Technician'} assigned. ETA: ${d.etaHours || 3}h`,
+              },
+              ...prev.slice(0, 24),
+            ]);
+
+            setData((curr) => {
+              if (!curr) return curr;
+              return {
+                ...curr,
+                grievancesSample: curr.grievancesSample.map((g) =>
+                  g.ticketId === d.ticketId
+                    ? {
+                        ...g,
+                        status: 'IN_PROGRESS',
+                        assignedLineman: {
+                          name: d.linemanName || 'Field Technician',
+                          phone: d.linemanPhone || '',
+                        },
+                        linemanEtaHours: d.etaHours,
+                      }
+                    : g
+                ),
+              };
+            });
+          } catch {}
+        });
+
+        eventSource.addEventListener('workorder.created', (e: MessageEvent) => {
+          try {
+            const payload = JSON.parse(e.data);
+            const d = payload.data || {};
+            setLiveEvents((prev) => [
+              {
+                id: payload.id || `wo-${Date.now()}`,
+                type: 'WORK_ORDER',
+                timestamp: new Date().toLocaleTimeString(),
+                title: `Work Order Approved #${d.orderId || 'N/A'}`,
+                subtitle: `Contractor: ${d.contractor || 'Panchayat Cell'} | Budget: INR ${d.budget || '14,200'}`,
+              },
+              ...prev.slice(0, 24),
+            ]);
+
+            setData((curr) => {
+              if (!curr) return curr;
+              return {
+                ...curr,
+                kpis: {
+                  ...curr.kpis,
+                  totalWorkOrders: curr.kpis.totalWorkOrders + 1,
+                },
+              };
+            });
+          } catch {}
+        });
+      } catch {
+        setSseStatus('DISCONNECTED');
+      }
+    };
+
+    connectSSE();
+
+    return () => {
+      if (eventSource) eventSource.close();
+      if (retryTimeout) clearTimeout(retryTimeout);
+    };
+  }, []);
 
   return (
     <div
@@ -210,6 +390,31 @@ export default function AdminPortalPage() {
               }}
             />
             <span>{data?.status === 'HEALTHY' ? '100% OPERATIONAL' : 'DEGRADED'}</span>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: sseStatus === 'CONNECTED' ? '#f0fdf4' : sseStatus === 'CONNECTING' ? '#fefce8' : '#fef2f2',
+              color: sseStatus === 'CONNECTED' ? '#166534' : sseStatus === 'CONNECTING' ? '#854d0e' : '#991b1b',
+              border: `1px solid ${sseStatus === 'CONNECTED' ? '#bbf7d0' : sseStatus === 'CONNECTING' ? '#fef08a' : '#fecaca'}`,
+              borderRadius: 20,
+              padding: '6px 14px',
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: sseStatus === 'CONNECTED' ? '#22c55e' : sseStatus === 'CONNECTING' ? '#eab308' : '#ef4444',
+              }}
+            />
+            <span>{sseStatus === 'CONNECTED' ? `SSE LIVE (${liveEvents.length})` : sseStatus === 'CONNECTING' ? 'CONNECTING SSE...' : 'SSE OFFLINE'}</span>
           </div>
 
           <button
@@ -401,6 +606,33 @@ export default function AdminPortalPage() {
             }}
           >
             PostgreSQL Grievances & Work Orders
+          </button>
+
+          <button
+            onClick={() => setActiveTab('live')}
+            style={{
+              padding: '10px 18px',
+              background: 'none',
+              border: 'none',
+              borderBottom: activeTab === 'live' ? '3px solid #166534' : '3px solid transparent',
+              color: activeTab === 'live' ? '#166534' : '#64748b',
+              fontWeight: 700,
+              fontSize: 14,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: sseStatus === 'CONNECTED' ? '#22c55e' : '#eab308',
+              }}
+            />
+            <span>Live Telemetry Stream ({liveEvents.length})</span>
           </button>
 
           <button
@@ -611,6 +843,208 @@ export default function AdminPortalPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Tab: Real-Time SSE Stream */}
+        {activeTab === 'live' && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              borderRadius: 12,
+              padding: 24,
+              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                marginBottom: 20,
+                borderBottom: '1px solid #f1f5f9',
+                paddingBottom: 16,
+              }}
+            >
+              <div>
+                <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px 0', color: '#0f172a' }}>
+                  Live Civic & Telemetry Push Stream
+                </h2>
+                <div style={{ fontSize: 13, color: '#64748b' }}>
+                  Continuous Server-Sent Events (SSE) from Spring Boot backend. Automatically pushes new citizen grievances,
+                  lineman field assignments, work order approvals, and system heartbeats without client polling.
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  onClick={() => setLiveEvents([])}
+                  style={{
+                    background: '#f8fafc',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: 6,
+                    padding: '6px 12px',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: '#475569',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Clear Buffer
+                </button>
+              </div>
+            </div>
+
+            {/* Stream Status Info Cards */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: 16,
+                marginBottom: 24,
+              }}
+            >
+              <div
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 8,
+                  padding: '12px 16px',
+                }}
+              >
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                  Connection State
+                </div>
+                <div
+                  style={{
+                    fontSize: 16,
+                    fontWeight: 800,
+                    marginTop: 4,
+                    color: sseStatus === 'CONNECTED' ? '#166534' : '#b45309',
+                  }}
+                >
+                  {sseStatus === 'CONNECTED' ? 'ACTIVE & STREAMING' : sseStatus}
+                </div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>Protocol: HTTP text/event-stream</div>
+              </div>
+
+              <div
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 8,
+                  padding: '12px 16px',
+                }}
+              >
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                  Events Captured
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 800, marginTop: 4, color: '#0f172a' }}>
+                  {liveEvents.length} events
+                </div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>In-memory circular window: 25</div>
+              </div>
+
+              <div
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 8,
+                  padding: '12px 16px',
+                }}
+              >
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                  Last Engine Heartbeat
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 800, marginTop: 4, color: '#0f172a' }}>
+                  {lastHeartbeat || 'Awaiting pulse...'}
+                </div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>Interval: 15s keep-alive</div>
+              </div>
+            </div>
+
+            {/* Live Feed Event List */}
+            {liveEvents.length === 0 ? (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '40px 20px',
+                  background: '#f8fafc',
+                  borderRadius: 8,
+                  border: '1px dashed #cbd5e1',
+                  color: '#64748b',
+                  fontSize: 14,
+                }}
+              >
+                Waiting for platform events. Submit a grievance on the web portal or dispatch a lineman to view live telemetry.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {liveEvents.map((evt) => (
+                  <div
+                    key={evt.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '12px 16px',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: 8,
+                      borderLeft: `4px solid ${
+                        evt.type === 'GRIEVANCE'
+                          ? '#0284c7'
+                          : evt.type === 'DISPATCH'
+                          ? '#7c3aed'
+                          : evt.type === 'WORK_ORDER'
+                          ? '#16a34a'
+                          : '#64748b'
+                      }`,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 800,
+                          padding: '3px 8px',
+                          borderRadius: 4,
+                          textTransform: 'uppercase',
+                          background:
+                            evt.type === 'GRIEVANCE'
+                              ? '#e0f2fe'
+                              : evt.type === 'DISPATCH'
+                              ? '#ede9fe'
+                              : evt.type === 'WORK_ORDER'
+                              ? '#dcfce7'
+                              : '#f1f5f9',
+                          color:
+                            evt.type === 'GRIEVANCE'
+                              ? '#0369a1'
+                              : evt.type === 'DISPATCH'
+                              ? '#6d28d9'
+                              : evt.type === 'WORK_ORDER'
+                              ? '#15803d'
+                              : '#475569',
+                        }}
+                      >
+                        {evt.type}
+                      </span>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{evt.title}</div>
+                        <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{evt.subtitle}</div>
+                      </div>
+                    </div>
+
+                    <div style={{ textAlign: 'right', fontSize: 11, color: '#94a3b8' }}>
+                      <div>{evt.timestamp}</div>
+                      <div style={{ fontFamily: 'monospace', fontSize: 10, marginTop: 2 }}>ID: {evt.id.substring(0, 8)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

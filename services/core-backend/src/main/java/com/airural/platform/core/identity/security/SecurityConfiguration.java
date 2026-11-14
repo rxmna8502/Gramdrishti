@@ -69,7 +69,9 @@ public class SecurityConfiguration {
                                 "/api/v1/grievances",
                                 "/api/v1/grievances/**",
                                 "/api/v1/work-orders",
-                                "/api/v1/work-orders/**")
+                                "/api/v1/work-orders/**",
+                                "/api/v1/telemetry/**",
+                                "/api/v1/events/stream")
                         .permitAll()
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/users/me")
                         .authenticated()

@@ -6,6 +6,7 @@
 package com.airural.platform.core.grievance.application;
 
 import com.airural.platform.core.events.application.OutboxService;
+import com.airural.platform.core.events.infrastructure.SseBroadcaster;
 import com.airural.platform.core.grievance.domain.GrievanceEntity;
 import com.airural.platform.core.grievance.domain.LinemanEntity;
 import com.airural.platform.core.grievance.domain.WorkOrderEntity;
@@ -31,17 +32,20 @@ public class GrievanceManagementService {
     private final WorkOrderRepository workOrderRepository;
     private final LinemanRepository linemanRepository;
     private final OutboxService outboxService;
+    private final SseBroadcaster sseBroadcaster;
     private final SecureRandom random = new SecureRandom();
 
     public GrievanceManagementService(
             GrievanceRepository grievanceRepository,
             WorkOrderRepository workOrderRepository,
             LinemanRepository linemanRepository,
-            OutboxService outboxService) {
+            OutboxService outboxService,
+            SseBroadcaster sseBroadcaster) {
         this.grievanceRepository = grievanceRepository;
         this.workOrderRepository = workOrderRepository;
         this.linemanRepository = linemanRepository;
         this.outboxService = outboxService;
+        this.sseBroadcaster = sseBroadcaster;
     }
 
     @Transactional
@@ -132,6 +136,7 @@ public class GrievanceManagementService {
                 null,
                 eventPayload
         );
+        sseBroadcaster.broadcast("grievance.created", eventPayload);
 
         return GrievanceResponse.fromEntity(saved);
     }
@@ -216,6 +221,7 @@ public class GrievanceManagementService {
                 null,
                 eventPayload
         );
+        sseBroadcaster.broadcast("grievance.dispatched", eventPayload);
 
         return GrievanceResponse.fromEntity(updated);
     }
@@ -295,6 +301,7 @@ public class GrievanceManagementService {
                 null,
                 eventPayload
         );
+        sseBroadcaster.broadcast("workorder.created", eventPayload);
 
         return WorkOrderResponse.fromEntity(savedOrder);
     }

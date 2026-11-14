@@ -1,4 +1,4 @@
-# GramDristi - Comprehensive Platform Diagnostic & Health Audit
+﻿# GramDristi - Comprehensive Platform Diagnostic & Health Audit
 # Tagline: Insight Beyond the Obvious.
 # Purpose: Deep automated health audit validating infrastructure, relational data,
 # event streaming, vector retrieval, sovereign neural inference, and edge APIs.
@@ -149,6 +149,21 @@ try {
 } catch {
     $sw.Stop()
     Add-AuditResult -Subsystem "Notifications" -Component "Notification Gateway" -Status "WARN" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Mailpit gateway query: $_"
+}
+
+# 7. Real-Time Telemetry Stream Broadcaster
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+try {
+    $telem = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/telemetry/subscribers" -Method Get -TimeoutSec $TimeoutSeconds
+    $sw.Stop()
+    if ($telem.success -eq $true) {
+        Add-AuditResult -Subsystem "Event Streaming" -Component "SSE Broadcaster" -Status "PASS" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Server-Sent Events engine active (Subscribers: $($telem.data.activeSubscribers), Mode: $($telem.data.mode))"
+    } else {
+        Add-AuditResult -Subsystem "Event Streaming" -Component "SSE Broadcaster" -Status "WARN" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Telemetry subscribers returned success=false"
+    }
+} catch {
+    $sw.Stop()
+    Add-AuditResult -Subsystem "Event Streaming" -Component "SSE Broadcaster" -Status "FAIL" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Telemetry broadcaster unreachable: $_"
 }
 
 Write-Host ""
