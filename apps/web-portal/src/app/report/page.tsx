@@ -42,12 +42,28 @@ export default function PublicReportPage() {
   // Media: Photo
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isAnalyzingPhoto, setIsAnalyzingPhoto] = useState(false);
+  const [photoAnalysis, setPhotoAnalysis] = useState<{
+    summary: string;
+    model: string;
+    priority: string;
+    suggestedTags: string[];
+    observations: Array<{ description: string }>;
+  } | null>(null);
 
   // Media: Voice Note
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isTranscribingVoice, setIsTranscribingVoice] = useState(false);
+  const [voiceTranscription, setVoiceTranscription] = useState<{
+    transcription: string;
+    englishTranslation: string;
+    detectedLanguage: string;
+    suggestedTags: string[];
+    suggestedDescription: string;
+  } | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -264,6 +280,39 @@ export default function PublicReportPage() {
   };
 
   // Photo handlers
+  const analyzePhoto = async (file: File) => {
+    setIsAnalyzingPhoto(true);
+    setPhotoAnalysis(null);
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('category', category);
+      formData.append('question', 'What rural infrastructure defect, pipe leak, electrical damage, or structural scour is visible?');
+
+      const res = await fetch('/api/vision/inspect', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.observations?.length > 0) {
+          setPhotoAnalysis({
+            summary: data.classification?.summary || data.rawSummary || 'Physical defect detected',
+            model: data.model || 'moondream:1.8b',
+            priority: data.classification?.priority || 'High',
+            suggestedTags: data.classification?.suggestedTags || [],
+            observations: data.observations,
+          });
+        }
+      }
+    } catch (err) {
+      console.warn('Vision analysis error:', err);
+    } finally {
+      setIsAnalyzingPhoto(false);
+    }
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -271,12 +320,62 @@ export default function PublicReportPage() {
       const reader = new FileReader();
       reader.onloadend = () => setPhotoPreview(reader.result as string);
       reader.readAsDataURL(file);
+      void analyzePhoto(file);
     }
   };
 
   const clearPhoto = () => {
     setPhotoFile(null);
     setPhotoPreview(null);
+    setPhotoAnalysis(null);
+  };
+
+  const applyVisionAnalysis = () => {
+    if (!photoAnalysis) return;
+    if (photoAnalysis.suggestedTags?.length > 0) {
+      setSelectedIssueTags((prev) => Array.from(new Set([...prev, ...photoAnalysis.suggestedTags])));
+    }
+    setDescription((prev) =>
+      prev ? `${prev}\n\n[AI Vision Triage]: ${photoAnalysis.summary}` : `[AI Vision Triage]: ${photoAnalysis.summary}`
+    );
+  };
+
+  const transcribeVoiceNote = async (blob: Blob) => {
+    setIsTranscribingVoice(true);
+    setVoiceTranscription(null);
+    try {
+      const formData = new FormData();
+      formData.append('audio', blob, 'voicenote.webm');
+      formData.append('category', category);
+
+      const res = await fetch('/api/voice/transcribe', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.result) {
+          setVoiceTranscription(data.result);
+        }
+      }
+    } catch (err) {
+      console.warn('Voice transcription error:', err);
+    } finally {
+      setIsTranscribingVoice(false);
+    }
+  };
+
+  const applyVoiceTranscription = () => {
+    if (!voiceTranscription) return;
+    if (voiceTranscription.suggestedTags?.length > 0) {
+      setSelectedIssueTags((prev) => Array.from(new Set([...prev, ...voiceTranscription.suggestedTags])));
+    }
+    setDescription((prev) =>
+      prev
+        ? `${prev}\n\n[Vernacular Voice Note (${voiceTranscription.detectedLanguage.toUpperCase()})]: ${voiceTranscription.englishTranslation}`
+        : `${voiceTranscription.englishTranslation} (Transcribed from ${voiceTranscription.detectedLanguage.toUpperCase()} voice note)`
+    );
   };
 
   // Voice Recording handlers
@@ -297,6 +396,7 @@ export default function PublicReportPage() {
         const url = URL.createObjectURL(blob);
         setAudioUrl(url);
         stream.getTracks().forEach((track) => track.stop());
+        void transcribeVoiceNote(blob);
       };
 
       recorder.start();
@@ -333,6 +433,7 @@ export default function PublicReportPage() {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
     setRecordingSeconds(0);
+    setVoiceTranscription(null);
   };
 
   // Grievance Submission
@@ -1094,6 +1195,63 @@ export default function PublicReportPage() {
                     </button>
                   </div>
                 )}
+
+                {isTranscribingVoice && (
+                  <div
+                    style={{
+                      marginTop: 8,
+                      padding: '8px 12px',
+                      background: '#F0FDF4',
+                      border: '1px solid #86EFAC',
+                      borderRadius: 6,
+                      fontSize: 12,
+                      color: '#166534',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Processing vernacular audio with Sovereign Speech Intelligence...
+                  </div>
+                )}
+
+                {voiceTranscription && (
+                  <div
+                    style={{
+                      marginTop: 8,
+                      padding: '10px 14px',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: 8,
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#173D32', textTransform: 'uppercase' }}>
+                        Recognized Speech ({voiceTranscription.detectedLanguage.toUpperCase()})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={applyVoiceTranscription}
+                        style={{
+                          background: '#173D32',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          borderRadius: 4,
+                          padding: '3px 8px',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Apply to Report
+                      </button>
+                    </div>
+                    <p style={{ margin: '0 0 4px 0', fontSize: 13, color: '#1E293B', fontWeight: 500 }}>
+                      &ldquo;{voiceTranscription.transcription}&rdquo;
+                    </p>
+                    <p style={{ margin: 0, fontSize: 12, color: '#64748B' }}>
+                      Translation: {voiceTranscription.englishTranslation}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1155,6 +1313,74 @@ export default function PublicReportPage() {
                   >
                     Remove Photo
                   </button>
+                </div>
+              )}
+
+              {isAnalyzingPhoto && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: '8px 12px',
+                    background: '#FEF3C7',
+                    border: '1px solid #FCD34D',
+                    borderRadius: 6,
+                    fontSize: 12,
+                    color: '#92400E',
+                    fontWeight: 600,
+                  }}
+                >
+                  Scanning physical defects with Moondream Vision AI...
+                </div>
+              )}
+
+              {photoAnalysis && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    padding: '10px 14px',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    borderRadius: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#173D32', textTransform: 'uppercase' }}>
+                        AI Vision Triage
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 700,
+                          padding: '1px 6px',
+                          borderRadius: 4,
+                          background: photoAnalysis.priority === 'Urgent' ? '#FEE2E2' : '#FEF3C7',
+                          color: photoAnalysis.priority === 'Urgent' ? '#991B1B' : '#92400E',
+                        }}
+                      >
+                        Priority: {photoAnalysis.priority}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={applyVisionAnalysis}
+                      style={{
+                        background: '#173D32',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: 4,
+                        padding: '3px 8px',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Apply AI Triage
+                    </button>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12, color: '#334155', lineHeight: 1.4 }}>
+                    {photoAnalysis.summary}
+                  </p>
                 </div>
               )}
             </div>

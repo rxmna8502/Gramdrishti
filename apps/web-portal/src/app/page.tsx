@@ -22,6 +22,7 @@ import { AssetQrModal } from './components/asset-qr-modal';
 import { OfficerGrievanceFeed } from './components/officer-grievance-feed';
 import { RuralGisMap } from './components/rural-gis-map';
 import { KnowledgeRagCenter } from './components/knowledge-rag-center';
+import { GrievanceWorkOrderCenter } from './components/grievance-work-order-center';
 import { useTranslation } from './i18n/context';
 import {
   AiAnalysisView,
@@ -2759,7 +2760,10 @@ export default function WebPortalSprintOnePage({
             {fieldIntelligenceTab === 'swarm' ? (
               <MiroFishSwarmSimulation />
             ) : fieldIntelligenceTab === 'grievances' ? (
-              <OfficerGrievanceFeed />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                <GrievanceWorkOrderCenter />
+                <OfficerGrievanceFeed />
+              </div>
             ) : fieldIntelligenceTab === 'gis' ? (
               <RuralGisMap height={540} />
             ) : (
