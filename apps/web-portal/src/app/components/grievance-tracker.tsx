@@ -188,12 +188,71 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
     lookupTicket(query);
   }, [initialTicketId]);
 
-  const lookupTicket = (term: string) => {
+  const lookupTicket = async (term: string) => {
     setSearchError(null);
     const clean = term.trim().toUpperCase();
     if (!clean) return;
 
-    // Check direct ticket ID
+    // Check live Spring Boot backend first
+    const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+    try {
+      const res = await fetch(`${backendUrl}/api/v1/grievances/${clean}`);
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload?.data) {
+          const d = payload.data;
+          const mapped: GrievanceRecord = {
+            ticketId: d.ticketId,
+            assetId: d.assetTag,
+            category: d.category || 'water',
+            categoryLabel: d.infraTitle || 'Infrastructure Asset',
+            village: d.village,
+            district: d.district,
+            complainantName: d.citizenName,
+            complainantPhone: d.citizenPhone,
+            lodgedAt: d.createdAt ? new Date(d.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recorded recently',
+            stage: (d.stage as 1 | 2 | 3 | 4 | 5) || 1,
+            statusLabel: d.status === 'dispatched'
+              ? 'Lineman Dispatched to Site'
+              : d.status === 'work_order_issued'
+              ? 'Work Order Approved & Materials Dispatched'
+              : d.status === 'resolved'
+              ? 'Work Complete & Citizen Verified'
+              : 'Grievance Registered & Under Review',
+            issueDescription: d.description,
+            aiDiagnosis: {
+              rootCause: d.aiRootCause || 'Phase unbalance on agricultural feeder.',
+              affectedPopulation: d.affectedPopulation || 200,
+              recommendedScheme: d.recommendedScheme || d.scheme,
+              priority: (d.priority as 'Normal' | 'High' | 'Emergency') || 'Normal',
+            },
+            fieldCrew: d.assignedLineman ? {
+              name: d.assignedLineman.name,
+              role: d.assignedLineman.role,
+              phone: d.assignedLineman.phone,
+              dispatchedAt: d.linemanAssignedAt ? new Date(d.linemanAssignedAt).toLocaleTimeString() : 'In Progress',
+              etaHours: d.linemanEtaHours || 3,
+            } : undefined,
+            workOrder: d.stage >= 4 ? {
+              orderId: `GP-PIP-2026-${d.ticketId.slice(-3)}`,
+              budget: 14200,
+              approvedBy: 'Panchayat Secretary',
+              approvedAt: 'Today',
+            } : undefined,
+            coordinates: {
+              lat: Number(d.latitude) || 18.52043,
+              lng: Number(d.longitude) || 73.85674,
+            },
+          };
+          setActiveTicket(mapped);
+          return;
+        }
+      }
+    } catch {
+      // Backend offline fallback
+    }
+
+    // Check direct ticket ID in sample cache
     if (SAMPLE_GRIEVANCES[clean]) {
       setActiveTicket(SAMPLE_GRIEVANCES[clean]);
       return;

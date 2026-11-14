@@ -146,6 +146,48 @@ export function OfficerGrievanceFeed() {
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [audioProgress, setAudioProgress] = useState(0);
 
+  // Fetch live grievances from PostgreSQL core-backend on mount
+  React.useEffect(() => {
+    const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+    fetch(`${backendUrl}/api/v1/grievances?size=50`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (payload?.data?.content && Array.isArray(payload.data.content) && payload.data.content.length > 0) {
+          const liveList: OfficerGrievance[] = payload.data.content.map((d: any) => ({
+            id: d.ticketId,
+            citizenName: d.citizenName,
+            citizenPhone: d.citizenPhone,
+            village: d.village,
+            ward: d.ward || 'Ward 01',
+            category: (d.category as any) || 'water',
+            assetTag: d.assetTag,
+            infraTitle: d.infraTitle,
+            scheme: d.scheme,
+            description: d.description,
+            submittedAt: d.createdAt ? new Date(d.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recently',
+            status: (d.status as any) || 'pending',
+            priority: (d.priority as any) || 'Normal',
+            aiRootCause: d.aiRootCause || 'Under inspection.',
+            affectedPopulation: d.affectedPopulation || 150,
+            hasAudio: Boolean(d.voiceUrl),
+            assignedLineman: d.assignedLineman ? {
+              name: d.assignedLineman.name,
+              phone: d.assignedLineman.phone,
+              etaHours: d.linemanEtaHours || 3,
+            } : undefined,
+            workOrderId: d.stage >= 4 ? `GP-PIP-2026-${d.ticketId.slice(-3)}` : undefined,
+            workOrderBudget: 14200,
+            lastSmsSent: d.lastSmsSent,
+          }));
+          setGrievances(liveList);
+          setSelectedGrievance(liveList[0]);
+        }
+      })
+      .catch(() => {
+        // Keep initial mock list on connection failure
+      });
+  }, []);
+
   // Work Order Modal State
   const [workOrderModalOpen, setWorkOrderModalOpen] = useState(false);
   const [currentWorkOrderData, setCurrentWorkOrderData] = useState<WorkOrderData | null>(null);
@@ -221,6 +263,23 @@ export function OfficerGrievanceFeed() {
       // Fallback intent
     }
 
+    // Sync dispatch to Spring Boot backend
+    try {
+      const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+      await fetch(`${backendUrl}/api/v1/grievances/${grievance.id}/dispatch`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          linemanName: updatedLineman.name,
+          linemanPhone: updatedLineman.phone,
+          etaHours: 2,
+          smsMessage: smsText,
+        }),
+      });
+    } catch {
+      // Offline fallback
+    }
+
     setGrievances((prev) =>
       prev.map((g) =>
         g.id === grievance.id
@@ -276,6 +335,25 @@ export function OfficerGrievanceFeed() {
       ],
       totalBudget: grievance.workOrderBudget || 14200,
     };
+
+    // Persist work order to Spring Boot backend
+    try {
+      const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+      fetch(`${backendUrl}/api/v1/work-orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId: grievance.id,
+          approvedBy: 'K. Venkateshwar Rao (Panchayat Secretary)',
+          totalBudget: grievance.workOrderBudget || 14200,
+          assignedContractor: grievance.assignedLineman?.name || 'Gram Panchayat Engineering Department',
+          contractorPhone: grievance.assignedLineman?.phone || '+91 94401 23456',
+          slaHours: grievance.priority === 'Emergency' ? 24 : 48,
+        }),
+      }).catch(() => {});
+    } catch {
+      // Offline fallback
+    }
 
     setCurrentWorkOrderData(orderData);
     setWorkOrderModalOpen(true);
@@ -750,3 +828,4 @@ export function OfficerGrievanceFeed() {
     </div>
   );
 }
+
