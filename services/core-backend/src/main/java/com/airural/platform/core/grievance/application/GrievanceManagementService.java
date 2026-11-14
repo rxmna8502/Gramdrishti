@@ -5,6 +5,7 @@
  */
 package com.airural.platform.core.grievance.application;
 
+import com.airural.platform.core.events.application.OutboxService;
 import com.airural.platform.core.grievance.domain.GrievanceEntity;
 import com.airural.platform.core.grievance.domain.LinemanEntity;
 import com.airural.platform.core.grievance.domain.WorkOrderEntity;
@@ -12,9 +13,11 @@ import com.airural.platform.core.grievance.infrastructure.GrievanceRepository;
 import com.airural.platform.core.grievance.infrastructure.LinemanRepository;
 import com.airural.platform.core.grievance.infrastructure.WorkOrderRepository;
 import com.airural.platform.core.grievance.web.dto.GrievanceDtos.*;
+import com.airural.platform.shared.events.EventTopic;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -27,15 +30,18 @@ public class GrievanceManagementService {
     private final GrievanceRepository grievanceRepository;
     private final WorkOrderRepository workOrderRepository;
     private final LinemanRepository linemanRepository;
+    private final OutboxService outboxService;
     private final SecureRandom random = new SecureRandom();
 
     public GrievanceManagementService(
             GrievanceRepository grievanceRepository,
             WorkOrderRepository workOrderRepository,
-            LinemanRepository linemanRepository) {
+            LinemanRepository linemanRepository,
+            OutboxService outboxService) {
         this.grievanceRepository = grievanceRepository;
         this.workOrderRepository = workOrderRepository;
         this.linemanRepository = linemanRepository;
+        this.outboxService = outboxService;
     }
 
     @Transactional
@@ -106,6 +112,27 @@ public class GrievanceManagementService {
         );
 
         GrievanceEntity saved = grievanceRepository.save(entity);
+
+        Map<String, Object> eventPayload = Map.of(
+                "ticketId", saved.getTicketId(),
+                "citizenName", saved.getCitizenName(),
+                "citizenPhone", saved.getCitizenPhone(),
+                "village", saved.getVillage(),
+                "ward", saved.getWard() != null ? saved.getWard() : "Ward 01",
+                "category", saved.getCategory(),
+                "infraTitle", saved.getInfraTitle(),
+                "status", saved.getStatus(),
+                "smsMessage", "GramDristi Alert: Dear " + saved.getCitizenName() + ", your grievance #" + saved.getTicketId() + " regarding " + saved.getInfraTitle() + " in " + saved.getVillage() + " has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=" + saved.getTicketId()
+        );
+        outboxService.enqueue(
+                EventTopic.NOTIFICATION_CREATED,
+                "Grievance",
+                saved.getId(),
+                null,
+                null,
+                eventPayload
+        );
+
         return GrievanceResponse.fromEntity(saved);
     }
 
@@ -170,6 +197,26 @@ public class GrievanceManagementService {
 
         grievance.dispatchLineman(lineman, eta, smsConfirmation);
         GrievanceEntity updated = grievanceRepository.save(grievance);
+
+        Map<String, Object> eventPayload = Map.of(
+                "ticketId", updated.getTicketId(),
+                "citizenName", updated.getCitizenName(),
+                "citizenPhone", updated.getCitizenPhone(),
+                "linemanName", lineman != null ? lineman.getName() : "Field Technician",
+                "linemanPhone", lineman != null ? lineman.getPhone() : "",
+                "etaHours", eta,
+                "status", updated.getStatus(),
+                "smsMessage", smsConfirmation
+        );
+        outboxService.enqueue(
+                EventTopic.NOTIFICATION_CREATED,
+                "Grievance",
+                updated.getId(),
+                null,
+                null,
+                eventPayload
+        );
+
         return GrievanceResponse.fromEntity(updated);
     }
 
@@ -229,6 +276,25 @@ public class GrievanceManagementService {
 
         grievance.advanceToWorkOrder();
         grievanceRepository.save(grievance);
+
+        Map<String, Object> eventPayload = Map.of(
+                "orderId", savedOrder.getOrderId(),
+                "ticketId", grievance.getTicketId(),
+                "citizenPhone", grievance.getCitizenPhone(),
+                "citizenName", grievance.getCitizenName(),
+                "contractor", savedOrder.getAssignedContractor(),
+                "contractorPhone", savedOrder.getContractorPhone(),
+                "budget", savedOrder.getTotalBudget().toPlainString(),
+                "smsMessage", "GramDristi Work Order #" + savedOrder.getOrderId() + " approved for ticket #" + grievance.getTicketId() + ". Assigned: " + savedOrder.getAssignedContractor() + " (" + savedOrder.getContractorPhone() + ")."
+        );
+        outboxService.enqueue(
+                EventTopic.NOTIFICATION_CREATED,
+                "WorkOrder",
+                savedOrder.getId(),
+                null,
+                null,
+                eventPayload
+        );
 
         return WorkOrderResponse.fromEntity(savedOrder);
     }

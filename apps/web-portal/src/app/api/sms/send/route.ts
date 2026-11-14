@@ -28,11 +28,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const targetGateway =
+    const rawGateway =
       gatewayUrl ||
       process.env.MOBILE_SMS_GATEWAY_URL ||
       req.headers.get('x-mobile-gateway-url') ||
       null;
+
+    const isLoopback = rawGateway && (
+      rawGateway.includes('/api/sms') ||
+      rawGateway.includes('web-portal:3000') ||
+      rawGateway.includes('localhost:3000/api')
+    );
+
+    const targetGateway = isLoopback ? null : rawGateway;
 
     const encodedText = encodeURIComponent(text);
     const smsIntentUri = `sms:+91${cleanPhone}?body=${encodedText}`;

@@ -20,13 +20,19 @@ public class EventProcessingService {
     private static final Logger log = LoggerFactory.getLogger(EventProcessingService.class);
     private final EventProcessingLogRepository processingLogRepository;
     private final AnalyticsIngestionService analyticsIngestionService;
+    private final NotificationDispatchService notificationDispatchService;
     private final Counter processedCounter;
     private final Counter skippedCounter;
     private final Timer processingTimer;
 
-    public EventProcessingService(EventProcessingLogRepository processingLogRepository, AnalyticsIngestionService analyticsIngestionService, MeterRegistry meterRegistry) {
+    public EventProcessingService(
+            EventProcessingLogRepository processingLogRepository,
+            AnalyticsIngestionService analyticsIngestionService,
+            NotificationDispatchService notificationDispatchService,
+            MeterRegistry meterRegistry) {
         this.processingLogRepository = processingLogRepository;
         this.analyticsIngestionService = analyticsIngestionService;
+        this.notificationDispatchService = notificationDispatchService;
         this.processedCounter = Counter.builder("platform.events.consumer.processed").register(meterRegistry);
         this.skippedCounter = Counter.builder("platform.events.consumer.skipped").register(meterRegistry);
         this.processingTimer = Timer.builder("platform.events.consumer.latency").register(meterRegistry);
@@ -44,6 +50,8 @@ public class EventProcessingService {
                 event.eventId(), consumerName, topic, partition, offset, EventProcessingStatus.PROCESSED, 1, latencyMs, null));
         if ("analytics-ingestion".equals(consumerName)) {
             analyticsIngestionService.ingest(event);
+        } else if ("notification".equals(consumerName)) {
+            notificationDispatchService.dispatchNotification(event);
         }
         processingTimer.record(Duration.ofMillis(latencyMs));
         processedCounter.increment();
