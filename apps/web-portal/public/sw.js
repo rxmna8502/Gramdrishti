@@ -9,6 +9,7 @@ const APP_SHELL_URLS = [
   '/',
   '/app',
   '/signin',
+  '/report',
 ];
 
 const STATIC_ASSETS = [
@@ -86,6 +87,14 @@ self.addEventListener('fetch', (event) => {
           const cachedPage = await caches.match(request);
           if (cachedPage) {
             return cachedPage;
+          }
+
+          // If requesting /report, fallback to cached /report shell
+          if (url.pathname === '/report') {
+            const reportShell = await caches.match('/report');
+            if (reportShell) {
+              return reportShell;
+            }
           }
 
           // Fallback to cached app shell

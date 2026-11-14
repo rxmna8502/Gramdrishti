@@ -52,9 +52,35 @@ export interface CachedSurveyRecord {
   cachedAt: number;
 }
 
+export interface GrievanceQueueRecord {
+  clientSubmissionId: string;
+  ticketId: string;
+  citizenName: string;
+  citizenPhone: string;
+  village: string;
+  ward: string;
+  district: string;
+  category: string;
+  assetTag: string;
+  infraTitle: string;
+  scheme: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  gpsAccuracy: number;
+  priority: string;
+  status: SyncStatus;
+  retryCount: number;
+  errorMessage?: string;
+  createdAt: number;
+  updatedAt: number;
+  syncedAt?: number;
+}
+
 export interface QueueCounts {
   pendingSurveys: number;
   pendingEvidence: number;
+  pendingGrievances?: number;
   totalPending: number;
 }
 
@@ -74,6 +100,7 @@ export const DB_VERSION = 1;
 export const STORE_SURVEY_QUEUE = 'survey_queue';
 export const STORE_EVIDENCE_QUEUE = 'evidence_queue';
 export const STORE_CACHED_SURVEYS = 'cached_surveys';
+export const STORE_GRIEVANCE_QUEUE = 'grievance_queue';
 
 // Pluggable factory for testing or non-browser environments
 let activeIDBFactory: IDBFactory | null = null;
@@ -157,6 +184,16 @@ export async function openDB(): Promise<IDBDatabase> {
           keyPath: 'surveyId',
         });
         cachedStore.createIndex('cachedAt', 'cachedAt', { unique: false });
+      }
+
+      // 4. grievance_queue
+      if (!db.objectStoreNames.contains(STORE_GRIEVANCE_QUEUE)) {
+        const grievanceStore = db.createObjectStore(STORE_GRIEVANCE_QUEUE, {
+          keyPath: 'clientSubmissionId',
+        });
+        grievanceStore.createIndex('status', 'status', { unique: false });
+        grievanceStore.createIndex('createdAt', 'createdAt', { unique: false });
+        grievanceStore.createIndex('ticketId', 'ticketId', { unique: false });
       }
     };
 
@@ -621,12 +658,165 @@ export async function getCachedSurveyById(surveyId: string): Promise<CachedSurve
 }
 
 // -------------------------------------------------------------
+// Grievance Queue Operations
+// -------------------------------------------------------------
+
+export async function enqueueGrievance(input: {
+  clientSubmissionId?: string;
+  ticketId: string;
+  citizenName: string;
+  citizenPhone: string;
+  village: string;
+  ward?: string;
+  district?: string;
+  category: string;
+  assetTag?: string;
+  infraTitle?: string;
+  scheme?: string;
+  description: string;
+  latitude?: number;
+  longitude?: number;
+  gpsAccuracy?: number;
+  priority?: string;
+}): Promise<GrievanceQueueRecord> {
+  const db = await openDB();
+  const now = Date.now();
+  const record: GrievanceQueueRecord = {
+    clientSubmissionId: input.clientSubmissionId || generateUUID(),
+    ticketId: input.ticketId,
+    citizenName: input.citizenName,
+    citizenPhone: input.citizenPhone,
+    village: input.village,
+    ward: input.ward || 'Ward 01',
+    district: input.district || 'Rajanna Sircilla',
+    category: input.category,
+    assetTag: input.assetTag || 'ZONE-GEN',
+    infraTitle: input.infraTitle || 'Rural Infrastructure Defect',
+    scheme: input.scheme || 'Jal Jeevan Mission (JJM)',
+    description: input.description,
+    latitude: input.latitude || 18.52043,
+    longitude: input.longitude || 73.85674,
+    gpsAccuracy: input.gpsAccuracy || 10,
+    priority: input.priority || 'High',
+    status: 'pending',
+    retryCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(STORE_GRIEVANCE_QUEUE, 'readwrite');
+      const store = tx.objectStore(STORE_GRIEVANCE_QUEUE);
+      const req = store.put(record);
+
+      req.onsuccess = () => resolve(record);
+      req.onerror = () => {
+        if (isQuotaError(req.error)) {
+          reject(new StorageQuotaError());
+        } else {
+          reject(req.error);
+        }
+      };
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+export async function getPendingGrievances(): Promise<GrievanceQueueRecord[]> {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(STORE_GRIEVANCE_QUEUE, 'readonly');
+      const store = tx.objectStore(STORE_GRIEVANCE_QUEUE);
+      const req = store.getAll();
+
+      req.onsuccess = () => {
+        const records = (req.result as GrievanceQueueRecord[]) || [];
+        const pending = records.filter((r) => r.status === 'pending' || r.status === 'syncing');
+        pending.sort((a, b) => a.createdAt - b.createdAt);
+        resolve(pending);
+      };
+      req.onerror = () => reject(req.error);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+export async function getAllGrievances(): Promise<GrievanceQueueRecord[]> {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(STORE_GRIEVANCE_QUEUE, 'readonly');
+      const store = tx.objectStore(STORE_GRIEVANCE_QUEUE);
+      const req = store.getAll();
+
+      req.onsuccess = () => resolve((req.result as GrievanceQueueRecord[]) || []);
+      req.onerror = () => reject(req.error);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+export async function updateGrievanceStatus(
+  clientSubmissionId: string,
+  status: SyncStatus,
+  errorMessage?: string,
+): Promise<GrievanceQueueRecord | null> {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(STORE_GRIEVANCE_QUEUE, 'readwrite');
+      const store = tx.objectStore(STORE_GRIEVANCE_QUEUE);
+      const getReq = store.get(clientSubmissionId);
+
+      getReq.onsuccess = () => {
+        const record = getReq.result as GrievanceQueueRecord | undefined;
+        if (!record) {
+          resolve(null);
+          return;
+        }
+
+        record.status = status;
+        record.updatedAt = Date.now();
+        if (errorMessage !== undefined) {
+          record.errorMessage = errorMessage;
+        }
+        if (status === 'synced') {
+          record.syncedAt = Date.now();
+        }
+
+        const putReq = store.put(record);
+        putReq.onsuccess = () => resolve(record);
+        putReq.onerror = () => {
+          if (isQuotaError(putReq.error)) {
+            reject(new StorageQuotaError());
+          } else {
+            reject(putReq.error);
+          }
+        };
+      };
+      getReq.onerror = () => reject(getReq.error);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+// -------------------------------------------------------------
 // Housekeeping & Summary Operations
 // -------------------------------------------------------------
 
 export async function clearSyncedRecords(): Promise<{
   surveysCleared: number;
   evidenceCleared: number;
+  grievancesCleared: number;
 }> {
   const db = await openDB();
 
@@ -670,20 +860,50 @@ export async function clearSyncedRecords(): Promise<{
     }
   });
 
-  const [surveysCleared, evidenceCleared] = await Promise.all([clearSurveys, clearEvidence]);
-  return { surveysCleared, evidenceCleared };
+  const clearGrievances = new Promise<number>((resolve, reject) => {
+    try {
+      if (!db.objectStoreNames.contains(STORE_GRIEVANCE_QUEUE)) {
+        resolve(0);
+        return;
+      }
+      const tx = db.transaction(STORE_GRIEVANCE_QUEUE, 'readwrite');
+      const store = tx.objectStore(STORE_GRIEVANCE_QUEUE);
+      const req = store.getAll();
+
+      req.onsuccess = () => {
+        const records = (req.result as GrievanceQueueRecord[]) || [];
+        const synced = records.filter((r) => r.status === 'synced');
+        for (const item of synced) {
+          store.delete(item.clientSubmissionId);
+        }
+        resolve(synced.length);
+      };
+      req.onerror = () => reject(req.error);
+    } catch (err) {
+      reject(err);
+    }
+  });
+
+  const [surveysCleared, evidenceCleared, grievancesCleared] = await Promise.all([
+    clearSurveys,
+    clearEvidence,
+    clearGrievances,
+  ]);
+  return { surveysCleared, evidenceCleared, grievancesCleared };
 }
 
 export async function getQueueCounts(): Promise<QueueCounts> {
-  const [pendingSurveys, pendingEvidence] = await Promise.all([
+  const [pendingSurveys, pendingEvidence, pendingGrievances] = await Promise.all([
     getPendingSurveys(),
     getPendingEvidence(),
+    getPendingGrievances().catch(() => []),
   ]);
 
   return {
     pendingSurveys: pendingSurveys.length,
     pendingEvidence: pendingEvidence.length,
-    totalPending: pendingSurveys.length + pendingEvidence.length,
+    pendingGrievances: pendingGrievances.length,
+    totalPending: pendingSurveys.length + pendingEvidence.length + pendingGrievances.length,
   };
 }
 

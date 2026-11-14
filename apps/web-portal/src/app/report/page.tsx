@@ -12,6 +12,7 @@ import { OfflineIndicator } from '../components/offline-indicator';
 import { LanguageSelector } from '../components/language-selector';
 import { GrievanceTracker } from '../components/grievance-tracker';
 import { useTranslation } from '../i18n/context';
+import { enqueueGrievance } from '../lib/offline-storage';
 
 export default function PublicReportPage() {
   const { t } = useTranslation();
@@ -454,14 +455,49 @@ export default function PublicReportPage() {
     setIsSubmitting(true);
 
     let ticketId = `GD-${assetId ? assetId.slice(0, 4) : 'CIV'}-${Math.floor(10000 + Math.random() * 90000)}`;
-    const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+    const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+    let successfullySynced = false;
 
-    // Persist grievance to PostgreSQL core-backend
-    try {
-      const backendRes = await fetch(`${backendUrl}/api/v1/grievances`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+    // Persist grievance to PostgreSQL via Web Portal API proxy when online
+    if (!isOffline) {
+      try {
+        const backendRes = await fetch('/api/grievances', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            citizenName: citizenName.trim(),
+            citizenPhone: cleanPhone,
+            village: villageName || 'Pipri Gram Panchayat',
+            ward: 'Ward 03',
+            district: district || 'Rajanna Sircilla',
+            category,
+            assetTag: assetId || `BW-${Math.floor(100 + Math.random() * 900)}`,
+            infraTitle: categoryConfigs[category].label,
+            scheme: scheme || 'Jal Jeevan Mission (JJM)',
+            description: description.trim() || selectedIssueTags.join(', ') || 'Frontline infrastructure defect reported by rural resident.',
+            latitude: latitude || 18.52043,
+            longitude: longitude || 73.85674,
+            gpsAccuracy: gpsAccuracy || 10,
+            priority: 'High',
+          }),
+        });
+        if (backendRes.ok) {
+          const payload = await backendRes.json();
+          if (payload?.data?.ticketId) {
+            ticketId = payload.data.ticketId;
+          }
+          successfullySynced = true;
+        }
+      } catch (err) {
+        console.warn('Network issue during online submission, falling back to local storage:', err);
+      }
+    }
+
+    // Save locally to IndexedDB queue if offline or network failed
+    if (!successfullySynced) {
+      try {
+        await enqueueGrievance({
+          ticketId,
           citizenName: citizenName.trim(),
           citizenPhone: cleanPhone,
           village: villageName || 'Pipri Gram Panchayat',
@@ -476,20 +512,13 @@ export default function PublicReportPage() {
           longitude: longitude || 73.85674,
           gpsAccuracy: gpsAccuracy || 10,
           priority: 'High',
-        }),
-      });
-      if (backendRes.ok) {
-        const payload = await backendRes.json();
-        if (payload?.data?.ticketId) {
-          ticketId = payload.data.ticketId;
-        }
+        });
+      } catch (storageErr) {
+        console.error('Failed to store offline grievance:', storageErr);
       }
-    } catch (err) {
-      console.warn('Backend sync queued for reconnect:', err);
     }
 
     const nowIso = new Date().toISOString();
-    const isOffline = !navigator.onLine;
     const smsMessage = `GramDristi Alert: Dear ${citizenName.trim()}, your grievance #${ticketId} regarding ${categoryConfigs[category].label} in ${villageName || 'your Gram Panchayat'} has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=${ticketId}`;
 
     const intentUri = `sms:+91${cleanPhone}?body=${encodeURIComponent(smsMessage)}`;
@@ -521,7 +550,7 @@ export default function PublicReportPage() {
       timestamp: nowIso,
       assetId: assetId || 'COMMUNITY-ZONE-REPORT',
       category: categoryConfigs[category].label,
-      isOffline,
+      isOffline: !successfullySynced,
       citizenName: citizenName.trim(),
       citizenPhone: cleanPhone,
       smsDispatched: true,

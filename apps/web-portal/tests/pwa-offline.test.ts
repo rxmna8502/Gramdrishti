@@ -15,11 +15,13 @@ import {
   closeDB,
   enqueueEvidence,
   enqueueSurvey,
+  enqueueGrievance,
   generateUUID,
   getCachedSurveyById,
   getCachedSurveys,
   getPendingEvidence,
   getPendingSurveys,
+  getPendingGrievances,
   getQueueCounts,
   openDB,
   setIDBFactory,
@@ -27,8 +29,10 @@ import {
   STORE_CACHED_SURVEYS,
   STORE_EVIDENCE_QUEUE,
   STORE_SURVEY_QUEUE,
+  STORE_GRIEVANCE_QUEUE,
   updateEvidenceStatus,
   updateSurveyStatus,
+  updateGrievanceStatus,
 } from '../src/app/lib/offline-storage';
 import {
   checkNetworkReachability,
@@ -769,6 +773,83 @@ describe('GramDrishti PWA Offline Capabilities (R2)', () => {
 
       expect(screen.getByText(/Surveys Queued:/i)).toBeTruthy();
       expect(screen.getByText(/Clear Synced Storage/i)).toBeTruthy();
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // Suite 7: Resilient Offline Grievance Queue & Auto-Sync
+  // --------------------------------------------------------------------------
+  describe('Resilient Offline Grievance Queue & Auto-Sync', () => {
+    it('creates grievance_queue store during database initialization', async () => {
+      const db = await openDB();
+      expect(db.objectStoreNames.contains(STORE_GRIEVANCE_QUEUE)).toBe(true);
+    });
+
+    it('enqueues a citizen grievance in pending status', async () => {
+      const grievance = await enqueueGrievance({
+        ticketId: 'GD-CIV-TEST-001',
+        citizenName: 'Devamma',
+        citizenPhone: '9848011223',
+        village: 'Pipri Gram Panchayat',
+        category: 'water',
+        description: 'Borewell pump trip and low water pressure',
+      });
+
+      expect(grievance.clientSubmissionId).toBeTruthy();
+      expect(grievance.status).toBe('pending');
+      expect(grievance.citizenName).toBe('Devamma');
+
+      const pending = await getPendingGrievances();
+      expect(pending.length).toBe(1);
+      expect(pending[0].ticketId).toBe('GD-CIV-TEST-001');
+    });
+
+    it('updates grievance status and transitions to synced', async () => {
+      const grievance = await enqueueGrievance({
+        ticketId: 'GD-CIV-TEST-002',
+        citizenName: 'Gopal Rao',
+        citizenPhone: '9848099887',
+        village: 'Pipri Gram Panchayat',
+        category: 'energy',
+        description: 'Feeder transformer oil leak',
+      });
+
+      const updated = await updateGrievanceStatus(grievance.clientSubmissionId, 'synced');
+      expect(updated).toBeTruthy();
+      expect(updated?.status).toBe('synced');
+      expect(updated?.syncedAt).toBeGreaterThan(0);
+
+      const pending = await getPendingGrievances();
+      expect(pending.length).toBe(0);
+    });
+
+    it('flushes pending grievances to backend API via flushOfflineQueue', async () => {
+      await enqueueGrievance({
+        ticketId: 'GD-CIV-SYNC-003',
+        citizenName: 'Shankar',
+        citizenPhone: '9848055667',
+        village: 'Pipri Gram Panchayat',
+        category: 'water',
+        description: 'Pipeline burst near school',
+      });
+
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 201,
+        json: async () => ({ success: true, data: { ticketId: 'GD-CIV-SYNC-003' } }),
+      });
+
+      const syncResult = await flushOfflineQueue({
+        customFetch: mockFetch as unknown as typeof fetch,
+        apiBaseUrl: 'http://localhost:3000',
+      });
+
+      expect(syncResult.success).toBe(true);
+      expect(syncResult.grievancesSynced).toBe(1);
+      expect(syncResult.grievancesFailed).toBeFalsy();
+
+      const remainingPending = await getPendingGrievances();
+      expect(remainingPending.length).toBe(0);
     });
   });
 });

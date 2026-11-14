@@ -8,11 +8,13 @@ import {
   generateUUID,
   getPendingEvidence,
   getPendingSurveys,
+  getPendingGrievances,
   getQueueCounts,
   QueueCounts,
   SyncStatus,
   updateEvidenceStatus,
   updateSurveyStatus,
+  updateGrievanceStatus,
 } from './offline-storage';
 
 export class SyncMutex {
@@ -105,7 +107,7 @@ export interface FlushSyncOptions {
 
 export interface SyncErrorDetail {
   id: string;
-  type: 'survey' | 'evidence';
+  type: 'survey' | 'evidence' | 'grievance';
   message: string;
   statusCode?: number;
 }
@@ -118,6 +120,8 @@ export interface SyncResult {
   surveysFailed: number;
   evidenceSynced: number;
   evidenceFailed: number;
+  grievancesSynced?: number;
+  grievancesFailed?: number;
   errors: SyncErrorDetail[];
 }
 
@@ -432,7 +436,84 @@ export async function flushOfflineQueue(
       }
     }
 
-    result.success = result.surveysFailed === 0 && result.evidenceFailed === 0;
+    // 4. Flush Grievances Queue
+    try {
+      const pendingGrievances = await getPendingGrievances();
+      for (const grievance of pendingGrievances) {
+        if (grievance.retryCount >= maxRetries) {
+          await updateGrievanceStatus(
+            grievance.clientSubmissionId,
+            'failed',
+            `Maximum retry limit (${maxRetries}) exceeded`,
+          );
+          result.grievancesFailed = (result.grievancesFailed || 0) + 1;
+          result.errors.push({
+            id: grievance.clientSubmissionId,
+            type: 'grievance',
+            message: `Maximum retry limit (${maxRetries}) exceeded`,
+          });
+          continue;
+        }
+
+        await updateGrievanceStatus(grievance.clientSubmissionId, 'syncing');
+
+        try {
+          const grievanceUrl = `${baseUrl}/api/grievances`;
+          const response = await fetcher(grievanceUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              citizenName: grievance.citizenName,
+              citizenPhone: grievance.citizenPhone,
+              village: grievance.village,
+              ward: grievance.ward,
+              district: grievance.district,
+              category: grievance.category,
+              assetTag: grievance.assetTag,
+              infraTitle: grievance.infraTitle,
+              scheme: grievance.scheme,
+              description: grievance.description,
+              latitude: grievance.latitude,
+              longitude: grievance.longitude,
+              gpsAccuracy: grievance.gpsAccuracy,
+              priority: grievance.priority,
+            }),
+          });
+
+          if (response.ok) {
+            await updateGrievanceStatus(grievance.clientSubmissionId, 'synced');
+            result.grievancesSynced = (result.grievancesSynced || 0) + 1;
+          } else {
+            const errMsg = `HTTP ${response.status}: Failed to synchronize grievance`;
+            grievance.retryCount++;
+            await updateGrievanceStatus(grievance.clientSubmissionId, 'pending', errMsg);
+            result.grievancesFailed = (result.grievancesFailed || 0) + 1;
+            result.errors.push({
+              id: grievance.clientSubmissionId,
+              type: 'grievance',
+              message: errMsg,
+              statusCode: response.status,
+            });
+          }
+        } catch (err) {
+          const errMsg = err instanceof Error ? err.message : 'Network drop during grievance sync';
+          grievance.retryCount++;
+          await updateGrievanceStatus(grievance.clientSubmissionId, 'pending', errMsg);
+          result.grievancesFailed = (result.grievancesFailed || 0) + 1;
+          result.errors.push({
+            id: grievance.clientSubmissionId,
+            type: 'grievance',
+            message: errMsg,
+          });
+        }
+      }
+    } catch {
+      // ignore if store not yet accessed
+    }
+
+    result.success = result.surveysFailed === 0 && result.evidenceFailed === 0 && (result.grievancesFailed || 0) === 0;
     return result;
   } finally {
     syncMutex.unlock();
