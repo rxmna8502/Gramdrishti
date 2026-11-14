@@ -38,12 +38,20 @@ The platform bridges frontline village reality with defensible government admini
 - **Manual Coordinate Mode**: Direct manual latitude and longitude numerical inputs for village revenue map coordinates.
 - **Field Pilot Location Presets**: Instant one-tap presets for testing (Pipri Ward 03, Vemulawada Rural, Rampur Panchayat, Koremula Hamlet).
 
-### 5. Multi-Agent Root Cause Discovery & MiroFish Simulation Swarm
-- **Separation of Fact and Inference**: Distinguishes verified field telemetry from machine inference, preventing hallucinated administrative interventions.
-- **MiroFish Agent Swarms**: Multi-agent simulation framework evaluating counterfactual failure scenarios and predictive risk propagation across water, energy, health, and irrigation sectors.
-- **TreeSHAP & XGBoost Explainability**: Every recommended work order carries mathematical attribution explaining exactly why an asset failed and which scheme funding applies.
+### 5. Sovereign Multi-Agent Simulation Swarm (MiroFish)
+- **Live Local Qwen 2.5 Inference**: Dynamic rounds featuring 4 autonomous domain personas (Hydrogeological Auditor, Panchayati Raj Field Engineer, Public Health Officer, Community Representative) powered directly by local Ollama sovereign models.
+- **Counterfactual Deliberation**: Agents debate root causes, inspect physical telemetry, and vote on scheme intervention consensus before work order tenders are awarded.
 
-### 6. Vernacular Localization (i18n)
+### 6. Institutional Knowledge Ingestion Hub & Differential RAG
+- **Automated Document Ingestion**: Ingest national guidelines (CGWB, Jal Jeevan Mission, MNRE, ICAR) via drag-and-drop PDF, DOCX, TXT, or markdown with automatic SHA-256 checksumming and metadata validation.
+- **Deterministic Qdrant Vector Indexing**: High-dimensional semantic indexing into collection `rural_knowledge_v1` with grounded citation retrieval and strict negative constraint guardrails.
+- **Differential RAG Console**: Real-time query console with adjustable Top-K retrieval, domain filtering (water, energy, health, agriculture), and audit trail extraction.
+
+### 7. Kafka Event-Driven Architecture & Automated SMS Dispatch
+- **Transactional Outbox Pattern**: Guaranteed atomicity between PostgreSQL database writes (`civic.citizen_grievances`) and Kafka event publication (`notification.created`).
+- **Real-Time Event Processing**: Background Kafka consumer (`notification-consumer`) parses citizen and technician payloads, automatically triggering field technician dispatch alerts and citizen SMS confirmations.
+
+### 8. Vernacular Localization (i18n)
 - Seamless real-time dialect switching across **English**, **Hindi (हिन्दी)**, **Telugu (తెలుగు)**, and **Marathi (मराठी)** with automated fallback and persistent language state.
 
 ---
@@ -135,8 +143,15 @@ docker compose up -d --build
 | :--- | :--- | :--- |
 | **Web Portal & Landing** | `http://localhost:3000` | Citizen landing, overview, and officer sign-in |
 | **Public Grievance Portal** | `http://localhost:3000/report` | Public complaint intake with QR scan & GPS |
+| **Citizen Grievances API** | `http://localhost:8080/api/v1/grievances` | PostgreSQL grievance CRUD, stats, & lineman dispatch |
+| **Work Orders API** | `http://localhost:8080/api/v1/work-orders` | Gram Panchayat engineering tenders & budgets |
+| **Swarm Simulation API** | `http://localhost:3000/api/swarm/simulate-round` | MiroFish sovereign LLM multi-agent rounds |
+| **Knowledge RAG API** | `http://localhost:3000/api/knowledge/query` | Institutional Qdrant vector retrieval |
 | **Mobile SMS Dispatch API** | `http://localhost:3000/api/sms/send` | Phone gateway relay endpoint |
+| **Kafka Event Control Plane**| `http://localhost:8080/api/v1/events` | Outbox, event logs, dead-letter & replay |
 | **Core Backend Health** | `http://localhost:8080/actuator/health` | Spring Boot 21 system health |
+| **RAG Service Engine** | `http://localhost:8102/v1/health` | Fastembed + Qdrant semantic ingestion |
+| **AI Inference Service** | `http://localhost:8101/v1/health` | Ollama Qwen 2.5 local inference proxy |
 | **Qdrant Vector DB** | `http://localhost:6333/dashboard` | High-dimensional semantic evidence storage |
 | **Ollama Local LLM** | `http://localhost:11434` | Local Qwen 2.5 inference engine |
 | **Mailpit Dev Inbox** | `http://localhost:8025` | Mock email and notification viewer |
