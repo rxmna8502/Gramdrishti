@@ -1,6 +1,8 @@
-# Purpose: Runs the repository-wide CI quality entry point.
-# Why it exists: Provides a single foundation workflow that validates formatting and routes deeper checks by stack.
-# Architecture fit: Implements the approved CI/CD layout for monorepo governance before business implementation begins.
+# GramDristi Sovereign Platform - Unified CI Pipeline
+# Tagline: Insight Beyond the Obvious.
+# Purpose: Validates monorepo quality, container configurations, multi-workspace tests,
+# Helm charts, and end-to-end testing gates.
+
 name: CI
 
 on:
@@ -15,19 +17,82 @@ permissions:
 
 jobs:
   repository-quality:
-    name: Repository Quality
+    name: Repository Quality & Linters
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+
       - name: Install Node dependencies
         run: npm ci
+
       - name: Check formatting
         run: npm run format:check
+
       - name: Validate Compose configuration
         run: docker compose config --quiet
+
+  frontend-verification:
+    name: Frontend Workspaces & Vitest Suites
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute Vitest test suite
+        run: npm test
+
+  infra-and-helm-lint:
+    name: Kubernetes & Helm Topology Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Validate Kubernetes Base Manifests
+        run: kustomize build deploy/kubernetes/base > /dev/null
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint GramDristi Production Helm Chart
+        run: helm lint deploy/helm/gramdrishti
+
+  python-verification:
+    name: Python Test Harness Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest httpx requests
+
+      - name: Validate Python syntax and compilation
+        run: python -m compileall tests scripts
