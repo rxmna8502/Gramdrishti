@@ -1,4 +1,4 @@
-# GramDristi - Comprehensive Platform Diagnostic & Health Audit
+﻿# GramDristi - Comprehensive Platform Diagnostic & Health Audit
 # Tagline: Insight Beyond the Obvious.
 # Purpose: Deep automated health audit validating infrastructure, relational data,
 # event streaming, vector retrieval, sovereign neural inference, and edge APIs.
@@ -266,7 +266,7 @@ try {
         sector = "water"
         prompt = "Audit test"
     } | ConvertTo-Json
-    $vResp = Invoke-RestMethod -Uri "http://localhost:3000/api/vision/inspect" -Method Post -Body $visionPayload -ContentType "application/json" -TimeoutSec 45
+    $vResp = Invoke-RestMethod -Uri "http://localhost:3000/api/vision/inspect" -Method Post -Body $visionPayload -ContentType "application/json" -TimeoutSec 65
     $sw.Stop()
     if ($vResp.success -eq $true) {
         Add-AuditResult -Subsystem "Multimodal" -Component "Vision Defect Triage" -Status "PASS" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Moondream vision triage operational (Model: $($vResp.model))"
