@@ -111,6 +111,12 @@ services:
     environment:
       PORT: 3001
       CORE_BACKEND_URL: http://core-backend:8080
+      AI_INFERENCE_SERVICE_URL: http://ai-inference-service:8101
+      RAG_SERVICE_URL: http://rag-service:8102
+      OLLAMA_URL: http://ollama:11434
+      QDRANT_URL: http://qdrant:6333
+      MAILPIT_URL: http://mailpit:8025
+      WEB_PORTAL_URL: http://web-portal:3000
     ports:
       - '3001:3001'
     depends_on:

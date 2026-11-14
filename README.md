@@ -142,6 +142,7 @@ docker compose up -d --build
 | Service / Component | Local URL | Description |
 | :--- | :--- | :--- |
 | **Web Portal & Landing** | `http://localhost:3000` | Citizen landing, overview, and officer sign-in |
+| **Admin Operations Center** | `http://localhost:3001` | Executive operations cockpit, live telemetry & diagnostic audit console |
 | **Public Grievance Portal** | `http://localhost:3000/report` | Public complaint intake with QR scan & GPS |
 | **Citizen Grievances API** | `http://localhost:8080/api/v1/grievances` | PostgreSQL grievance CRUD, stats, & lineman dispatch |
 | **Work Orders API** | `http://localhost:8080/api/v1/work-orders` | Gram Panchayat engineering tenders & budgets |
