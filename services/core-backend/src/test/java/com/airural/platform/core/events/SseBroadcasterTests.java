@@ -53,3 +53,4 @@ class SseBroadcasterTests {
         assertThat(broadcaster.getActiveSubscriberCount()).isEqualTo(1);
     }
 }
+

@@ -47,3 +47,4 @@ public class TelemetryStreamController {
         return ResponseEntity.ok(ApiResponse.success(stats, RequestIds.from(request)));
     }
 }
+

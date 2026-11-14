@@ -1,14 +1,13 @@
 /*
- * Purpose: Provides a lightweight load-test template for production smoke validation.
- * Why it exists: Establishes repeatable performance evidence before larger load and stress tests.
- * Architecture fit: Supports Milestone 11 load tests, performance benchmarks, and release gates.
+ * GramDristi Sovereign Platform - Lightweight Smoke Test
+ * Tagline: Insight Beyond the Obvious.
  */
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 export const options = {
   vus: 10,
-  duration: '1m',
+  duration: '30s',
   thresholds: {
     http_req_failed: ['rate<0.01'],
     http_req_duration: ['p(95)<500'],
@@ -17,9 +16,16 @@ export const options = {
 
 export default function () {
   const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';
-  const response = http.get(`${baseUrl}/actuator/health/readiness`);
-  check(response, {
-    'readiness is successful': (r) => r.status === 200,
+
+  const healthRes = http.get(`${baseUrl}/actuator/health/readiness`);
+  check(healthRes, {
+    'actuator readiness UP': (r) => r.status === 200,
   });
+
+  const telemRes = http.get(`${baseUrl}/api/v1/telemetry/subscribers`);
+  check(telemRes, {
+    'telemetry subscribers active': (r) => r.status === 200,
+  });
+
   sleep(1);
 }

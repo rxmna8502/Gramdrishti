@@ -27,3 +27,4 @@ export async function GET(req: NextRequest) {
     return new Response(`SSE Error: ${errorMsg}`, { status: 500 });
   }
 }
+
