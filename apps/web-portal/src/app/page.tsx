@@ -21,6 +21,7 @@ import { QrScannerModal, parseAssetQrPayload, type ScannedAssetData } from './co
 import { AssetQrModal } from './components/asset-qr-modal';
 import { OfficerGrievanceFeed } from './components/officer-grievance-feed';
 import { RuralGisMap } from './components/rural-gis-map';
+import { KnowledgeRagCenter } from './components/knowledge-rag-center';
 import { useTranslation } from './i18n/context';
 import {
   AiAnalysisView,
@@ -2872,42 +2873,45 @@ export default function WebPortalSprintOnePage({
         ) : null}
 
         {active === 'Evidence / RAG' ? (
-          <section className="panel form wide">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">{t('evidence.sections.title', undefined, 'Evidence workspace')}</p>
-                <h3>{t('evidence.sections.subtitle', undefined, 'Evidence and retrieval')}</h3>
+          <div style={{ display: 'grid', gap: 24 }}>
+            <KnowledgeRagCenter />
+            <section className="panel form wide">
+              <div className="sectionHeading">
+                <div>
+                  <p className="eyebrow">{t('evidence.sections.title', undefined, 'Evidence workspace')}</p>
+                  <h3>{t('evidence.sections.subtitle', undefined, 'Survey-Attached Artifacts & Field Photos')}</h3>
+                </div>
+                <span className="sectionMeta">{t('evidence.sections.governed_sources', undefined, 'Source-backed context')}</span>
               </div>
-              <span className="sectionMeta">{t('evidence.sections.governed_sources', undefined, 'Source-backed context')}</span>
-            </div>
-            {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
-              state.survey ? (
-                <>
-                  <label>
-                    {t('evidence.fields.file_label', undefined, 'Evidence file')}
-                    <input onChange={fileChanged} type="file" />
-                  </label>
-                  {selectedFile && (
-                    <p className="sectionMeta">
-                      {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
-                      {selectedFile.type || 'Unknown type'}
-                    </p>
-                  )}
-                  <button disabled={isBusy || !selectedFile} onClick={uploadEvidence} type="button">
-                    {isBusy
-                      ? t('evidence.actions.uploading', undefined, 'Uploading...')
-                      : t('evidence.actions.upload', undefined, 'Upload Evidence')}
-                  </button>
-                </>
-              ) : (
-                <EmptyState
-                  title={t('common.select_survey_before_evidence', undefined, 'Select a permitted survey before uploading evidence')}
-                  body={t('common.select_survey_before_evidence_hint', undefined, 'Open Field Intelligence and select a survey, then return here to upload its supporting files.')}
-                />
-              )
-            ) : null}
-            <EvidenceRagView evidence={state.evidence} rag={state.rag} />
-          </section>
+              {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
+                state.survey ? (
+                  <>
+                    <label>
+                      {t('evidence.fields.file_label', undefined, 'Evidence file')}
+                      <input onChange={fileChanged} type="file" />
+                    </label>
+                    {selectedFile && (
+                      <p className="sectionMeta">
+                        {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
+                        {selectedFile.type || 'Unknown type'}
+                      </p>
+                    )}
+                    <button disabled={isBusy || !selectedFile} onClick={uploadEvidence} type="button">
+                      {isBusy
+                        ? t('evidence.actions.uploading', undefined, 'Uploading...')
+                        : t('evidence.actions.upload', undefined, 'Upload Evidence')}
+                    </button>
+                  </>
+                ) : (
+                  <EmptyState
+                    title={t('common.select_survey_before_evidence', undefined, 'Attach evidence to a specific survey')}
+                    body={t('common.select_survey_before_evidence_hint', undefined, 'Select a survey in Field Intelligence to bind uploaded photos directly to that survey record.')}
+                  />
+                )
+              ) : null}
+              <EvidenceRagView evidence={state.evidence} rag={state.rag} />
+            </section>
+          </div>
         ) : null}
 
         {active === 'Live Decision Trace' ? (
