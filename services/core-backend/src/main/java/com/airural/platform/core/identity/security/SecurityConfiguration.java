@@ -66,7 +66,9 @@ public class SecurityConfiguration {
                                 "/api/v1/auth/email/**",
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/refresh",
+                                "/api/v1/grievances",
                                 "/api/v1/grievances/**",
+                                "/api/v1/work-orders",
                                 "/api/v1/work-orders/**")
                         .permitAll()
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/users/me")

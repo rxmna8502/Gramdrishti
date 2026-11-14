@@ -119,9 +119,13 @@ public class GrievanceManagementService {
     public Page<GrievanceResponse> searchGrievances(String status, String category, String searchTerm, Pageable pageable) {
         String cleanStatus = (status != null && !status.equalsIgnoreCase("all") && !status.isBlank()) ? status.trim().toLowerCase() : null;
         String cleanCategory = (category != null && !category.equalsIgnoreCase("all") && !category.isBlank()) ? category.trim().toLowerCase() : null;
-        String cleanSearch = (searchTerm != null && !searchTerm.isBlank()) ? searchTerm.trim() : null;
+        String pattern = (searchTerm != null && !searchTerm.isBlank()) ? "%" + searchTerm.trim().toLowerCase() + "%" : null;
 
-        return grievanceRepository.searchGrievances(cleanStatus, cleanCategory, cleanSearch, pageable)
+        if (cleanStatus == null && cleanCategory == null && pattern == null) {
+            return grievanceRepository.findAllByOrderByCreatedAtDesc(pageable).map(GrievanceResponse::fromEntity);
+        }
+
+        return grievanceRepository.searchGrievances(cleanStatus, cleanCategory, pattern, pageable)
                 .map(GrievanceResponse::fromEntity);
     }
 

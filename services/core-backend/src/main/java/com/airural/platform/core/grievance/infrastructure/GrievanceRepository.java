@@ -26,19 +26,21 @@ public interface GrievanceRepository extends JpaRepository<GrievanceEntity, UUID
 
     List<GrievanceEntity> findByStatus(String status);
 
+    Page<GrievanceEntity> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
     @Query("SELECT g FROM GrievanceEntity g WHERE " +
            "(:status IS NULL OR g.status = :status) AND " +
            "(:category IS NULL OR g.category = :category) AND " +
-           "(:searchTerm IS NULL OR LOWER(g.ticketId) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           " LOWER(g.citizenName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           " g.citizenPhone LIKE CONCAT('%', :searchTerm, '%') OR " +
-           " LOWER(g.assetTag) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           " LOWER(g.village) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) " +
+           "(:pattern IS NULL OR LOWER(g.ticketId) LIKE :pattern OR " +
+           " LOWER(g.citizenName) LIKE :pattern OR " +
+           " g.citizenPhone LIKE :pattern OR " +
+           " LOWER(g.assetTag) LIKE :pattern OR " +
+           " LOWER(g.village) LIKE :pattern) " +
            "ORDER BY g.createdAt DESC")
     Page<GrievanceEntity> searchGrievances(
             @Param("status") String status,
             @Param("category") String category,
-            @Param("searchTerm") String searchTerm,
+            @Param("pattern") String pattern,
             Pageable pageable);
 
     @Query("SELECT COUNT(g) FROM GrievanceEntity g WHERE g.status <> 'resolved'")

@@ -203,21 +203,47 @@ export function MiroFishSwarmSimulation() {
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'agent'; text: string }>>([]);
   const [injectedVariables, setInjectedVariables] = useState<string[]>([]);
+  const [isChatThinking, setIsChatThinking] = useState(false);
+  const [activeModelName, setActiveModelName] = useState<string>('gramdrishti-sovereign:0.5b');
 
   // Calculate swarm metrics
   const avgSkepticism = (agents.reduce((acc, a) => acc + a.skepticism, 0) / agents.length).toFixed(1);
   const supportPercent = currentRound === 1 ? 24 : currentRound === 2 ? 46 : currentRound === 3 ? 78 : 88;
   const grievanceTension = currentRound === 1 ? 'High (76%)' : currentRound === 2 ? 'Volatile (62%)' : currentRound === 3 ? 'Resolving (34%)' : 'Constructive (16%)';
 
-  // Advance simulation round
-  const advanceRound = () => {
+  // Advance simulation round with dynamic LLM inference
+  const advanceRound = async () => {
     if (isSimulating || currentRound >= 4) return;
     setIsSimulating(true);
 
-    setTimeout(() => {
-      const nextRound = currentRound + 1;
-      let newPosts: SwarmPost[] = [];
+    const nextRound = currentRound + 1;
+    let newPosts: SwarmPost[] = [];
 
+    try {
+      const res = await fetch('/api/swarm/simulate-round', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          round: nextRound,
+          injectedVariables,
+          agents,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.posts && Array.isArray(data.posts) && data.posts.length > 0) {
+          newPosts = data.posts;
+          if (data.provider) {
+            setActiveModelName(data.provider);
+          }
+        }
+      }
+    } catch {
+      // Graceful fallback to built-in simulation timeline
+    }
+
+    if (newPosts.length === 0) {
       if (nextRound === 2) {
         newPosts = [
           {
@@ -253,11 +279,6 @@ export function MiroFishSwarmSimulation() {
             replies: 12,
           },
         ];
-
-        // Soften skepticism slightly
-        setAgents((prev) =>
-          prev.map((a) => (a.id === 'agent_1' ? { ...a, skepticism: 7, sentiment: 'neutral' } : a))
-        );
       } else if (nextRound === 3) {
         newPosts = [
           {
@@ -294,10 +315,6 @@ export function MiroFishSwarmSimulation() {
             replies: 14,
           },
         ];
-
-        setAgents((prev) =>
-          prev.map((a) => (a.id === 'agent_1' || a.id === 'agent_2' ? { ...a, skepticism: 3, sentiment: 'positive' } : a))
-        );
       } else if (nextRound === 4) {
         newPosts = [
           {
@@ -318,18 +335,29 @@ export function MiroFishSwarmSimulation() {
           },
         ];
       }
+    }
 
-      setPosts((prev) => [...prev, ...newPosts]);
-      setCurrentRound(nextRound);
-      setIsSimulating(false);
-    }, 700);
+    if (nextRound === 2) {
+      setAgents((prev) =>
+        prev.map((a) => (a.id === 'agent_1' ? { ...a, skepticism: 7, sentiment: 'neutral' } : a))
+      );
+    } else if (nextRound === 3) {
+      setAgents((prev) =>
+        prev.map((a) => (a.id === 'agent_1' || a.id === 'agent_2' ? { ...a, skepticism: 3, sentiment: 'positive' } : a))
+      );
+    }
+
+    setPosts((prev) => [...prev, ...newPosts]);
+    setCurrentRound(nextRound);
+    setIsSimulating(false);
   };
 
-  // Inject God's eye variable into simulation
-  const handleInjectVariable = (text: string) => {
+  // Inject God's eye variable into simulation with dynamic reaction
+  const handleInjectVariable = async (text: string) => {
     if (!text.trim()) return;
     const varText = text.trim();
-    setInjectedVariables((prev) => [...prev, varText]);
+    const updatedVars = [...injectedVariables, varText];
+    setInjectedVariables(updatedVars);
 
     const injectionPost: SwarmPost = {
       id: `inject_${Date.now()}`,
@@ -350,6 +378,27 @@ export function MiroFishSwarmSimulation() {
     setPosts((prev) => [injectionPost, ...prev]);
     setCustomVariable('');
 
+    // Fetch dynamic agent reaction from local AI model
+    try {
+      const res = await fetch('/api/swarm/simulate-round', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          round: currentRound,
+          injectedVariables: updatedVars,
+          agents,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.posts && Array.isArray(data.posts) && data.posts.length > 0) {
+          setPosts((prev) => [data.posts[0], ...prev]);
+        }
+      }
+    } catch {
+      // Continue without blocking
+    }
+
     // If Sarpanch or MGNREGA check-dam was injected, increase community sentiment
     if (varText.toLowerCase().includes('percolation') || varText.toLowerCase().includes('mgnrega')) {
       setAgents((prev) =>
@@ -362,31 +411,63 @@ export function MiroFishSwarmSimulation() {
     }
   };
 
-  // Agent chat
-  const handleSendMessage = (e: React.FormEvent) => {
+  // Agent chat powered by local LLM
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatInput.trim() || !selectedAgent) return;
+    if (!chatInput.trim() || !selectedAgent || isChatThinking) return;
 
     const userMsg = chatInput.trim();
     const newChat = [...chatMessages, { sender: 'user' as const, text: userMsg }];
     setChatMessages(newChat);
     setChatInput('');
+    setIsChatThinking(true);
 
-    // Generate in-character response based on agent profile
-    setTimeout(() => {
-      let reply = '';
-      if (selectedAgent.id === 'agent_1') {
-        reply = `Look brother, as a farmer in Ward 3 with cattle, I don't care about bureaucratic excuses. If the percolation pit actually recharges the groundwater so our pump doesn't choke on silt, I will be the first one to support it!`;
-      } else if (selectedAgent.id === 'agent_2') {
-        reply = `My primary concern is the health of the children and nursing mothers. Whatever policy is chosen, we need clean water guaranteed today, not after two months!`;
-      } else if (selectedAgent.id === 'agent_4') {
-        reply = `As Sarpanch, I have to balance the Panchayat budget. We cannot afford ₹50,000 every month on burnt motor coils. MGNREGA desilting gives employment to our youth and solves the aquifer issue permanently.`;
-      } else {
-        reply = `From my perspective as ${selectedAgent.role}, the simulated consensus is moving in the right direction. The community wants structural action over temporary fixes.`;
+    try {
+      const res = await fetch('/api/swarm/agent-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          agentId: selectedAgent.id,
+          agentName: selectedAgent.name,
+          role: selectedAgent.role,
+          demographics: selectedAgent.demographics,
+          stance: selectedAgent.stance,
+          personality: selectedAgent.personality,
+          memory: selectedAgent.memory,
+          userMessage: userMsg,
+          currentRound,
+          injectedVariables,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.reply) {
+          setChatMessages([...newChat, { sender: 'agent', text: data.reply }]);
+          if (data.model) {
+            setActiveModelName(data.model);
+          }
+          setIsChatThinking(false);
+          return;
+        }
       }
+    } catch {
+      // Fallback
+    }
 
-      setChatMessages([...newChat, { sender: 'agent', text: reply }]);
-    }, 400);
+    let reply = '';
+    if (selectedAgent.id === 'agent_1') {
+      reply = `Look brother, as a farmer in Ward 3 with cattle, I don't care about bureaucratic excuses. If the percolation pit actually recharges the groundwater so our pump doesn't choke on silt, I will be the first one to support it!`;
+    } else if (selectedAgent.id === 'agent_2') {
+      reply = `My primary concern is the health of the children and nursing mothers. Whatever policy is chosen, we need clean water guaranteed today, not after two months!`;
+    } else if (selectedAgent.id === 'agent_4') {
+      reply = `As Sarpanch, I have to balance the Panchayat budget. We cannot afford ₹50,000 every month on burnt motor coils. MGNREGA desilting gives employment to our youth and solves the aquifer issue permanently.`;
+    } else {
+      reply = `From my perspective as ${selectedAgent.role}, the simulated consensus is moving in the right direction. The community wants structural action over temporary fixes.`;
+    }
+
+    setChatMessages([...newChat, { sender: 'agent', text: reply }]);
+    setIsChatThinking(false);
   };
 
   return (
@@ -800,6 +881,22 @@ export function MiroFishSwarmSimulation() {
                     {msg.text}
                   </div>
                 ))}
+                {isChatThinking && (
+                  <div
+                    style={{
+                      alignSelf: 'flex-start',
+                      background: '#f8fafc',
+                      color: '#64748b',
+                      padding: '6px 12px',
+                      borderRadius: 6,
+                      fontSize: 11,
+                      fontStyle: 'italic',
+                      border: '1px solid #e2e8f0',
+                    }}
+                  >
+                    {selectedAgent.name} is formulating response via {activeModelName}...
+                  </div>
+                )}
               </div>
 
               {/* Chat Input */}
@@ -809,6 +906,7 @@ export function MiroFishSwarmSimulation() {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder={`Ask ${selectedAgent.name.split(' ')[0]}...`}
+                  disabled={isChatThinking}
                   style={{
                     flex: 1,
                     padding: '7px 10px',
@@ -821,19 +919,20 @@ export function MiroFishSwarmSimulation() {
                 />
                 <button
                   type="submit"
+                  disabled={isChatThinking || !chatInput.trim()}
                   style={{
                     minHeight: 'auto',
                     padding: '7px 12px',
-                    background: '#1c3829',
+                    background: isChatThinking ? '#94a3b8' : '#1c3829',
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: 5,
                     fontSize: 12,
                     fontWeight: 500,
-                    cursor: 'pointer',
+                    cursor: isChatThinking ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  Send
+                  {isChatThinking ? 'Thinking...' : 'Send'}
                 </button>
               </form>
             </div>
