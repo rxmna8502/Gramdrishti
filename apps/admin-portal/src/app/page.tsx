@@ -311,10 +311,28 @@ export default function AdminPortalPage() {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
+        overflowX: 'hidden',
+        width: '100%',
       }}
     >
+      <style>{`
+        @media (min-width: 1024px) {
+          .adminKpiGrid {
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+          }
+        }
+        @media (max-width: 768px) {
+          .adminHeader {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            padding: 16px !important;
+            gap: 12px !important;
+          }
+        }
+      `}</style>
       {/* Top Header */}
       <header
+        className="adminHeader"
         style={{
           background: '#ffffff',
           borderBottom: '1px solid #e2e8f0',
@@ -458,9 +476,10 @@ export default function AdminPortalPage() {
       <main style={{ padding: '32px', maxWidth: 1280, margin: '0 auto', width: '100%' }}>
         {/* KPI Counter Grid */}
         <section
+          className="adminKpiGrid"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
             gap: 16,
             marginBottom: 28,
           }}

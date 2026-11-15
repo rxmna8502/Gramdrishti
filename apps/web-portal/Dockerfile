@@ -1,7 +1,7 @@
 # Purpose: Builds and runs the Next.js web portal service shell.
 # Why it exists: Gives the frontend an independently deployable container with health checks before product UI implementation.
 # Architecture fit: Supports the approved containerized deployment model for user-facing applications.
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -11,7 +11,7 @@ RUN npm ci
 COPY apps/web-portal apps/web-portal
 RUN npm run build:web
 
-FROM node:20-alpine
+FROM node:24-alpine
 
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0

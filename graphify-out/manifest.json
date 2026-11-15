@@ -42,16 +42,16 @@
     "semantic_hash": "d88acd37c3c888925aacde405d624aca"
   },
   "apps/admin-portal/src/app/layout.tsx": {
-    "mtime": 1785597847.1015568,
-    "seen": 1787907805.1327796,
-    "ast_hash": "1e7a8e8b4f2bd67677f91774cc160d9a",
-    "semantic_hash": "1e7a8e8b4f2bd67677f91774cc160d9a"
+    "mtime": 1794741449.0965974,
+    "seen": 1794748779.5158684,
+    "ast_hash": "16333e66e953b0b0094fb2bef97a0284",
+    "semantic_hash": ""
   },
   "apps/admin-portal/src/app/page.tsx": {
-    "mtime": 1785597847.0518317,
-    "seen": 1787907805.1327808,
-    "ast_hash": "d9f8cda15f268ed5060ca5491b66ae9e",
-    "semantic_hash": "d9f8cda15f268ed5060ca5491b66ae9e"
+    "mtime": 1794745975.3923817,
+    "seen": 1794748779.5158718,
+    "ast_hash": "4515b3331b88bb07e1fae5535d3d5fa4",
+    "semantic_hash": ""
   },
   "apps/admin-portal/tests/foundation.test.ts": {
     "mtime": 1785311943.237958,
@@ -108,15 +108,15 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/layout.tsx": {
-    "mtime": 1793650797.7532046,
-    "seen": 1793651084.7042017,
-    "ast_hash": "7f8637c946adff87b1fe83e20dba53e9",
+    "mtime": 1794741443.2280276,
+    "seen": 1794748779.5488439,
+    "ast_hash": "289ef2a232982a40c3a7619ad5105ad5",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/page.tsx": {
-    "mtime": 1793811956.0740564,
-    "seen": 1793812374.8976138,
-    "ast_hash": "2f3668a0de5983a6de81280e5489ccb8",
+    "mtime": 1794746536.6097517,
+    "seen": 1794748779.549738,
+    "ast_hash": "5378af6e9f31796e4ac6ab1bb7484ec7",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/signin/page.tsx": {
@@ -138,10 +138,10 @@
     "semantic_hash": "e9006fe239d2a00ce3a1254c017aa7a1"
   },
   "apps/web-portal/vitest.config.ts": {
-    "mtime": 1785311943.2319682,
-    "seen": 1787907805.1328027,
-    "ast_hash": "ee5a55ced31dcb70cb1c5cf4abe4fda9",
-    "semantic_hash": "ee5a55ced31dcb70cb1c5cf4abe4fda9"
+    "mtime": 1794649033.2621505,
+    "seen": 1794748779.5574615,
+    "ast_hash": "2b55aacf9bbe5420b5e8909b07e46986",
+    "semantic_hash": ""
   },
   "artifacts/evaluation/multimodal-water-live-20260814.json": {
     "mtime": 1786698659.7453187,
@@ -1950,10 +1950,10 @@
     "semantic_hash": "11d30f39d2c68944c700582fa469a91d"
   },
   "services/core-backend/src/main/java/com/airural/platform/core/events/application/EventProcessingService.java": {
-    "mtime": 1785598586.0956056,
-    "seen": 1787907805.1331172,
-    "ast_hash": "bc79c11e556392c42eb7aaa8c4d5afc4",
-    "semantic_hash": "bc79c11e556392c42eb7aaa8c4d5afc4"
+    "mtime": 1794649412.4210744,
+    "seen": 1794748779.8836083,
+    "ast_hash": "a608d0f42365598167e0f5d9af5c615d",
+    "semantic_hash": ""
   },
   "services/core-backend/src/main/java/com/airural/platform/core/events/application/KafkaOutboxPublisher.java": {
     "mtime": 1785337175.3945944,
@@ -2982,9 +2982,9 @@
     "semantic_hash": "859142c2b3c00eebe4c4bce5ebab0067"
   },
   "services/core-backend/src/main/java/com/airural/platform/core/identity/security/SecurityConfiguration.java": {
-    "mtime": 1789463727.0796227,
-    "seen": 1791194508.4308887,
-    "ast_hash": "98f691566768b4ac12859ad75d39a253",
+    "mtime": 1794685701.441949,
+    "seen": 1794748780.0631857,
+    "ast_hash": "f5f1044788be799668a99a0d2bfd1962",
     "semantic_hash": ""
   },
   "services/core-backend/src/main/java/com/airural/platform/core/identity/web/AdminIdentityController.java": {
@@ -4980,16 +4980,16 @@
     "semantic_hash": "fbd4b2e9d264d2fa6e5f65ea0c3a8fa0"
   },
   "tests/performance/k6-smoke.js": {
-    "mtime": 1785562249.857453,
-    "seen": 1787907805.1336076,
-    "ast_hash": "d070c4b961b7f59ee72306ce1fe39b9d",
-    "semantic_hash": "d070c4b961b7f59ee72306ce1fe39b9d"
+    "mtime": 1794686079.5313592,
+    "seen": 1794748780.3834634,
+    "ast_hash": "f7b779fcfc481a22072d9ef0a4dbe7f4",
+    "semantic_hash": ""
   },
   "tests/performance/k6-stress.js": {
-    "mtime": 1785562249.8589232,
-    "seen": 1787907805.1336088,
-    "ast_hash": "28a6ae93f6b8abc67ec25ac525042e95",
-    "semantic_hash": "28a6ae93f6b8abc67ec25ac525042e95"
+    "mtime": 1794686079.6333354,
+    "seen": 1794748780.3834672,
+    "ast_hash": "99e199c7dda06cdf86e0c50c66f244a1",
+    "semantic_hash": ""
   },
   ".agents/rules/graphify.md": {
     "mtime": 1787906849.137402,
@@ -6192,9 +6192,9 @@
     "semantic_hash": "05d56eb0f17be02a5437d3af97e1fb54"
   },
   "README.md": {
-    "mtime": 1793719237.4830754,
-    "seen": 1793812375.1073065,
-    "ast_hash": "05743174571e02759a10b8018211556f",
+    "mtime": 1794683435.480909,
+    "seen": 1794748780.6818712,
+    "ast_hash": "8f20cd35c55c066b6620fff6bbd79d17",
     "semantic_hash": ""
   },
   "Requirements/Acceptance Criteria.md": {
@@ -7920,9 +7920,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/brand.tsx": {
-    "mtime": 1793651306.1710615,
-    "seen": 1793693275.8205776,
-    "ast_hash": "6ecbf22e64cb06501b9c900d506044e1",
+    "mtime": 1794741436.6116517,
+    "seen": 1794748779.53469,
+    "ast_hash": "ab97985a0c352de3b9198cc591e679c9",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/survey-library.tsx": {
@@ -8052,9 +8052,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1785310944.909166,
-    "seen": 1791194508.5287762,
-    "ast_hash": "24ecc00838ca192b8664f6fbef9a6dd0",
+    "mtime": 1794686467.9896166,
+    "seen": 1794748780.491878,
+    "ast_hash": "5cd4305ce57c40510f1356debfd9036f",
     "semantic_hash": ""
   },
   ".github/workflows/frontend.yml": {
@@ -8136,9 +8136,9 @@
     "semantic_hash": ""
   },
   "deploy/kubernetes/base/ingress.yaml": {
-    "mtime": 1785562779.8746529,
-    "seen": 1791194508.6083887,
-    "ast_hash": "78d769e68ca9c34a9064b54146cca8db",
+    "mtime": 1794683108.8096628,
+    "seen": 1794748780.8674097,
+    "ast_hash": "af23efbb45301c787332b1899bb21a89",
     "semantic_hash": ""
   },
   "deploy/kubernetes/base/jobs.yaml": {
@@ -8172,9 +8172,9 @@
     "semantic_hash": ""
   },
   "deploy/kubernetes/base/python-services.yaml": {
-    "mtime": 1785562779.9273098,
-    "seen": 1791194508.6083958,
-    "ast_hash": "b3b7dc888586efac2bcf1e58fc34cac8",
+    "mtime": 1794682562.3430355,
+    "seen": 1794748780.8697212,
+    "ast_hash": "2ee992321fdecd89aa131a35a6cc9aca",
     "semantic_hash": ""
   },
   "deploy/kubernetes/overlays/production/kustomization.yaml": {
@@ -8238,9 +8238,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1793506172.2216654,
-    "seen": 1793508327.6613994,
-    "ast_hash": "f8e00a9d03c0489091ccfd28b922f289",
+    "mtime": 1794683402.3535078,
+    "seen": 1794748780.8820708,
+    "ast_hash": "db4ce239be2e1998d07673b11c173ef3",
     "semantic_hash": ""
   },
   "docs/engineering/EMAIL_AUTH_LOCAL_SETUP.md": {
@@ -9996,9 +9996,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/public/sw.js": {
-    "mtime": 1793651306.6211305,
-    "seen": 1793693275.8180795,
-    "ast_hash": "365e2e2e1591c19d6ab2a6245d547ec9",
+    "mtime": 1794654295.8833072,
+    "seen": 1794748779.5272408,
+    "ast_hash": "044c528f18d0dd5f783a792363c29d13",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/language-selector.tsx": {
@@ -10056,15 +10056,15 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/lib/offline-storage.ts": {
-    "mtime": 1793474388.7795596,
-    "seen": 1793505291.3324564,
-    "ast_hash": "bdae28abbaabf9f6ac706ff43ab311fe",
+    "mtime": 1794654608.7516139,
+    "seen": 1794748779.5488496,
+    "ast_hash": "34ceca7502cc3c9d798d04ea5724750c",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/lib/sync-manager.ts": {
-    "mtime": 1793474455.4005153,
-    "seen": 1793505291.3324594,
-    "ast_hash": "8e526ab35c72f6b9c9728be7458cf220",
+    "mtime": 1794654608.8414001,
+    "seen": 1794748779.548854,
+    "ast_hash": "cad7d53d4843e8a31f6592edebe207e5",
     "semantic_hash": ""
   },
   "apps/web-portal/tests/adversarial-pwa-localization.test.ts": {
@@ -10080,9 +10080,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/tests/pwa-offline.test.ts": {
-    "mtime": 1793651307.3331923,
-    "seen": 1793693275.832189,
-    "ast_hash": "a1239a747d0c1ae809caa23c22141d9c",
+    "mtime": 1794654563.664399,
+    "seen": 1794748779.5566325,
+    "ast_hash": "a50ea2de3709d17288ee828355bc1780",
     "semantic_hash": ""
   },
   "artifacts/training/automated-finetuning/checkpoint-final/adapter_config.json": {
@@ -10170,9 +10170,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/run_e2e_suite.py": {
-    "mtime": 1793475603.723197,
-    "seen": 1793505291.525568,
-    "ast_hash": "39f1c469e87c09325c5cca633a6dca64",
+    "mtime": 1794684824.1716301,
+    "seen": 1794748780.3741026,
+    "ast_hash": "a861f9de6ca28cd990057c43c6852c02",
     "semantic_hash": ""
   },
   "tests/e2e/test_tier1_feature_coverage.py": {
@@ -10242,8 +10242,8 @@
     "semantic_hash": ""
   },
   "apps/web-portal/.pwa_bridge_idb_state.json": {
-    "mtime": 1793509689.2118018,
-    "seen": 1793554312.2772806,
+    "mtime": 1794684605.2273273,
+    "seen": 1794748779.5212188,
     "ast_hash": "bfd7d87f6db6126b609df96ef0ec946b",
     "semantic_hash": ""
   },
@@ -10278,15 +10278,15 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/mirofish-swarm-simulation.tsx": {
-    "mtime": 1793646636.3774712,
-    "seen": 1793646758.026924,
-    "ast_hash": "28d438c4fb478ecaba5225b010216a6d",
+    "mtime": 1794647292.217492,
+    "seen": 1794748779.5355883,
+    "ast_hash": "6a0e6fd35188b8c8bd95b7eb5f97217e",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/spatial-cluster-view.tsx": {
-    "mtime": 1793565514.620251,
-    "seen": 1793644452.423476,
-    "ast_hash": "f81b710f567a268d54c0c8749a7afab0",
+    "mtime": 1794746265.5076532,
+    "seen": 1794748779.5367494,
+    "ast_hash": "188a19fafcd26d3c4087f859427cce1f",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/universal-civic-intake.tsx": {
@@ -10308,9 +10308,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/first-load-splash.tsx": {
-    "mtime": 1793651306.2603738,
-    "seen": 1793693275.8211226,
-    "ast_hash": "28965d9795dd0684861b5a282c9c7cc5",
+    "mtime": 1794741967.4569256,
+    "seen": 1794748779.535159,
+    "ast_hash": "6ecf620e805d5ef5c2f224ef35f65c8b",
     "semantic_hash": ""
   },
   "tools/build_brand_assets.js": {
@@ -10578,9 +10578,9 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/report/page.tsx": {
-    "mtime": 1793811699.7238839,
-    "seen": 1793812374.8976164,
-    "ast_hash": "a0beeb105d22aa1f4d1807861f21f39b",
+    "mtime": 1794742452.0228572,
+    "seen": 1794748779.549743,
+    "ast_hash": "036873a64de2e37fb9880235f28d7dfd",
     "semantic_hash": ""
   },
   "apps/web-portal/public/android_sms_gateway.py": {
@@ -10590,15 +10590,15 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/api/sms/send/route.ts": {
-    "mtime": 1793717564.3539848,
-    "seen": 1793812374.893451,
-    "ast_hash": "21c3ea3f321430118dfd8d27ba9df362",
+    "mtime": 1794649627.3046885,
+    "seen": 1794748779.52826,
+    "ast_hash": "ad70bdf63401152411c0b642f6c95cc8",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/grievance-tracker.tsx": {
-    "mtime": 1793811735.9368262,
-    "seen": 1793812374.894395,
-    "ast_hash": "02aa1e58c3c8cdc610984ef40f115db5",
+    "mtime": 1794646481.1459897,
+    "seen": 1794748779.535168,
+    "ast_hash": "c61d6ca3d16fc92b5876d44bdb0aab11",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/mobile-gateway-modal.tsx": {
@@ -10608,27 +10608,309 @@
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/officer-grievance-feed.tsx": {
-    "mtime": 1793811873.6899722,
-    "seen": 1793812374.8947036,
-    "ast_hash": "1ad995bc3434fcb374ae93d0c7b75f56",
+    "mtime": 1794646542.866334,
+    "seen": 1794748779.5359676,
+    "ast_hash": "9c9e8cab9e3ec14e55dbb7091b2455a0",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/rural-gis-map.tsx": {
-    "mtime": 1793811751.3018565,
-    "seen": 1793812374.8950796,
+    "mtime": 1793812567.4156864,
+    "seen": 1794748779.5367453,
     "ast_hash": "90e4fcf37c80002a15193cd761da3106",
     "semantic_hash": ""
   },
   "apps/web-portal/src/app/components/work-order-modal.tsx": {
-    "mtime": 1793811287.5476239,
-    "seen": 1793812374.8955219,
-    "ast_hash": "604de0efb357e3c768c5f5e7a6839062",
+    "mtime": 1793812556.5691516,
+    "seen": 1794748779.5416157,
+    "ast_hash": "55f365d10a2986e528270aa644d7e180",
     "semantic_hash": ""
   },
   "tools/mobile-sms-gateway/android_sms_gateway.py": {
     "mtime": 1793698255.2395618,
     "seen": 1793812375.0706642,
     "ast_hash": "118ffe16403f86c18632de14cbf4d642",
+    "semantic_hash": ""
+  },
+  "apps/admin-portal/src/app/api/audit/route.ts": {
+    "mtime": 1794683314.353263,
+    "seen": 1794748779.515365,
+    "ast_hash": "791ef2412aaac8ec6965ace2b8c4c407",
+    "semantic_hash": ""
+  },
+  "apps/admin-portal/src/app/api/status/route.ts": {
+    "mtime": 1794683314.421505,
+    "seen": 1794748779.5158584,
+    "ast_hash": "7d36b34ddf2b48551e872b3aecdf45c1",
+    "semantic_hash": ""
+  },
+  "apps/admin-portal/src/app/api/status/stream/route.ts": {
+    "mtime": 1794685649.4010155,
+    "seen": 1794748779.515864,
+    "ast_hash": "6c027f3d8b11ba45c4af5796c8ee51c8",
+    "semantic_hash": ""
+  },
+  "apps/admin-portal/tests/admin-dashboard.test.ts": {
+    "mtime": 1794685212.7578804,
+    "seen": 1794748779.5158749,
+    "ast_hash": "55859b97008035a2c158063356f42aa3",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/grievances/[ticketId]/dispatch/route.ts": {
+    "mtime": 1794651095.1168933,
+    "seen": 1794748779.5277398,
+    "ast_hash": "3b7aba56208d2a1bc08c25bc3cc009b8",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/grievances/route.ts": {
+    "mtime": 1794651086.3132997,
+    "seen": 1794748779.5277436,
+    "ast_hash": "839ad5b359947584a317e916b37cf0e0",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/knowledge/documents/route.ts": {
+    "mtime": 1794648678.2147915,
+    "seen": 1794748779.5282505,
+    "ast_hash": "3659cdd94a15f5054f92fcbfcb1d9b63",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/knowledge/ingest/route.ts": {
+    "mtime": 1794648693.1644902,
+    "seen": 1794748779.5282538,
+    "ast_hash": "a268960f16220259009a9ca7244581ea",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/knowledge/query/route.ts": {
+    "mtime": 1794648703.7539241,
+    "seen": 1794748779.528256,
+    "ast_hash": "08429e0ad069388a68d554c245e4cb09",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/swarm/agent-chat/route.ts": {
+    "mtime": 1794647168.830401,
+    "seen": 1794748779.528263,
+    "ast_hash": "df095b51e63867a594c904c192270ebe",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/swarm/simulate-round/route.ts": {
+    "mtime": 1794647188.6163423,
+    "seen": 1794748779.5282657,
+    "ast_hash": "e5f5c47fab5902f6af6db97d24b65d22",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/telemetry/stream/route.ts": {
+    "mtime": 1794685649.8899624,
+    "seen": 1794748779.5282679,
+    "ast_hash": "6c027f3d8b11ba45c4af5796c8ee51c8",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/vision/inspect/route.ts": {
+    "mtime": 1794683108.989013,
+    "seen": 1794748779.5282712,
+    "ast_hash": "245e234f2d82100df53bd94b6aa84485",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/voice/transcribe/route.ts": {
+    "mtime": 1794684824.2466803,
+    "seen": 1794748779.528274,
+    "ast_hash": "eac448808ca8663809ea83be26252b76",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/api/work-orders/route.ts": {
+    "mtime": 1794651104.1750684,
+    "seen": 1794748779.5282762,
+    "ast_hash": "4cfdd35ee5efed8c65343d7a6992f74e",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/brand-constants.ts": {
+    "mtime": 1794741427.1244943,
+    "seen": 1794748779.5346825,
+    "ast_hash": "db4878f7577fd476adbaf23802a65c3b",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/government-work-order-modal.tsx": {
+    "mtime": 1794650839.849404,
+    "seen": 1794748779.5351634,
+    "ast_hash": "2aac50e0cd2d2caa9582e563e71b798e",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/grievance-work-order-center.tsx": {
+    "mtime": 1794651161.958282,
+    "seen": 1794748779.535171,
+    "ast_hash": "b8db75c29b7946988166a74257f1cfcb",
+    "semantic_hash": ""
+  },
+  "apps/web-portal/src/app/components/knowledge-rag-center.tsx": {
+    "mtime": 1794648780.2916057,
+    "seen": 1794748779.5351753,
+    "ast_hash": "a77a16d781b89dacc8ecc782c5276ccf",
+    "semantic_hash": ""
+  },
+  "scripts/audit-platform.ps1": {
+    "mtime": 1794686469.1698813,
+    "seen": 1794748779.662655,
+    "ast_hash": "3b28c0e82eb01729839e0597d5182821",
+    "semantic_hash": ""
+  },
+  "scripts/audit_roles_ui.mjs": {
+    "mtime": 1794736858.8253064,
+    "seen": 1794748779.6626594,
+    "ast_hash": "f43a884647a34e15c85eef8e95edf8ff",
+    "semantic_hash": ""
+  },
+  "scripts/fetch_role_tokens.py": {
+    "mtime": 1794736732.6655717,
+    "seen": 1794748779.6672993,
+    "ast_hash": "ef2b38b0ab44451c8329beb25cdb0e32",
+    "semantic_hash": ""
+  },
+  "scripts/verify-realtime-telemetry.py": {
+    "mtime": 1794685701.3207543,
+    "seen": 1794748779.672785,
+    "ast_hash": "2ac6d22c2aa1061c77faac4cdc4bdc12",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/events/application/NotificationDispatchService.java": {
+    "mtime": 1794649775.208345,
+    "seen": 1794748779.8840268,
+    "ast_hash": "89ce6a1198cbec1e8d5aa9debdf04a53",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/events/infrastructure/SseBroadcaster.java": {
+    "mtime": 1794685650.380608,
+    "seen": 1794748779.9044685,
+    "ast_hash": "deb02670f8cd2dd17d8b8b3bd5732c46",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/events/web/TelemetryStreamController.java": {
+    "mtime": 1794685650.4678423,
+    "seen": 1794748779.904902,
+    "ast_hash": "e41905d87d217d46e27d90791d46151e",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/application/GrievanceManagementService.java": {
+    "mtime": 1794685701.4026802,
+    "seen": 1794748780.0295,
+    "ast_hash": "9fd74a7c1a3baabd16997a1a6dc690f6",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/domain/GrievanceEntity.java": {
+    "mtime": 1794646185.6592026,
+    "seen": 1794748780.0295055,
+    "ast_hash": "aadccafab6bd6bc3c02f60ab52fa4c4e",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/domain/LinemanEntity.java": {
+    "mtime": 1794646169.4098263,
+    "seen": 1794748780.0295086,
+    "ast_hash": "d017be5acfa1ad5c025954b37e68bcd2",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/domain/WorkOrderEntity.java": {
+    "mtime": 1794646200.747867,
+    "seen": 1794748780.0295117,
+    "ast_hash": "0ecfe6a502ff7da8627aa6e2decf34cd",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/infrastructure/GrievanceRepository.java": {
+    "mtime": 1794647792.4406762,
+    "seen": 1794748780.029514,
+    "ast_hash": "7d7f5c9670b21e186fdec1de72e9bcac",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/infrastructure/LinemanRepository.java": {
+    "mtime": 1794646220.2415965,
+    "seen": 1794748780.0295162,
+    "ast_hash": "64b8c4d1307eaa9f19a35046fe34b6b6",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/infrastructure/WorkOrderRepository.java": {
+    "mtime": 1794646214.380586,
+    "seen": 1794748780.029519,
+    "ast_hash": "c34c76c10dceb68ed0d1ea0e412688d1",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/web/GrievanceController.java": {
+    "mtime": 1794646273.28285,
+    "seen": 1794748780.0295215,
+    "ast_hash": "f5443bd2a2b4c80a3a70b519fa104f35",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/web/WorkOrderController.java": {
+    "mtime": 1794646283.3346431,
+    "seen": 1794748780.0295236,
+    "ast_hash": "7ddefc61b24cec6c551b8a889227dbe7",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/main/java/com/airural/platform/core/grievance/web/dto/GrievanceDtos.java": {
+    "mtime": 1794646235.08607,
+    "seen": 1794748780.029526,
+    "ast_hash": "d5649480bf8ccfa6543ea3a748b0f519",
+    "semantic_hash": ""
+  },
+  "services/core-backend/src/test/java/com/airural/platform/core/events/SseBroadcasterTests.java": {
+    "mtime": 1794685650.9292157,
+    "seen": 1794748780.3205953,
+    "ast_hash": "c9c2b2bede8fc3411418d367ca51fe75",
+    "semantic_hash": ""
+  },
+  "tests/e2e/test_tier5_live_governance_multimodal.py": {
+    "mtime": 1794684271.8411252,
+    "seen": 1794748780.376042,
+    "ast_hash": "3aacfcc2cf7a87397986f45e5580ea94",
+    "semantic_hash": ""
+  },
+  "tests/performance/run_stress_benchmark.py": {
+    "mtime": 1794686079.6757555,
+    "seen": 1794748780.3834708,
+    "ast_hash": "1170cc18cac9c0b29841b86e76c5c389",
+    "semantic_hash": ""
+  },
+  "tests/performance/test_high_concurrency_burst.py": {
+    "mtime": 1794686079.7193878,
+    "seen": 1794748780.3834743,
+    "ast_hash": "c046ca5308f1bf4c8feb9d26ace5b656",
+    "semantic_hash": ""
+  },
+  "PRODUCTION_RUNBOOK.md": {
+    "mtime": 1794686446.3480575,
+    "seen": 1794748780.681407,
+    "ast_hash": "feaee5fbd629eefdb971eec0eb145227",
+    "semantic_hash": ""
+  },
+  "audit-report.md": {
+    "mtime": 1794731031.844166,
+    "seen": 1794748780.8490422,
+    "ast_hash": "1469f436683fbb913213f758de273a70",
+    "semantic_hash": ""
+  },
+  "deploy/helm/gramdrishti/Chart.yaml": {
+    "mtime": 1794682671.8414414,
+    "seen": 1794748780.8606617,
+    "ast_hash": "af68d5989d8217e372d87c0edda5e3fe",
+    "semantic_hash": ""
+  },
+  "deploy/helm/gramdrishti/templates/configmap.yaml": {
+    "mtime": 1794682671.9989738,
+    "seen": 1794748780.8606675,
+    "ast_hash": "9a2c3dee7fffd00b17c014f06932a604",
+    "semantic_hash": ""
+  },
+  "deploy/helm/gramdrishti/templates/deployments.yaml": {
+    "mtime": 1794682672.0314581,
+    "seen": 1794748780.8606708,
+    "ast_hash": "3aa4d179daa7d4b54471d541cea0b9ce",
+    "semantic_hash": ""
+  },
+  "deploy/helm/gramdrishti/templates/ingress.yaml": {
+    "mtime": 1794682672.0711384,
+    "seen": 1794748780.8606744,
+    "ast_hash": "2da1112fdf2fbb3f9b7c05e45a1acf0c",
+    "semantic_hash": ""
+  },
+  "deploy/helm/gramdrishti/values.yaml": {
+    "mtime": 1794682672.1199718,
+    "seen": 1794748780.8606782,
+    "ast_hash": "a57cca9e7dd882e1236240334a8da736",
     "semantic_hash": ""
   }
 }

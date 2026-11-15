@@ -6,12 +6,9 @@
 // Architecture fit: Used across landing page, workspace sidebar, navigation, auth, and metadata.
 
 import { useTranslation } from '../i18n/context';
+import { PRODUCT_BRAND } from './brand-constants';
 
-export const PRODUCT_BRAND = {
-  name: 'GramDristi',
-  tagline: 'Insight Beyond the Obvious.',
-  description: 'A rural intelligence and decision-support platform for evidence-led public action.',
-} as const;
+export { PRODUCT_BRAND };
 
 export function BrandMark({
   size = 40,

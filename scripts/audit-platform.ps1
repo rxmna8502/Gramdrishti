@@ -1,4 +1,4 @@
-﻿# GramDristi - Comprehensive Platform Diagnostic & Health Audit
+# GramDristi - Comprehensive Platform Diagnostic & Health Audit
 # Tagline: Insight Beyond the Obvious.
 # Purpose: Deep automated health audit validating infrastructure, relational data,
 # event streaming, vector retrieval, sovereign neural inference, and edge APIs.

@@ -218,3 +218,4 @@ npm test
    - Validation endpoint verifies document integrity against the PostgreSQL relational state.
 3. **Zero Secrets in Source**:
    - Strict adherence to runtime environment variable injection. All secrets must be provided via Kubernetes Secrets or Docker Compose environment variables.
+

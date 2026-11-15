@@ -83,22 +83,35 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 4px;
-  gap: 4px;
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
 }
 .authModeSwitch button {
-  padding: 6px;
+  min-height: 38px;
+  margin-top: 0;
+  padding: 8px 12px;
   font-size: 13px;
+  font-weight: 600;
   background: transparent;
-  color: var(--ink-soft);
+  color: #334155;
+  border: 0;
+  border-radius: 6px;
   box-shadow: none;
   transform: none;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+.authModeSwitch button:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #0f172a;
 }
 .authModeSwitch button[aria-pressed='true'] {
-  background: var(--teal);
-  color: white;
+  background: var(--teal, #164e3f);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 .authModeSwitch button:disabled {
   opacity: 0.55;
@@ -459,13 +472,17 @@ button:disabled {
 }
 
 .sidebarFooter {
+  position: sticky;
+  bottom: 0;
   display: grid;
   gap: 4px;
   margin-top: auto;
-  padding: 14px 10px 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 10px 14px;
+  background: inherit;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
   color: #a9bdb6;
   font-size: 12px;
+  z-index: 10;
 }
 
 .sidebarFooter strong {
@@ -2619,10 +2636,25 @@ body {
 
 .civicKicker {
   margin: 0;
-  color: #1b5e43;
+  color: #164e3f;
   font-size: 11px;
   font-weight: 850;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.civicHeroContent .civicKicker,
+.inverse .civicKicker,
+.civicFinalCta .civicKicker {
+  display: inline-block;
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(134, 239, 172, 0.4);
+  color: #86efac;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(8px);
 }
 
 .civicHero h1,
@@ -3092,13 +3124,23 @@ body {
 
 .appShell {
   grid-template-columns: 276px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   overflow-y: auto;
   padding: 22px 14px 16px;
   background: #172b24;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 .brandHomeButton {
@@ -3411,11 +3453,15 @@ body {
   background: #fff;
 }
 
-.civicSignInForm button {
+.civicSignInForm button:not(.authModeSwitch button) {
   min-height: 48px;
   margin-top: 8px;
   border-radius: 4px;
   background: var(--green);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
 .civicAuthMessage {
@@ -4254,4 +4300,31 @@ html {
   padding-left: 8px;
   border-left: 1px solid var(--line);
   margin-top: 2px;
+}
+
+/* Civic Grievance Intake Category Grid & Responsive Layout */
+.civicReportRoot {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+.reportCategoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .reportCategoryGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .civicReportHeader {
+    padding: 10px 14px !important;
+  }
+  .civicReportBadge {
+    display: none !important;
+  }
 }

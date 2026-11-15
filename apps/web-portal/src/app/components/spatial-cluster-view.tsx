@@ -87,8 +87,10 @@ const DEMO_CLUSTERS: IncidentCluster[] = [
 
 export function SpatialClusterView({
   onSelectCluster,
+  canApproveWorkOrders = true,
 }: Readonly<{
   onSelectCluster?: (cluster: IncidentCluster) => void;
+  canApproveWorkOrders?: boolean;
 }>) {
   const { t } = useTranslation();
   const [selectedCluster, setSelectedCluster] = useState<IncidentCluster>(DEMO_CLUSTERS[0]);
@@ -311,22 +313,29 @@ export function SpatialClusterView({
             <p style={{ fontSize: 12, color: '#475569', lineHeight: 1.5, margin: '0 0 12px 0' }}>
               {selectedCluster.policyAction.recommendation}
             </p>
-            <button
-              type="button"
-              style={{
-                minHeight: 'auto',
-                padding: '7px 14px',
-                background: '#1c3829',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: 5,
-                fontSize: 12,
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              Approve Field Work Order
-            </button>
+            {canApproveWorkOrders ? (
+              <button
+                type="button"
+                onClick={() => alert(`Work order for ${selectedCluster.id} approved and queued for Gram Panchayat execution.`)}
+                style={{
+                  minHeight: 'auto',
+                  padding: '7px 14px',
+                  background: '#1c3829',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: 5,
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                Approve Field Work Order
+              </button>
+            ) : (
+              <span style={{ fontSize: 11, color: '#64748b', fontStyle: 'italic', display: 'inline-block' }}>
+                Work order authorization requires Executive or Analyst review privileges.
+              </span>
+            )}
           </div>
 
           {/* Technical Audit Details */}

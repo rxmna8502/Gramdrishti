@@ -561,6 +561,7 @@ export default function PublicReportPage() {
 
   return (
     <div
+      className="civicReportRoot"
       style={{
         minHeight: '100vh',
         background: '#fcfbf8',
@@ -568,10 +569,13 @@ export default function PublicReportPage() {
         fontFamily: 'Manrope, Poppins, system-ui, -apple-system, sans-serif',
         display: 'flex',
         flexDirection: 'column',
+        overflowX: 'hidden',
+        width: '100%',
       }}
     >
       {/* Header */}
       <header
+        className="civicReportHeader"
         style={{
           background: '#ffffff',
           borderBottom: '1px solid #e8e5d9',
@@ -582,13 +586,16 @@ export default function PublicReportPage() {
           position: 'sticky',
           top: 0,
           zIndex: 100,
+          flexWrap: 'wrap',
+          gap: 8,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
           <a href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
-            <BrandLogo width={180} />
+            <BrandLogo width={160} />
           </a>
           <span
+            className="civicReportBadge"
             style={{
               background: '#e8e5d9',
               color: '#173D32',
@@ -600,11 +607,11 @@ export default function PublicReportPage() {
               textTransform: 'uppercase',
             }}
           >
-            Public Grievance Portal
+            Grievance Intake
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <OfflineIndicator compact />
           <LanguageSelector variant="compact" />
           <a
@@ -614,9 +621,10 @@ export default function PublicReportPage() {
               fontWeight: 600,
               color: '#173D32',
               textDecoration: 'none',
-              padding: '6px 14px',
+              padding: '6px 12px',
               borderRadius: 6,
               border: '1px solid #173D32',
+              whiteSpace: 'nowrap',
             }}
           >
             Officer Sign In
@@ -1081,7 +1089,7 @@ export default function PublicReportPage() {
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#475569', marginBottom: 8, letterSpacing: '0.04em' }}>
                 1. Select Public Service Domain
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
+              <div className="reportCategoryGrid">
                 {(Object.keys(categoryConfigs) as Array<keyof typeof categoryConfigs>).map((key) => {
                   const cfg = categoryConfigs[key];
                   const isSelected = category === key;

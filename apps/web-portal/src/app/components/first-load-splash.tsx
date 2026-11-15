@@ -23,7 +23,8 @@ export function FirstLoadSplash({
     const urlParams = new URLSearchParams(window.location.search);
     const forceParam = urlParams.get('splash') === '1' || force;
 
-    if (!hasSeen || forceParam) {
+    const isLanding = window.location.pathname === '/' || window.location.pathname === '';
+    if ((!hasSeen && isLanding) || forceParam) {
       setVisible(true);
 
       // Total animation sequence duration before graceful fade-out

@@ -2302,7 +2302,7 @@ export default function WebPortalSprintOnePage({
           type="button"
         >
           <BrandLockup compact inverse />
-          <p className="eyebrow">{t('common.app_tagline', undefined, 'Public decision support')}</p>
+          <p className="eyebrow">{t('nav.sections.primary', undefined, 'Decision workspace').toUpperCase()}</p>
           <p className="brandSubline">{PRODUCT_BRAND.tagline}</p>
         </button>
         <div className="sidebarSectionLabel">{t('nav.sections.primary', undefined, 'Decision workspace')}</div>
@@ -2452,46 +2452,50 @@ export default function WebPortalSprintOnePage({
                 >
                   Open Field Radar & Log Issue
                 </button>
-                <button
-                  type="button"
-                  style={{
-                    minHeight: 'auto',
-                    background: '#047857',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: 5,
-                    padding: '8px 16px',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                  onClick={() => {
-                    setFieldIntelligenceTab('swarm');
-                    navigateTo('Survey');
-                  }}
-                >
-                  <span>MiroFish Swarm Simulation</span>
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    minHeight: 'auto',
-                    background: '#f8fafc',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: 5,
-                    color: '#1e293b',
-                    padding: '8px 16px',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => navigateTo('Live Decision Trace')}
-                >
-                  View AI Diagnostic Dossier
-                </button>
+                {canAccessView(state.profile, 'Swarm Simulation') && (
+                  <button
+                    type="button"
+                    style={{
+                      minHeight: 'auto',
+                      background: '#047857',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: 5,
+                      padding: '8px 16px',
+                      fontSize: 13,
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                    onClick={() => {
+                      setFieldIntelligenceTab('swarm');
+                      navigateTo('Survey');
+                    }}
+                  >
+                    <span>MiroFish Swarm Simulation</span>
+                  </button>
+                )}
+                {canAccessView(state.profile, 'Live Decision Trace') && (
+                  <button
+                    type="button"
+                    style={{
+                      minHeight: 'auto',
+                      background: '#f8fafc',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: 5,
+                      color: '#1e293b',
+                      padding: '8px 16px',
+                      fontSize: 13,
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => navigateTo('Live Decision Trace')}
+                  >
+                    View AI Diagnostic Dossier
+                  </button>
+                )}
                 <button
                   type="button"
                   style={{
@@ -2533,55 +2537,57 @@ export default function WebPortalSprintOnePage({
             </div>
 
             {/* MiroFish Citizen Swarm Simulation Banner */}
-            <div
-              style={{
-                background: '#ffffff',
-                border: '1px solid #e2ece4',
-                borderRadius: 8,
-                padding: '18px 24px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 16,
-              }}
-            >
-              <div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>
-                  <span>MIROFISH MULTI-AGENT SOCIAL SIMULATION</span>
-                </div>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
-                  Synthetic Village Stakeholder Deliberation & Opinion Sandboxing
-                </h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#64748b' }}>
-                  Simulate rounds of public debate among farmers, ASHA workers, sarpanch, and engineers before executing works orders.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFieldIntelligenceTab('swarm');
-                  navigateTo('Survey');
-                }}
+            {canAccessView(state.profile, 'Swarm Simulation') && (
+              <div
                 style={{
-                  minHeight: 'auto',
-                  background: '#1c3829',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '9px 18px',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  background: '#ffffff',
+                  border: '1px solid #e2ece4',
+                  borderRadius: 8,
+                  padding: '18px 24px',
                   display: 'flex',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  gap: 6,
+                  flexWrap: 'wrap',
+                  gap: 16,
                 }}
               >
-                <span>Launch Swarm Sandbox</span>
-                <span>→</span>
-              </button>
-            </div>
+                <div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>
+                    <span>MIROFISH MULTI-AGENT SOCIAL SIMULATION</span>
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
+                    Synthetic Village Stakeholder Deliberation & Opinion Sandboxing
+                  </h3>
+                  <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#64748b' }}>
+                    Simulate rounds of public debate among farmers, ASHA workers, sarpanch, and engineers before executing works orders.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFieldIntelligenceTab('swarm');
+                    navigateTo('Survey');
+                  }}
+                  style={{
+                    minHeight: 'auto',
+                    background: '#1c3829',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '9px 18px',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span>Launch Swarm Sandbox</span>
+                  <span>→</span>
+                </button>
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
               <div
@@ -2631,7 +2637,10 @@ export default function WebPortalSprintOnePage({
               </div>
             </div>
 
-            <SpatialClusterView onSelectCluster={() => navigateTo('Survey')} />
+            <SpatialClusterView
+              onSelectCluster={() => navigateTo('Survey')}
+              canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+            />
           </section>
         ) : null}
 
@@ -2768,7 +2777,9 @@ export default function WebPortalSprintOnePage({
               <RuralGisMap height={540} />
             ) : (
               <>
-                <SpatialClusterView />
+                <SpatialClusterView
+                  canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+                />
             
             <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
               <UniversalCivicIntake

@@ -7,9 +7,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'AI Rural Admin Portal',
+  title: 'GramDristi — Executive Operations Command Center',
   description:
-    'Sprint 1 administration overview for platform services and production-readiness gates.',
+    'Executive command center for platform services, infrastructure telemetry, and production-readiness gates.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

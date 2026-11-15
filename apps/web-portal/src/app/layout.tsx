@@ -5,7 +5,7 @@
  */
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { PRODUCT_BRAND } from './components/brand';
+import { PRODUCT_BRAND } from './components/brand-constants';
 import { FirstLoadSplash } from './components/first-load-splash';
 import { LanguageProvider } from './i18n/context';
 import './globals.css';
