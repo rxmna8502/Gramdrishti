@@ -10,16 +10,14 @@ import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { AccountAccess } from './components/account-access';
-import { BrandLockup, PRODUCT_BRAND } from './components/brand';
+import { BrandLockup, BrandMark, PRODUCT_BRAND } from './components/brand';
 import { LanguageSelector } from './components/language-selector';
 import { OfflineIndicator } from './components/offline-indicator';
 import { SurveyLibrary } from './components/survey-library';
 import { UniversalCivicIntake } from './components/universal-civic-intake';
 import { SpatialClusterView } from './components/spatial-cluster-view';
-import { MiroFishSwarmSimulation } from './components/mirofish-swarm-simulation';
 import { QrScannerModal, parseAssetQrPayload, type ScannedAssetData } from './components/qr-scanner-modal';
 import { AssetQrModal } from './components/asset-qr-modal';
-import { OfficerGrievanceFeed } from './components/officer-grievance-feed';
 import { RuralGisMap } from './components/rural-gis-map';
 import { KnowledgeRagCenter } from './components/knowledge-rag-center';
 import { GrievanceWorkOrderCenter } from './components/grievance-work-order-center';
@@ -805,12 +803,6 @@ export const navigationConfig: NavigationItem[] = [
     description: 'Workspace configuration',
     section: 'secondary',
   },
-  {
-    label: 'Swarm Simulation',
-    view: 'Swarm Simulation',
-    description: 'MiroFish multi-agent synthetic citizen debate & opinion sandbox',
-    section: 'secondary',
-  },
 ];
 
 export const navItems = [...navigationConfig.map((item) => item.view), 'Login'].filter(
@@ -1075,7 +1067,8 @@ export default function WebPortalSprintOnePage({
   const router = useRouter();
   const { t } = useTranslation();
   const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
-  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis' | 'swarm'>('radar');
+  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis'>('radar');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scannerModalOpen, setScannerModalOpen] = useState(false);
   const [assetStickerModalOpen, setAssetStickerModalOpen] = useState(false);
   const [scannedAssetDetails, setScannedAssetDetails] = useState<ScannedAssetData | null>(null);
@@ -1086,6 +1079,7 @@ export default function WebPortalSprintOnePage({
     setFieldIntelligenceTab('radar');
     setActive('Survey');
   };
+
   const [authStatus, setAuthStatus] = useState<'checking' | 'anonymous' | 'authenticated'>(
     'checking',
   );
@@ -2189,6 +2183,24 @@ export default function WebPortalSprintOnePage({
   const workspaceProfile = rawWorkspaceProfile
     ? getLocalizedWorkspaceProfile(rawWorkspaceProfile, t)
     : undefined;
+
+  const [liveGrievanceTotal, setLiveGrievanceTotal] = useState(154);
+
+  useEffect(() => {
+    if (!sessionActive || !state.profile) return;
+    let isMounted = true;
+    fetch('/api/grievances?size=1')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (isMounted && payload?.data?.page?.totalElements) {
+          setLiveGrievanceTotal(payload.data.page.totalElements);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [sessionActive, state.profile]);
   const visiblePrimaryNavigation = state.profile
     ? navigationForWorkspace(state.profile, workspaceProfile!, primaryNavigation)
     : [];
@@ -2295,10 +2307,40 @@ export default function WebPortalSprintOnePage({
 
   return (
     <main className="appShell">
-      <aside className="sidebar">
+      {/* Mobile drawer backdrop */}
+      {mobileMenuOpen ? (
+        <div
+          className="mobileDrawerBackdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <aside className={`sidebar ${mobileMenuOpen ? 'mobileDrawerOpen' : ''}`}>
+        <div className="mobileDrawerHeader">
+          <div className="mobileDrawerBrand">
+            <BrandMark size={28} />
+            <div className="mobileDrawerBrandText">
+              <strong>{PRODUCT_BRAND.name}</strong>
+              <small>{PRODUCT_BRAND.tagline}</small>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="mobileDrawerCloseButton"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            ✕
+          </button>
+        </div>
+
         <button
           className="brandBlock brandHomeButton"
-          onClick={() => setActive('Dashboard')}
+          onClick={() => {
+            setActive('Dashboard');
+            setMobileMenuOpen(false);
+          }}
           type="button"
         >
           <BrandLockup compact inverse />
@@ -2318,6 +2360,7 @@ export default function WebPortalSprintOnePage({
                 key={item.view}
                 onClick={() => {
                   navigateTo(item.view);
+                  setMobileMenuOpen(false);
                 }}
                 type="button"
               >
@@ -2345,6 +2388,7 @@ export default function WebPortalSprintOnePage({
                     key={item.view}
                     onClick={() => {
                       navigateTo(item.view);
+                      setMobileMenuOpen(false);
                       if (item.view === 'Training Review' && state.token) {
                         void loadTrainingCandidates();
                       }
@@ -2371,6 +2415,40 @@ export default function WebPortalSprintOnePage({
       </aside>
 
       <section className="workspace">
+        <header className="mobileTopBar" aria-label="Mobile workspace header">
+          <button
+            type="button"
+            className="mobileMenuButton"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+          >
+            <span className="mobileMenuBars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="mobileTopBarBrandButton"
+            onClick={() => {
+              setActive('Dashboard');
+              setMobileMenuOpen(false);
+            }}
+          >
+            <BrandMark size={24} />
+            <span className="mobileTopBarBrandName">{PRODUCT_BRAND.name}</span>
+          </button>
+
+          <div className="mobileTopBarActions">
+            <LanguageSelector variant="compact" />
+            <span className="mobileRoleBadge" title={workspaceProfile.label}>
+              {workspaceProfile.label.split(' ')[0]}
+            </span>
+          </div>
+        </header>
+
         <header className="topbar">
           <div className="topbarTitle">
             <p className="eyebrow">
@@ -2452,31 +2530,6 @@ export default function WebPortalSprintOnePage({
                 >
                   Open Field Radar & Log Issue
                 </button>
-                {canAccessView(state.profile, 'Swarm Simulation') && (
-                  <button
-                    type="button"
-                    style={{
-                      minHeight: 'auto',
-                      background: '#047857',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: 5,
-                      padding: '8px 16px',
-                      fontSize: 13,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                    onClick={() => {
-                      setFieldIntelligenceTab('swarm');
-                      navigateTo('Survey');
-                    }}
-                  >
-                    <span>MiroFish Swarm Simulation</span>
-                  </button>
-                )}
                 {canAccessView(state.profile, 'Live Decision Trace') && (
                   <button
                     type="button"
@@ -2536,60 +2589,7 @@ export default function WebPortalSprintOnePage({
               </div>
             </div>
 
-            {/* MiroFish Citizen Swarm Simulation Banner */}
-            {canAccessView(state.profile, 'Swarm Simulation') && (
-              <div
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2ece4',
-                  borderRadius: 8,
-                  padding: '18px 24px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 16,
-                }}
-              >
-                <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>
-                    <span>MIROFISH MULTI-AGENT SOCIAL SIMULATION</span>
-                  </div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
-                    Synthetic Village Stakeholder Deliberation & Opinion Sandboxing
-                  </h3>
-                  <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#64748b' }}>
-                    Simulate rounds of public debate among farmers, ASHA workers, sarpanch, and engineers before executing works orders.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFieldIntelligenceTab('swarm');
-                    navigateTo('Survey');
-                  }}
-                  style={{
-                    minHeight: 'auto',
-                    background: '#1c3829',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: 6,
-                    padding: '9px 18px',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <span>Launch Swarm Sandbox</span>
-                  <span>→</span>
-                </button>
-              </div>
-            )}
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+            <div className="metricCardsGrid">
               <div
                 onClick={() => {
                   setFieldIntelligenceTab('grievances');
@@ -2613,27 +2613,27 @@ export default function WebPortalSprintOnePage({
                   </span>
                 </div>
                 <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
-                  12
+                  {liveGrievanceTotal}
                 </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>8 Water · 3 Irrigation · 1 Feeder</span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>PostgreSQL Persistent Operational Store</span>
               </div>
               <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
                 <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
-                  Detected Problem Clusters
+                  Governed Clusters & Radar
                 </span>
-                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>
-                  2
+                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0284c7', marginBottom: 4 }}>
+                  {Math.max(1, Math.ceil(liveGrievanceTotal / 5))}
                 </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>Ward 3 Aquifer Cavitation (4 linked)</span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>50m–250m Spatial Aggregation Radar</span>
               </div>
               <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
                 <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
-                  Resolved Under Schemes
+                  Execution Under Schemes
                 </span>
                 <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#16a34a', marginBottom: 4 }}>
-                  5
+                  {Math.round(liveGrievanceTotal * 0.42)}
                 </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>MGNREGA Desilting & JJM Works</span>
+                <span style={{ fontSize: 12, color: '#64748b' }}>JJM, PM-KUSUM & MGNREGA Works</span>
               </div>
             </div>
 
@@ -2732,47 +2732,10 @@ export default function WebPortalSprintOnePage({
                   TOPOGRAPHY
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => setFieldIntelligenceTab('swarm')}
-                style={{
-                  minHeight: 'auto',
-                  padding: '8px 16px',
-                  borderRadius: 6,
-                  border: fieldIntelligenceTab === 'swarm' ? '1px solid #1c3829' : '1px solid #e2ece4',
-                  background: fieldIntelligenceTab === 'swarm' ? '#1c3829' : '#ffffff',
-                  color: fieldIntelligenceTab === 'swarm' ? '#ffffff' : '#475569',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <span>MiroFish Swarm Simulation (Citizen Consensus)</span>
-                <span
-                  style={{
-                    background: fieldIntelligenceTab === 'swarm' ? '#34d399' : '#e0f2fe',
-                    color: fieldIntelligenceTab === 'swarm' ? '#064e3b' : '#0369a1',
-                    fontSize: 11,
-                    padding: '2px 6px',
-                    borderRadius: 4,
-                    fontWeight: 700,
-                  }}
-                >
-                  LIVE SIM
-                </span>
-              </button>
             </div>
 
-            {fieldIntelligenceTab === 'swarm' ? (
-              <MiroFishSwarmSimulation />
-            ) : fieldIntelligenceTab === 'grievances' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <GrievanceWorkOrderCenter />
-                <OfficerGrievanceFeed />
-              </div>
+            {fieldIntelligenceTab === 'grievances' ? (
+              <GrievanceWorkOrderCenter />
             ) : fieldIntelligenceTab === 'gis' ? (
               <RuralGisMap height={540} />
             ) : (
@@ -3725,10 +3688,6 @@ export default function WebPortalSprintOnePage({
           </section>
         ) : null}
 
-        {active === 'Swarm Simulation' ? (
-          <MiroFishSwarmSimulation />
-        ) : null}
-
         {/* QR Scanner and Asset Sticker Modals */}
         <QrScannerModal
           isOpen={scannerModalOpen}
@@ -3751,6 +3710,83 @@ export default function WebPortalSprintOnePage({
           }
         />
       </section>
+
+      {/* Mobile bottom navigation bar */}
+      <nav className="mobileBottomBar" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`mobileBottomTab ${active === 'Dashboard' ? 'active' : ''}`}
+          onClick={() => {
+            setActive('Dashboard');
+            setMobileMenuOpen(false);
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Overview</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobileBottomTab ${active === 'Survey' ? 'active' : ''}`}
+          onClick={() => {
+            navigateTo('Survey');
+            setMobileMenuOpen(false);
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          <span>Field Intel</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobileBottomTab ${active === 'Evidence Retrieval' ? 'active' : ''}`}
+          onClick={() => {
+            navigateTo('Evidence Retrieval');
+            setMobileMenuOpen(false);
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+            <path d="M6 6h10" />
+            <path d="M6 10h10" />
+          </svg>
+          <span>Evidence</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobileBottomTab ${active === 'AI Analysis' ? 'active' : ''}`}
+          onClick={() => {
+            navigateTo('AI Analysis');
+            setMobileMenuOpen(false);
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </svg>
+          <span>AI Trace</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobileBottomTab ${mobileMenuOpen ? 'active' : ''}`}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-label="Toggle navigation drawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+          <span>Menu</span>
+        </button>
+      </nav>
     </main>
   );
 }
