@@ -11,12 +11,14 @@ import { SupportedLanguage } from '../i18n/types';
 export interface LanguageSelectorProps {
   className?: string;
   variant?: 'compact' | 'expanded';
+  align?: 'left' | 'right';
   id?: string;
 }
 
 export function LanguageSelector({
   className = '',
   variant = 'compact',
+  align = 'right',
   id: customId,
 }: Readonly<LanguageSelectorProps>) {
   const { language, setLanguage, supportedLanguages, t } = useTranslation();
@@ -140,7 +142,7 @@ export function LanguageSelector({
           style={{
             position: 'absolute',
             top: 'calc(100% + 4px)',
-            right: 0,
+            ...(align === 'left' ? { left: 0 } : { right: 0 }),
             zIndex: 1000,
             minWidth: '180px',
             margin: 0,

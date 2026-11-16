@@ -2336,7 +2336,7 @@ export default function WebPortalSprintOnePage({
         </div>
 
         <div className="mobileDrawerLangSelector">
-          <LanguageSelector variant="compact" />
+          <LanguageSelector variant="compact" align="left" />
         </div>
 
         <button

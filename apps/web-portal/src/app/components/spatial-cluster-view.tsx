@@ -165,9 +165,9 @@ export function SpatialClusterView({
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 340px) 1fr', gap: 20, alignItems: 'start' }}>
+      <div className="civicClusterLayout">
         {/* Left: Active Clusters */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="civicClusterFeed" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             <span>Active Incidents</span>
             <span>{clusters.length} Clusters</span>
@@ -200,6 +200,8 @@ export function SpatialClusterView({
                   textAlign: 'left',
                   transition: 'all 0.15s ease',
                   boxShadow: isSelected ? '0 1px 3px rgba(0,0,0,0.05)' : 'none',
+                  boxSizing: 'border-box',
+                  width: '100%',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -231,11 +233,14 @@ export function SpatialClusterView({
 
         {/* Right: Dossier */}
         <div
+          className="civicClusterDossier"
           style={{
             background: '#ffffff',
             border: '1px solid #e2ece4',
             borderRadius: 8,
-            padding: '20px 24px',
+            boxSizing: 'border-box',
+            width: '100%',
+            maxWidth: '100%',
           }}
         >
           {/* Dossier Header */}
