@@ -2335,6 +2335,10 @@ export default function WebPortalSprintOnePage({
           </button>
         </div>
 
+        <div className="mobileDrawerLangSelector">
+          <LanguageSelector variant="compact" />
+        </div>
+
         <button
           className="brandBlock brandHomeButton"
           onClick={() => {
@@ -2442,7 +2446,6 @@ export default function WebPortalSprintOnePage({
           </button>
 
           <div className="mobileTopBarActions">
-            <LanguageSelector variant="compact" />
             <span className="mobileRoleBadge" title={workspaceProfile.label}>
               {workspaceProfile.label.split(' ')[0]}
             </span>
@@ -2489,27 +2492,20 @@ export default function WebPortalSprintOnePage({
         </section>
 
         {active === 'Dashboard' ? (
-          <section className="dashboardStack" style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
-            <div
-              style={{
-                background: '#ffffff',
-                border: '1px solid #e2ece4',
-                borderRadius: 8,
-                padding: '24px 28px',
-              }}
-            >
+          <section className="dashboardStack">
+            <div className="dashboardHeroCard">
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '3px 10px', borderRadius: 4, fontSize: 12, fontWeight: 600, marginBottom: 10 }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }} />
                 <span>Pipri Gram Panchayat · Ward 03 & 04</span>
               </div>
-              <h2 style={{ fontSize: 24, fontWeight: 600, color: '#0f172a', margin: '0 0 6px 0' }}>
+              <h2 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', margin: '0 0 6px 0', lineHeight: 1.3 }}>
                 Village Operational Pulse & Root Cause Board
               </h2>
-              <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 18px 0', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.5 }}>
                 Decentralized citizen grievances, nearby 50m–250m walking clusters, and policy-grounded program interventions.
               </p>
               
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div className="heroActionButtons">
                 <button
                   type="button"
                   style={{
@@ -2518,7 +2514,7 @@ export default function WebPortalSprintOnePage({
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: 5,
-                    padding: '8px 16px',
+                    padding: '9px 14px',
                     fontSize: 13,
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -2539,7 +2535,7 @@ export default function WebPortalSprintOnePage({
                       border: '1px solid #cbd5e1',
                       borderRadius: 5,
                       color: '#1e293b',
-                      padding: '8px 16px',
+                      padding: '9px 14px',
                       fontSize: 13,
                       fontWeight: 500,
                       cursor: 'pointer',
@@ -2557,12 +2553,13 @@ export default function WebPortalSprintOnePage({
                     color: '#173D32',
                     border: 'none',
                     borderRadius: 5,
-                    padding: '8px 16px',
+                    padding: '9px 14px',
                     fontSize: 13,
                     fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'center',
                     gap: 6,
                   }}
                   onClick={() => setScannerModalOpen(true)}
@@ -2577,7 +2574,7 @@ export default function WebPortalSprintOnePage({
                     border: '1px solid #cbd5e1',
                     borderRadius: 5,
                     color: '#475569',
-                    padding: '8px 16px',
+                    padding: '9px 14px',
                     fontSize: 13,
                     fontWeight: 500,
                     cursor: 'pointer',
