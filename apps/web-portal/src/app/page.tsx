@@ -3942,7 +3942,6 @@ function CivicLandingPage({
         />
         <div className="civicHeroShade" aria-hidden="true" />
         <div className="civicHeroContent">
-          <p className="civicKicker">{t('landing.hero_kicker', undefined, 'Public programs / field intelligence / accountable action')}</p>
           <h1 id="civic-hero-title">{PRODUCT_BRAND.name}</h1>
           <p className="civicHeroStatement">{t('landing.hero_statement', undefined, 'From field observation to evidence-backed action.')}</p>
           <p className="civicHeroCopy">
