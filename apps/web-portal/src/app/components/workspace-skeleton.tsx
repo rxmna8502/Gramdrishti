@@ -103,9 +103,9 @@ function SurveySkeleton() {
   return (
     <div className="dashboardStack skeletonContainer" aria-busy="true" aria-label="Loading Field Intelligence">
       {/* Sub-tab navigation bar skeleton */}
-      <div style={{ display: 'flex', gap: 10, padding: '6px 0 16px', borderBottom: '1px solid #e2ece4' }}>
+      <div className="skeletonTabsBar">
         {[140, 160, 120, 150].map((width, idx) => (
-          <div key={idx} className="skeletonPulse" style={{ width, height: 36, borderRadius: 6 }} />
+          <div key={idx} className="skeletonPulse" style={{ width, minWidth: width, height: 36, borderRadius: 6, flexShrink: 0 }} />
         ))}
       </div>
 
@@ -148,7 +148,7 @@ function EvidenceSkeleton() {
       </div>
 
       {/* Evidence Document Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+      <div className="skeletonCardGridAuto">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -170,7 +170,7 @@ function TraceSkeleton() {
   return (
     <div className="dashboardStack skeletonContainer" aria-busy="true" aria-label="Loading AI Analysis">
       {/* Telemetry Summary Bar */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+      <div className="skeletonTelemetryGrid">
         {['Latency', 'Coherence', 'Grounding', 'Tokens'].map((lbl, idx) => (
           <div key={idx} style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 18px' }}>
             <div className="skeletonPulse" style={{ width: 70, height: 12, borderRadius: 4, marginBottom: 8 }} />
@@ -209,7 +209,7 @@ function RecommendationsSkeleton() {
         <div className="skeletonPulse" style={{ width: '70%', height: 16, borderRadius: 4 }} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <div className="skeletonCardGridAuto">
         {[1, 2, 3].map((i) => (
           <div key={i} style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -230,7 +230,7 @@ function RecommendationsSkeleton() {
 function EvaluationSkeleton() {
   return (
     <div className="dashboardStack skeletonContainer" aria-busy="true" aria-label="Loading Evaluation">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+      <div className="skeletonCardGrid3">
         {[1, 2, 3].map((i) => (
           <div key={i} style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: 20, textAlign: 'center' }}>
             <div className="skeletonPulse" style={{ width: 90, height: 14, borderRadius: 4, margin: '0 auto 12px' }} />
@@ -258,7 +258,7 @@ function EvaluationSkeleton() {
 function GovernanceSkeleton() {
   return (
     <div className="dashboardStack skeletonContainer" aria-busy="true" aria-label="Loading Governance">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+      <div className="skeletonCardGrid3">
         {[1, 2, 3].map((i) => (
           <div key={i} style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: 18 }}>
             <div className="skeletonPulse" style={{ width: 100, height: 14, borderRadius: 4, marginBottom: 10 }} />

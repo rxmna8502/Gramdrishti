@@ -2349,6 +2349,48 @@ details summary {
   }
 }
 
+.skeletonContainer {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.skeletonTabsBar {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0 16px;
+  border-bottom: 1px solid #e2ece4;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.skeletonTelemetryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.skeletonCardGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.skeletonCardGridAuto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 /* Mobile elements hidden by default on desktop viewports (> 820px) */
 .mobileDrawerBackdrop,
 .mobileDrawerHeader,
@@ -4793,5 +4835,38 @@ html {
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
+  }
+
+  /* Responsive overrides for skeleton loaders */
+  .skeletonContainer {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .skeletonTelemetryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .skeletonCardGrid3 {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .skeletonCardGridAuto {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .heroActionButtons .skeletonPulse {
+    width: 100% !important;
+  }
+
+  .skeletonTabsBar {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-bottom: 12px !important;
   }
 }
