@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { AccountAccess } from './components/account-access';
 import { BrandLockup, BrandMark, PRODUCT_BRAND } from './components/brand';
 import { LanguageSelector } from './components/language-selector';
+import { WorkspaceSkeleton } from './components/workspace-skeleton';
 import { OfflineIndicator } from './components/offline-indicator';
 import { SurveyLibrary } from './components/survey-library';
 import { UniversalCivicIntake } from './components/universal-civic-intake';
@@ -1067,17 +1068,27 @@ export default function WebPortalSprintOnePage({
   const router = useRouter();
   const { t } = useTranslation();
   const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
+  const [isViewTransitioning, setIsViewTransitioning] = useState(false);
+  const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis'>('radar');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scannerModalOpen, setScannerModalOpen] = useState(false);
   const [assetStickerModalOpen, setAssetStickerModalOpen] = useState(false);
   const [scannedAssetDetails, setScannedAssetDetails] = useState<ScannedAssetData | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleScanAsset = (data: ScannedAssetData) => {
     setScannedAssetDetails(data);
     setMessage(`Scanned Asset Tag: ${data.assetId ?? 'Unknown'} (${data.infraType ?? 'Infrastructure'})`);
     setFieldIntelligenceTab('radar');
-    setActive('Survey');
+    navigateTo('Survey');
   };
 
   const [authStatus, setAuthStatus] = useState<'checking' | 'anonymous' | 'authenticated'>(
@@ -2268,7 +2279,24 @@ export default function WebPortalSprintOnePage({
       return;
     }
     setError('');
+    setMobileMenuOpen(false);
+    if (view === active && !isViewTransitioning) {
+      return;
+    }
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
     setActive(view);
+    const timeoutMs = process.env.NODE_ENV === 'test' ? 0 : 260;
+    if (timeoutMs > 0) {
+      setIsViewTransitioning(true);
+      transitionTimerRef.current = setTimeout(() => {
+        setIsViewTransitioning(false);
+        transitionTimerRef.current = null;
+      }, timeoutMs);
+    } else {
+      setIsViewTransitioning(false);
+    }
   }
 
   if (initialExperience === 'public') {
@@ -2341,10 +2369,7 @@ export default function WebPortalSprintOnePage({
 
         <button
           className="brandBlock brandHomeButton"
-          onClick={() => {
-            setActive('Dashboard');
-            setMobileMenuOpen(false);
-          }}
+          onClick={() => navigateTo('Dashboard')}
           type="button"
         >
           <BrandLockup compact inverse />
@@ -2436,10 +2461,7 @@ export default function WebPortalSprintOnePage({
           <button
             type="button"
             className="mobileTopBarBrandButton"
-            onClick={() => {
-              setActive('Dashboard');
-              setMobileMenuOpen(false);
-            }}
+            onClick={() => navigateTo('Dashboard')}
           >
             <BrandMark size={24} />
             <span className="mobileTopBarBrandName">{PRODUCT_BRAND.name}</span>
@@ -2471,7 +2493,7 @@ export default function WebPortalSprintOnePage({
             </span>
             <button
               className="topbarHomeButton"
-              onClick={() => setActive('Dashboard')}
+              onClick={() => navigateTo('Dashboard')}
               type="button"
             >
               {t('dashboard.back_to_dashboard', undefined, 'Back to Dashboard')}
@@ -2491,7 +2513,11 @@ export default function WebPortalSprintOnePage({
           {error ? <strong>{error}</strong> : null}
         </section>
 
-        {active === 'Dashboard' ? (
+        {isViewTransitioning ? (
+          <WorkspaceSkeleton view={active} />
+        ) : (
+          <div key={active} className="pageShiftEnter">
+            {active === 'Dashboard' ? (
           <section className="dashboardStack">
             <div className="dashboardHeroCard">
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '3px 10px', borderRadius: 4, fontSize: 12, fontWeight: 600, marginBottom: 10 }}>
@@ -3684,6 +3710,8 @@ export default function WebPortalSprintOnePage({
             </div>
           </section>
         ) : null}
+          </div>
+        )}
 
         {/* QR Scanner and Asset Sticker Modals */}
         <QrScannerModal
@@ -3713,10 +3741,7 @@ export default function WebPortalSprintOnePage({
         <button
           type="button"
           className={`mobileBottomTab ${active === 'Dashboard' ? 'active' : ''}`}
-          onClick={() => {
-            setActive('Dashboard');
-            setMobileMenuOpen(false);
-          }}
+          onClick={() => navigateTo('Dashboard')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />

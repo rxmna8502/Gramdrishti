@@ -2295,6 +2295,60 @@ details summary {
   }
 }
 
+/* ==========================================================================
+   Workspace Skeleton Loading & View Shift Animations
+   ========================================================================== */
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeletonPulse {
+  background: linear-gradient(
+    90deg,
+    #e8edf2 0%,
+    #f8fafc 50%,
+    #e8edf2 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  display: block;
+}
+
+@keyframes pageShiftEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pageShiftEnter {
+  width: 100%;
+  display: block;
+  animation: pageShiftEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonPulse {
+    animation: none !important;
+    background: #e2e8f0 !important;
+  }
+  .pageShiftEnter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Mobile elements hidden by default on desktop viewports (> 820px) */
 .mobileDrawerBackdrop,
 .mobileDrawerHeader,
