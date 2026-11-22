@@ -4084,7 +4084,6 @@ function CivicLandingPage({
       <section className="civicGovernance scrollReveal" id="governance">
         <div className="civicGovernanceInner">
           <div className="civicSectionLead compact inverse">
-            <p className="civicKicker">{t('landing.governance_kicker', undefined, 'Governance by design')}</p>
             <h2>{t('landing.governance_title', undefined, 'Confidence comes from visible controls, not an AI label.')}</h2>
             <p>
               {t('landing.gov_copy', undefined, 'The platform distinguishes observation, evidence, inference, recommendation, and review so officers can inspect the complete record.')}
@@ -4172,7 +4171,6 @@ function CivicLandingPage({
       </section>
 
       <section className="civicFinalCta scrollReveal scrollRevealFade">
-        <p className="civicKicker">{t('common.app_name', undefined, PRODUCT_BRAND.name)}</p>
         <h2>{t('landing.cta_title', undefined, 'Turn field evidence into defensible decisions.')}</h2>
         <p>
           {t('landing.cta_copy', undefined, 'Move from local observation to governed evidence, supported action, and accountable review.')}
