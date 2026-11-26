@@ -6,7 +6,7 @@
  * Architecture fit: Next.js web adapter that consumes the approved backend API contracts without owning business logic.
  */
 
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { AccountAccess } from './components/account-access';
@@ -17,7 +17,11 @@ import { OfflineIndicator } from './components/offline-indicator';
 import { SurveyLibrary } from './components/survey-library';
 import { UniversalCivicIntake } from './components/universal-civic-intake';
 import { SpatialClusterView } from './components/spatial-cluster-view';
-import { QrScannerModal, parseAssetQrPayload, type ScannedAssetData } from './components/qr-scanner-modal';
+import {
+  QrScannerModal,
+  parseAssetQrPayload,
+  type ScannedAssetData,
+} from './components/qr-scanner-modal';
 import { AssetQrModal } from './components/asset-qr-modal';
 import { RuralGisMap } from './components/rural-gis-map';
 import { KnowledgeRagCenter } from './components/knowledge-rag-center';
@@ -998,25 +1002,28 @@ function workspaceViewFromStoredIntent(
 }
 
 const VIEW_TO_NAV_KEY: Record<string, string> = {
-  'Dashboard': 'overview',
-  'Survey': 'field_intelligence',
-  'Evidence': 'evidence',
+  Dashboard: 'overview',
+  Survey: 'field_intelligence',
+  Evidence: 'evidence',
   'Decision Support': 'ai_analysis',
-  'Recommendations': 'recommendations',
+  Recommendations: 'recommendations',
   'Evaluation Lab': 'evaluation',
-  'Governance': 'governance',
+  Governance: 'governance',
   'AI Inspection Lab': 'image_inspection',
   'Analysis Console': 'analysis_console',
   'Root Cause Records': 'root_cause_records',
   'Training Review': 'training_review',
   'Human Evaluation': 'human_evaluation',
   'Model Evaluation': 'model_evaluation',
-  'Reports': 'reports',
-  'Profile': 'user_profile',
-  'Settings': 'settings',
+  Reports: 'reports',
+  Profile: 'user_profile',
+  Settings: 'settings',
 };
 
-function viewLabel(view: string, t?: (key: string, params?: Record<string, string | number>, fallback?: string) => string): string {
+function viewLabel(
+  view: string,
+  t?: (key: string, params?: Record<string, string | number>, fallback?: string) => string,
+): string {
   const item = navigationConfig.find((candidate) => candidate.view === view);
   if (!item) return view;
   const navKey = VIEW_TO_NAV_KEY[item.view];
@@ -1070,7 +1077,9 @@ export default function WebPortalSprintOnePage({
   const [active, setActive] = useState(initialExperience === 'signin' ? 'Login' : 'Dashboard');
   const [isViewTransitioning, setIsViewTransitioning] = useState(false);
   const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis'>('radar');
+  const [fieldIntelligenceTab, setFieldIntelligenceTab] = useState<'radar' | 'grievances' | 'gis'>(
+    'radar',
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scannerModalOpen, setScannerModalOpen] = useState(false);
   const [assetStickerModalOpen, setAssetStickerModalOpen] = useState(false);
@@ -1086,7 +1095,9 @@ export default function WebPortalSprintOnePage({
 
   const handleScanAsset = (data: ScannedAssetData) => {
     setScannedAssetDetails(data);
-    setMessage(`Scanned Asset Tag: ${data.assetId ?? 'Unknown'} (${data.infraType ?? 'Infrastructure'})`);
+    setMessage(
+      `Scanned Asset Tag: ${data.assetId ?? 'Unknown'} (${data.infraType ?? 'Infrastructure'})`,
+    );
     setFieldIntelligenceTab('radar');
     navigateTo('Survey');
   };
@@ -1132,6 +1143,80 @@ export default function WebPortalSprintOnePage({
     { name: string; type: string; size: number } | undefined
   >();
   const [evaluationQuestion, setEvaluationQuestion] = useState('');
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordNotice, setPasswordNotice] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [myActivityEvents, setMyActivityEvents] = useState<
+    Array<{
+      id: string;
+      eventType: string;
+      outcome: string;
+      ipAddress?: string | null;
+      createdAt: string;
+      details?: string | null;
+    }>
+  >([]);
+
+  async function loadMySecurityActivity() {
+    if (!state.token?.accessToken) return;
+    try {
+      const page = await api<
+        PageResponse<{
+          id: string;
+          eventType: string;
+          outcome: string;
+          ipAddress?: string | null;
+          createdAt: string;
+          details?: string | null;
+        }>
+      >('/api/v1/users/me/activity?size=8');
+      setMyActivityEvents(page.content ?? []);
+    } catch {
+      // Optional telemetry view
+    }
+  }
+
+  async function handleChangePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordError('');
+    setPasswordNotice('');
+    if (newPasswordInput.length < 12) {
+      setPasswordError('New password must be at least 12 characters long.');
+      return;
+    }
+    if (newPasswordInput !== confirmPasswordInput) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+    setPasswordBusy(true);
+    try {
+      const result = await api<{
+        updatedAt: string;
+        revokedRefreshSessions: number;
+        message: string;
+      }>('/api/v1/users/me/password', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentPassword: currentPasswordInput,
+          newPassword: newPasswordInput,
+        }),
+      });
+      setCurrentPasswordInput('');
+      setNewPasswordInput('');
+      setConfirmPasswordInput('');
+      setPasswordNotice(
+        `${result.message} ${result.revokedRefreshSessions > 0 ? `(${result.revokedRefreshSessions} prior refresh session(s) revoked)` : ''}`.trim(),
+      );
+      await loadMySecurityActivity();
+    } catch (failure) {
+      setPasswordError(failure instanceof Error ? failure.message : 'Unable to update password.');
+    } finally {
+      setPasswordBusy(false);
+    }
+  }
 
   async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const generation = sessionGeneration.current;
@@ -1378,23 +1463,23 @@ export default function WebPortalSprintOnePage({
       await Promise.all([
         canOperateAi
           ? api<{
-            status: string;
-            activeNodes: number;
-            healthyNodes: number;
-            circuitBreakerStatus: string;
-          }>('/api/v1/ai/health').catch(() => undefined)
+              status: string;
+              activeNodes: number;
+              healthyNodes: number;
+              circuitBreakerStatus: string;
+            }>('/api/v1/ai/health').catch(() => undefined)
           : Promise.resolve(undefined),
         canViewGovernance
           ? api<{ status: string; environment: string; region: string }>(
-            '/api/v1/platform/deployment-status',
-          ).catch(() => undefined)
+              '/api/v1/platform/deployment-status',
+            ).catch(() => undefined)
           : Promise.resolve(undefined),
         canReviewTraining
           ? collectTrainingCandidatePages((page, size) =>
-            api<PageResponse<TrainingCandidateResponse>>(
-              `/api/v1/learning/candidates?page=${page}&size=${size}`,
-            ),
-          ).catch(() => undefined)
+              api<PageResponse<TrainingCandidateResponse>>(
+                `/api/v1/learning/candidates?page=${page}&size=${size}`,
+              ),
+            ).catch(() => undefined)
           : Promise.resolve(undefined),
         canReviewEvaluations
           ? api<HumanEvaluationQueue>('/api/v1/evaluation/human/examples').catch(() => undefined)
@@ -1408,24 +1493,24 @@ export default function WebPortalSprintOnePage({
           'AI_ADMIN',
         ])
           ? api<
-            PageResponse<{
-              name: string;
-              type: string;
-              status: string;
-              qualityScore: number | null;
-            }>
-          >('/api/v1/datasets?size=50').catch(() => undefined)
+              PageResponse<{
+                name: string;
+                type: string;
+                status: string;
+                qualityScore: number | null;
+              }>
+            >('/api/v1/datasets?size=50').catch(() => undefined)
           : Promise.resolve(undefined),
         canReviewEvaluations
           ? api<
-            PageResponse<{
-              id: string;
-              modelName: string;
-              status: string;
-              recommendation: string;
-              overallScore: number | null;
-            }>
-          >('/api/v1/evaluation/results?size=20').catch(() => undefined)
+              PageResponse<{
+                id: string;
+                modelName: string;
+                status: string;
+                recommendation: string;
+                overallScore: number | null;
+              }>
+            >('/api/v1/evaluation/results?size=20').catch(() => undefined)
           : Promise.resolve(undefined),
       ]);
     setPlatformSnapshot({
@@ -1437,11 +1522,11 @@ export default function WebPortalSprintOnePage({
       ).length,
       humanEvaluation: humanEvaluation
         ? {
-          total: humanEvaluation.total,
-          scored: humanEvaluation.scored,
-          remaining: humanEvaluation.remaining,
-          evaluationSetVersion: humanEvaluation.evaluationSetVersion,
-        }
+            total: humanEvaluation.total,
+            scored: humanEvaluation.scored,
+            remaining: humanEvaluation.remaining,
+            evaluationSetVersion: humanEvaluation.evaluationSetVersion,
+          }
         : undefined,
       datasets: datasets?.content,
       evaluations: evaluations?.content,
@@ -1641,13 +1726,13 @@ export default function WebPortalSprintOnePage({
               ],
               evidence: state.evidence
                 ? [
-                  {
-                    title: state.evidence.title,
-                    fileName: state.evidence.originalFileName,
-                    mimeType: state.evidence.mimeType,
-                    checksum: state.evidence.sha256Checksum,
-                  },
-                ]
+                    {
+                      title: state.evidence.title,
+                      fileName: state.evidence.originalFileName,
+                      mimeType: state.evidence.mimeType,
+                      checksum: state.evidence.sha256Checksum,
+                    },
+                  ]
                 : [],
               structuredData: {
                 organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
@@ -1692,12 +1777,12 @@ export default function WebPortalSprintOnePage({
                 })),
                 ...(state.evidence
                   ? [
-                    {
-                      id: state.evidence.id,
-                      fileName: state.evidence.originalFileName,
-                      checksum: state.evidence.sha256Checksum,
-                    },
-                  ]
+                      {
+                        id: state.evidence.id,
+                        fileName: state.evidence.originalFileName,
+                        checksum: state.evidence.sha256Checksum,
+                      },
+                    ]
                   : []),
               ],
               availableResources: {
@@ -2237,15 +2322,15 @@ export default function WebPortalSprintOnePage({
         ? { view: 'Evidence / RAG', title: 'Review the evidence workspace', label: 'Open evidence' }
         : state.profile && canAccessView(state.profile, 'Live Decision Trace')
           ? {
-            view: 'Live Decision Trace',
-            title: 'Continue the intelligence workflow',
-            label: 'Open AI analysis',
-          }
+              view: 'Live Decision Trace',
+              title: 'Continue the intelligence workflow',
+              label: 'Open AI analysis',
+            }
           : {
-            view: 'User Profile',
-            title: 'Review your account scope',
-            label: 'View access profile',
-          };
+              view: 'User Profile',
+              title: 'Review your account scope',
+              label: 'View access profile',
+            };
 
   function openWorkspace(view?: string) {
     if (!view) {
@@ -2373,15 +2458,23 @@ export default function WebPortalSprintOnePage({
           type="button"
         >
           <BrandLockup compact inverse />
-          <p className="eyebrow">{t('nav.sections.primary', undefined, 'Decision workspace').toUpperCase()}</p>
+          <p className="eyebrow">
+            {t('nav.sections.primary', undefined, 'Decision workspace').toUpperCase()}
+          </p>
           <p className="brandSubline">{PRODUCT_BRAND.tagline}</p>
         </button>
-        <div className="sidebarSectionLabel">{t('nav.sections.primary', undefined, 'Decision workspace')}</div>
+        <div className="sidebarSectionLabel">
+          {t('nav.sections.primary', undefined, 'Decision workspace')}
+        </div>
         <nav className="workspaceNav" aria-label="Primary navigation">
           {visiblePrimaryNavigation.map((item) => {
             const navKey = VIEW_TO_NAV_KEY[item.view];
-            const labelText = navKey ? t(`nav.links.${navKey}.label`, undefined, item.label) : item.label;
-            const descText = navKey ? t(`nav.links.${navKey}.description`, undefined, item.description) : item.description;
+            const labelText = navKey
+              ? t(`nav.links.${navKey}.label`, undefined, item.label)
+              : item.label;
+            const descText = navKey
+              ? t(`nav.links.${navKey}.description`, undefined, item.description)
+              : item.description;
             return (
               <button
                 aria-current={active === item.view ? 'page' : undefined}
@@ -2401,15 +2494,21 @@ export default function WebPortalSprintOnePage({
         </nav>
         {visibleSecondaryNavigation.length ? (
           <details className="secondaryNav">
-            <summary>{t('nav.sections.secondary', undefined, 'Additional permitted tools')}</summary>
+            <summary>
+              {t('nav.sections.secondary', undefined, 'Additional permitted tools')}
+            </summary>
             <nav
               className="workspaceNav secondaryNavItems"
               aria-label="Additional permitted navigation"
             >
               {visibleSecondaryNavigation.map((item) => {
                 const navKey = VIEW_TO_NAV_KEY[item.view];
-                const labelText = navKey ? t(`nav.links.${navKey}.label`, undefined, item.label) : item.label;
-                const descText = navKey ? t(`nav.links.${navKey}.description`, undefined, item.description) : item.description;
+                const labelText = navKey
+                  ? t(`nav.links.${navKey}.label`, undefined, item.label)
+                  : item.label;
+                const descText = navKey
+                  ? t(`nav.links.${navKey}.description`, undefined, item.description)
+                  : item.description;
                 return (
                   <button
                     aria-current={active === item.view ? 'page' : undefined}
@@ -2506,10 +2605,14 @@ export default function WebPortalSprintOnePage({
             {isBusy
               ? t('dashboard.processing', undefined, 'Processing')
               : error
-              ? t('dashboard.action_needs_attention', undefined, 'Action needs attention')
-              : t('dashboard.system_update', undefined, 'System update')}
+                ? t('dashboard.action_needs_attention', undefined, 'Action needs attention')
+                : t('dashboard.system_update', undefined, 'System update')}
           </span>
-          <span>{message === 'Workspace ready.' ? t('dashboard.workspace_ready', undefined, 'Workspace ready.') : message}</span>
+          <span>
+            {message === 'Workspace ready.'
+              ? t('dashboard.workspace_ready', undefined, 'Workspace ready.')
+              : message}
+          </span>
           {error ? <strong>{error}</strong> : null}
         </section>
 
@@ -2518,1198 +2621,1614 @@ export default function WebPortalSprintOnePage({
         ) : (
           <div key={active} className="pageShiftEnter">
             {active === 'Dashboard' ? (
-          <section className="dashboardStack">
-            <div className="dashboardHeroCard">
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '3px 10px', borderRadius: 4, fontSize: 12, fontWeight: 600, marginBottom: 10 }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }} />
-                <span>Pipri Gram Panchayat · Ward 03 & 04</span>
-              </div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', margin: '0 0 6px 0', lineHeight: 1.3 }}>
-                Village Operational Pulse & Root Cause Board
-              </h2>
-              <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.5 }}>
-                Decentralized citizen grievances, nearby 50m–250m walking clusters, and policy-grounded program interventions.
-              </p>
-              
-              <div className="heroActionButtons">
-                <button
-                  type="button"
+              <section className="dashboardStack">
+                <div className="dashboardHeroCard">
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      background: '#f0fdf4',
+                      color: '#166534',
+                      padding: '3px 10px',
+                      borderRadius: 4,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      marginBottom: 10,
+                    }}
+                  >
+                    <span
+                      style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }}
+                    />
+                    <span>Pipri Gram Panchayat · Ward 03 & 04</span>
+                  </div>
+                  <h2
+                    style={{
+                      fontSize: 22,
+                      fontWeight: 600,
+                      color: '#0f172a',
+                      margin: '0 0 6px 0',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    Village Operational Pulse & Root Cause Board
+                  </h2>
+                  <p
+                    style={{
+                      fontSize: 13,
+                      color: '#64748b',
+                      margin: '0 0 16px 0',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    Decentralized citizen grievances, nearby 50m–250m walking clusters, and
+                    policy-grounded program interventions.
+                  </p>
+
+                  <div className="heroActionButtons">
+                    <button
+                      type="button"
+                      style={{
+                        minHeight: 'auto',
+                        background: '#1c3829',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: 5,
+                        padding: '9px 14px',
+                        fontSize: 13,
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => {
+                        setFieldIntelligenceTab('radar');
+                        navigateTo('Survey');
+                      }}
+                    >
+                      Open Field Radar & Log Issue
+                    </button>
+                    {canAccessView(state.profile, 'Live Decision Trace') && (
+                      <button
+                        type="button"
+                        style={{
+                          minHeight: 'auto',
+                          background: '#f8fafc',
+                          border: '1px solid #cbd5e1',
+                          borderRadius: 5,
+                          color: '#1e293b',
+                          padding: '9px 14px',
+                          fontSize: 13,
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => navigateTo('Live Decision Trace')}
+                      >
+                        View AI Diagnostic Dossier
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      style={{
+                        minHeight: 'auto',
+                        background: '#b7a16a',
+                        color: '#173D32',
+                        border: 'none',
+                        borderRadius: 5,
+                        padding: '9px 14px',
+                        fontSize: 13,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 6,
+                      }}
+                      onClick={() => setScannerModalOpen(true)}
+                    >
+                      <span>Scan Asset QR Tag</span>
+                    </button>
+                    <button
+                      type="button"
+                      style={{
+                        minHeight: 'auto',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: 5,
+                        color: '#475569',
+                        padding: '9px 14px',
+                        fontSize: 13,
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => setAssetStickerModalOpen(true)}
+                    >
+                      Print Asset QR Stickers
+                    </button>
+                  </div>
+                </div>
+
+                <div className="metricCardsGrid">
+                  <div
+                    onClick={() => {
+                      setFieldIntelligenceTab('grievances');
+                      navigateTo('Survey');
+                    }}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #e2ece4',
+                      borderRadius: 8,
+                      padding: '16px 20px',
+                      cursor: 'pointer',
+                      transition: 'border-color 0.15s ease',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 4,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          textTransform: 'uppercase',
+                          color: '#64748b',
+                          letterSpacing: '0.04em',
+                        }}
+                      >
+                        Active Grievances
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          background: '#f0fdf4',
+                          color: '#166534',
+                          padding: '1px 5px',
+                          borderRadius: 4,
+                          fontWeight: 700,
+                        }}
+                      >
+                        OPEN INBOX →
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 26,
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        marginBottom: 4,
+                      }}
+                    >
+                      {liveGrievanceTotal}
+                    </span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>
+                      PostgreSQL Persistent Operational Store
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #e2ece4',
+                      borderRadius: 8,
+                      padding: '16px 20px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        color: '#64748b',
+                        marginBottom: 4,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      Governed Clusters & Radar
+                    </span>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 26,
+                        fontWeight: 700,
+                        color: '#0284c7',
+                        marginBottom: 4,
+                      }}
+                    >
+                      {Math.max(1, Math.ceil(liveGrievanceTotal / 5))}
+                    </span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>
+                      50m–250m Spatial Aggregation Radar
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #e2ece4',
+                      borderRadius: 8,
+                      padding: '16px 20px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        color: '#64748b',
+                        marginBottom: 4,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      Execution Under Schemes
+                    </span>
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 26,
+                        fontWeight: 700,
+                        color: '#16a34a',
+                        marginBottom: 4,
+                      }}
+                    >
+                      {Math.round(liveGrievanceTotal * 0.42)}
+                    </span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>
+                      JJM, PM-KUSUM & MGNREGA Works
+                    </span>
+                  </div>
+                </div>
+
+                <SpatialClusterView
+                  onSelectCluster={() => navigateTo('Survey')}
+                  canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+                />
+              </section>
+            ) : null}
+
+            {active === 'Survey' ? (
+              <div
+                style={{
+                  display: 'grid',
+                  gap: 24,
+                  fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+                }}
+              >
+                {/* Field Intelligence Sub-Nav Tabs */}
+                <div
                   style={{
-                    minHeight: 'auto',
-                    background: '#1c3829',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: 5,
-                    padding: '9px 14px',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => {
-                    setFieldIntelligenceTab('radar');
-                    navigateTo('Survey');
+                    display: 'flex',
+                    gap: 8,
+                    borderBottom: '1px solid #e2ece4',
+                    paddingBottom: 12,
+                    flexWrap: 'wrap',
                   }}
                 >
-                  Open Field Radar & Log Issue
-                </button>
-                {canAccessView(state.profile, 'Live Decision Trace') && (
                   <button
                     type="button"
+                    onClick={() => setFieldIntelligenceTab('radar')}
+                    style={{
+                      minHeight: 'auto',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border:
+                        fieldIntelligenceTab === 'radar'
+                          ? '1px solid #1c3829'
+                          : '1px solid #e2ece4',
+                      background: fieldIntelligenceTab === 'radar' ? '#1c3829' : '#ffffff',
+                      color: fieldIntelligenceTab === 'radar' ? '#ffffff' : '#475569',
+                      fontWeight: 600,
+                      fontSize: 13,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <span>Village Radar & Universal Intake (50m–250m)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFieldIntelligenceTab('grievances')}
+                    style={{
+                      minHeight: 'auto',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border:
+                        fieldIntelligenceTab === 'grievances'
+                          ? '1px solid #1c3829'
+                          : '1px solid #e2ece4',
+                      background: fieldIntelligenceTab === 'grievances' ? '#1c3829' : '#ffffff',
+                      color: fieldIntelligenceTab === 'grievances' ? '#ffffff' : '#475569',
+                      fontWeight: 600,
+                      fontSize: 13,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <span>Citizen Grievances & Work Orders</span>
+                    <span
+                      style={{
+                        background: fieldIntelligenceTab === 'grievances' ? '#86efac' : '#f0fdf4',
+                        color: fieldIntelligenceTab === 'grievances' ? '#064e3b' : '#166534',
+                        fontSize: 10,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        fontWeight: 700,
+                      }}
+                    >
+                      LIVE GATEWAY
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFieldIntelligenceTab('gis')}
+                    style={{
+                      minHeight: 'auto',
+                      padding: '8px 16px',
+                      borderRadius: 6,
+                      border:
+                        fieldIntelligenceTab === 'gis' ? '1px solid #1c3829' : '1px solid #e2ece4',
+                      background: fieldIntelligenceTab === 'gis' ? '#1c3829' : '#ffffff',
+                      color: fieldIntelligenceTab === 'gis' ? '#ffffff' : '#475569',
+                      fontWeight: 600,
+                      fontSize: 13,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <span>Rural GIS Map Layer</span>
+                    <span
+                      style={{
+                        background: fieldIntelligenceTab === 'gis' ? '#cbd5e1' : '#f1f5f9',
+                        color: fieldIntelligenceTab === 'gis' ? '#0f172a' : '#475569',
+                        fontSize: 10,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        fontWeight: 700,
+                      }}
+                    >
+                      TOPOGRAPHY
+                    </span>
+                  </button>
+                </div>
+
+                {fieldIntelligenceTab === 'grievances' ? (
+                  <GrievanceWorkOrderCenter />
+                ) : fieldIntelligenceTab === 'gis' ? (
+                  <RuralGisMap height={540} />
+                ) : (
+                  <>
+                    <SpatialClusterView
+                      canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+                    />
+
+                    <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
+                      <UniversalCivicIntake
+                        scannedAsset={scannedAssetDetails}
+                        onOpenScanner={() => setScannerModalOpen(true)}
+                        onSubmitGrievance={async (draft) => {
+                          setMessage(
+                            `Grievance recorded for ${draft.locationName}. Spatial cluster updated.`,
+                          );
+                        }}
+                      />
+                    </div>
+
+                    <details
+                      style={{
+                        marginTop: 16,
+                        border: '1px solid #e2ece4',
+                        borderRadius: 6,
+                        padding: '12px 16px',
+                        background: '#f8fafc',
+                      }}
+                    >
+                      <summary
+                        style={{
+                          fontSize: 12,
+                          fontFamily: 'ui-monospace, monospace',
+                          color: '#64748b',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        [▸ Legacy Survey Coordinator Table & Questionnaires]
+                      </summary>
+                      <div className="pt-4 space-y-4">
+                        {hasAnyPermission(state.profile, ['SURVEY_READ']) && (
+                          <SurveyLibrary
+                            request={api}
+                            organizationId={state.profile.organizationId}
+                            selectedId={state.survey?.id}
+                            onSelect={(survey) => {
+                              setState((current) => ({
+                                token: current.token,
+                                profile: current.profile,
+                                survey,
+                              }));
+                              setVisionInspection(undefined);
+                              setSelectedFile(null);
+                              setMessage(`Selected ${survey.name}.`);
+                              setError('');
+                            }}
+                          />
+                        )}
+                        {state.survey && (
+                          <div className="surveySelected">
+                            <strong>{state.survey.name}</strong>
+                            <p>
+                              {state.survey.status} / Version {state.survey.currentVersion}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => navigateTo('Evidence / RAG')}
+                              disabled={!canAccessView(state.profile, 'Evidence / RAG')}
+                            >
+                              {t('common.continue_to_evidence', undefined, 'Continue to evidence')}
+                            </button>
+                          </div>
+                        )}
+                        {hasAnyPermission(state.profile, ['SURVEY_MANAGE']) &&
+                        hasAnyPermission(state.profile, ['SURVEY_PUBLISH']) ? (
+                          <section className="panel form">
+                            <label>
+                              {t('common.survey_name', undefined, 'Survey name')}
+                              <input
+                                onChange={(event) => setSurveyName(event.target.value)}
+                                value={surveyName}
+                              />
+                            </label>
+                            <label>
+                              {t('common.description', undefined, 'Description')}
+                              <textarea
+                                onChange={(event) => setSurveyDescription(event.target.value)}
+                                value={surveyDescription}
+                              />
+                            </label>
+                            <button disabled={isBusy} onClick={createSurvey} type="button">
+                              {isBusy
+                                ? t('common.creating', undefined, 'Creating...')
+                                : t(
+                                    'common.create_and_publish_survey',
+                                    undefined,
+                                    'Create and publish survey',
+                                  )}
+                            </button>
+                            <label>
+                              {t('common.water_source_answer', undefined, 'Water source answer')}
+                              <input
+                                onChange={(event) => setSurveyAnswer(event.target.value)}
+                                value={surveyAnswer}
+                              />
+                            </label>
+                            <button
+                              disabled={isBusy || !state.surveyQuestion}
+                              onClick={submitSurvey}
+                              type="button"
+                            >
+                              {t(
+                                'common.submit_survey_response',
+                                undefined,
+                                'Submit Survey Response',
+                              )}
+                            </button>
+                            <pre>
+                              {state.survey
+                                ? JSON.stringify(state.survey, null, 2)
+                                : t('common.no_survey_yet', undefined, 'No survey yet.')}
+                            </pre>
+                            <pre>
+                              {state.submission
+                                ? JSON.stringify(state.submission, null, 2)
+                                : t(
+                                    'common.create_then_submit',
+                                    undefined,
+                                    'Create the survey, then submit a response.',
+                                  )}
+                            </pre>
+                          </section>
+                        ) : (
+                          <section className="panel">
+                            <EmptyState
+                              title={t(
+                                'common.coordinator_managed_title',
+                                undefined,
+                                'Survey design is managed by your coordinator',
+                              )}
+                              body={t(
+                                'common.coordinator_managed_body',
+                                undefined,
+                                'You can select an existing survey above. Creating and publishing a new survey requires additional account permissions.',
+                              )}
+                            />
+                          </section>
+                        )}
+                      </div>
+                    </details>
+                  </>
+                )}
+              </div>
+            ) : null}
+
+            {active === 'Evidence / RAG' ? (
+              <div style={{ display: 'grid', gap: 24 }}>
+                <KnowledgeRagCenter />
+                <section className="panel form wide">
+                  <div className="sectionHeading">
+                    <div>
+                      <p className="eyebrow">
+                        {t('evidence.sections.title', undefined, 'Evidence workspace')}
+                      </p>
+                      <h3>
+                        {t(
+                          'evidence.sections.subtitle',
+                          undefined,
+                          'Survey-Attached Artifacts & Field Photos',
+                        )}
+                      </h3>
+                    </div>
+                    <span className="sectionMeta">
+                      {t('evidence.sections.governed_sources', undefined, 'Source-backed context')}
+                    </span>
+                  </div>
+                  {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
+                    state.survey ? (
+                      <>
+                        <label>
+                          {t('evidence.fields.file_label', undefined, 'Evidence file')}
+                          <input onChange={fileChanged} type="file" />
+                        </label>
+                        {selectedFile && (
+                          <p className="sectionMeta">
+                            {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
+                            {selectedFile.type || 'Unknown type'}
+                          </p>
+                        )}
+                        <button
+                          disabled={isBusy || !selectedFile}
+                          onClick={uploadEvidence}
+                          type="button"
+                        >
+                          {isBusy
+                            ? t('evidence.actions.uploading', undefined, 'Uploading...')
+                            : t('evidence.actions.upload', undefined, 'Upload Evidence')}
+                        </button>
+                      </>
+                    ) : (
+                      <EmptyState
+                        title={t(
+                          'common.select_survey_before_evidence',
+                          undefined,
+                          'Attach evidence to a specific survey',
+                        )}
+                        body={t(
+                          'common.select_survey_before_evidence_hint',
+                          undefined,
+                          'Select a survey in Field Intelligence to bind uploaded photos directly to that survey record.',
+                        )}
+                      />
+                    )
+                  ) : null}
+                  <EvidenceRagView evidence={state.evidence} rag={state.rag} />
+                </section>
+              </div>
+            ) : null}
+
+            {active === 'Live Decision Trace' ? (
+              <LiveDecisionTrace
+                problem={problemStatement}
+                domain={problemDomain}
+                onDomainChange={setProblemDomain}
+                onProblemChange={setProblemStatement}
+                onRun={runAiWorkflow}
+                busy={isBusy}
+                rag={state.rag}
+                llm={
+                  state.llmAnalysis
+                    ? {
+                        model: state.llmAnalysis.model,
+                        promptVersion: state.llmAnalysis.promptVersion,
+                        latencyMs: state.llmAnalysis.latencyMs,
+                        output: state.llmAnalysis.output,
+                      }
+                    : undefined
+                }
+                rootCause={state.rootCauseAnalysis}
+                recommendations={state.recommendations}
+                error={error}
+                authenticated={Boolean(state.token)}
+                canRun={
+                  Boolean(state.survey) &&
+                  hasAnyPermission(state.profile, ['DECISION_ANALYZE', 'DECISION_ADMIN']) &&
+                  hasAnyPermission(state.profile, ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'])
+                }
+                processingStage={processingStage}
+              />
+            ) : null}
+
+            {active === 'AI Inspection Lab' ? (
+              <MultimodalInspectionLab
+                authenticated={Boolean(state.token)}
+                busy={isBusy}
+                result={visionInspection}
+                onAnalyze={runVisionInspection}
+              />
+            ) : null}
+
+            {active === 'Multimodal Evaluation Lab' ? (
+              <MultimodalEvaluationLab
+                canAnalyze={hasAnyPermission(state.profile, [
+                  'SERVING_INFER',
+                  'AI_OPERATOR',
+                  'AI_ADMIN',
+                ])}
+                authenticated={Boolean(state.token)}
+                busy={isBusy}
+                result={visionInspection}
+                domain={problemDomain}
+                onDomainChange={setProblemDomain}
+                onAnalyze={runVisionInspection}
+                question={evaluationQuestion}
+                onQuestionChange={setEvaluationQuestion}
+                image={evaluationImage}
+                onFileSelected={(file) =>
+                  setEvaluationImage(
+                    file ? { name: file.name, type: file.type, size: file.size } : undefined,
+                  )
+                }
+                serverQueue={state.multimodalEvaluation}
+                reviewerIdentity={state.profile?.email ?? state.profile?.username}
+                onLoadServerTraces={loadMultimodalEvaluations}
+                onSubmitServerReview={submitMultimodalReview}
+              />
+            ) : null}
+
+            {active === 'AI Analysis' ? (
+              <section className="panel form wide">
+                <div className="sectionHeading">
+                  <div>
+                    <p className="eyebrow">Decision support</p>
+                    <h3>AI analysis workspace</h3>
+                  </div>
+                  <span className="sectionMeta">Qwen / constrained output</span>
+                </div>
+                <label>
+                  Problem statement
+                  <textarea
+                    onChange={(event) => setProblemStatement(event.target.value)}
+                    value={problemStatement}
+                  />
+                </label>
+                <button
+                  disabled={isBusy || !state.token || !state.survey}
+                  onClick={runAiWorkflow}
+                  type="button"
+                >
+                  {isBusy ? 'Running analysis...' : 'Run AI Analysis'}
+                </button>
+                <AiAnalysisView
+                  rag={state.rag}
+                  llm={state.llmAnalysis}
+                  rootCause={state.rootCauseAnalysis}
+                  decision={state.decision}
+                />
+              </section>
+            ) : null}
+
+            {active === 'Root Cause Analysis' ? (
+              <section className="panel form wide">
+                <div className="sectionHeading">
+                  <div>
+                    <p className="eyebrow">Explainability</p>
+                    <h3>Root-cause analysis</h3>
+                  </div>
+                  <span className="sectionMeta">Facts, causes, uncertainty</span>
+                </div>
+                {state.rootCauseAnalysis ? (
+                  <RootCauseView rootCause={state.rootCauseAnalysis} />
+                ) : (
+                  <EmptyState
+                    title="Root cause not available"
+                    body="Run AI analysis to generate structured root-cause intelligence."
+                  />
+                )}
+              </section>
+            ) : null}
+
+            {active === 'Recommendations' ? (
+              <section className="panel form wide">
+                <RecommendationWorkspace
+                  recommendation={state.recommendations}
+                  actions={
+                    state.recommendations &&
+                    hasAnyPermission(state.profile, ['DECISION_REVIEW', 'DECISION_ADMIN']) ? (
+                      <>
+                        <label htmlFor="recommendation-review-notes">Reviewer notes</label>
+                        <textarea
+                          id="recommendation-review-notes"
+                          value={recommendationReviewNotes}
+                          onChange={(event) => setRecommendationReviewNotes(event.target.value)}
+                          placeholder="Explain the review decision"
+                          rows={3}
+                        />
+                        <label htmlFor="recommendation-edit-json">Edit options JSON</label>
+                        <textarea
+                          id="recommendation-edit-json"
+                          value={recommendationEditJson}
+                          onChange={(event) => setRecommendationEditJson(event.target.value)}
+                          placeholder='{"options":[]}'
+                          rows={10}
+                        />
+                        <div className="actions" aria-label="Recommendation review actions">
+                          <button
+                            disabled={isBusy}
+                            type="button"
+                            onClick={() => reviewRecommendations('EDIT')}
+                          >
+                            Save Edit
+                          </button>
+                          <button
+                            disabled={isBusy}
+                            type="button"
+                            onClick={() => reviewRecommendations('APPROVE')}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            disabled={isBusy}
+                            type="button"
+                            onClick={() => reviewRecommendations('REJECT')}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </>
+                    ) : undefined
+                  }
+                />
+              </section>
+            ) : null}
+
+            {active === 'Training Review' ? (
+              <section className="panel form">
+                <div className="actions">
+                  <button
+                    type="button"
+                    onClick={loadTrainingCandidates}
+                    disabled={isBusy || !state.token}
+                  >
+                    {isBusy ? 'Loading...' : 'Load Candidates'}
+                  </button>
+                </div>
+                <p>
+                  Reviewer identity is taken from the authenticated account. Pending, rejected, and
+                  synthetic candidates cannot enter the production dataset.
+                </p>
+                {!state.token ? (
+                  <p className="emptyState">
+                    Sign in with an authorized review account before loading candidates.
+                  </p>
+                ) : state.trainingCandidates ? (
+                  <p className="emptyState">
+                    {state.trainingCandidates.length} candidate(s) loaded. Review each item below.
+                  </p>
+                ) : (
+                  <p className="emptyState">
+                    Loading the authenticated pending-candidate queue. Use Load Candidates to retry.
+                  </p>
+                )}
+                {state.trainingCandidates?.length ? (
+                  <div className="stack">
+                    {state.trainingCandidates.map((candidate) => (
+                      <article className="analysis" key={candidate.id}>
+                        <h3>
+                          {candidate.taskType} · {candidate.approvalStatus}
+                        </h3>
+                        <dl>
+                          <dt>Scenario</dt>
+                          <dd>{candidate.scenarioGroup}</dd>
+                          <dt>Model / prompt</dt>
+                          <dd>
+                            {candidate.modelVersion} / {candidate.promptVersion}
+                          </dd>
+                          <dt>Source</dt>
+                          <dd>
+                            {candidate.sourceType}
+                            {candidate.synthetic ? ' (synthetic, not promotable)' : ''}
+                          </dd>
+                        </dl>
+                        <h4>Input</h4>
+                        <p>{candidate.input}</p>
+                        <h4>Context</h4>
+                        <pre>{candidate.retrievedContext || 'No retrieved context recorded.'}</pre>
+                        <h4>AI output</h4>
+                        <pre>{candidate.aiOutput}</pre>
+                        <h4>Evidence and provenance</h4>
+                        <pre>{candidate.evidenceUsedJson}</pre>
+                        <div className="actions" aria-label={`Review actions for ${candidate.id}`}>
+                          <button
+                            type="button"
+                            disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
+                            onClick={() => reviewTrainingCandidate(candidate.id, 'APPROVE')}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
+                            onClick={() => {
+                              setTrainingReviewCandidateId(candidate.id);
+                              setTrainingReviewOutput(
+                                candidate.acceptedOutput || candidate.aiOutput,
+                              );
+                            }}
+                          >
+                            Select Correction
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
+                            onClick={() => reviewTrainingCandidate(candidate.id, 'REJECT')}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                        {trainingReviewCandidateId === candidate.id ? (
+                          <div className="form">
+                            <label htmlFor={`training-correction-${candidate.id}`}>
+                              Corrected output
+                            </label>
+                            <textarea
+                              id={`training-correction-${candidate.id}`}
+                              value={trainingReviewOutput}
+                              onChange={(event) => setTrainingReviewOutput(event.target.value)}
+                              rows={7}
+                            />
+                            <label htmlFor={`training-review-reason-${candidate.id}`}>
+                              Review notes
+                            </label>
+                            <textarea
+                              id={`training-review-reason-${candidate.id}`}
+                              value={trainingReviewReason}
+                              onChange={(event) => setTrainingReviewReason(event.target.value)}
+                              rows={3}
+                              placeholder="Explain the correction or decision"
+                            />
+                            <div className="actions">
+                              <button
+                                disabled={isBusy}
+                                type="button"
+                                onClick={() => reviewTrainingCandidate(candidate.id, 'CORRECT')}
+                              >
+                                Save Correction
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setTrainingReviewCandidateId('');
+                                  setTrainingReviewOutput('');
+                                }}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p>Load the authenticated training candidate queue to begin review.</p>
+                )}
+              </section>
+            ) : null}
+
+            {active === 'Human Evaluation' ? (
+              <section className="panel form humanEvaluationWorkspace">
+                <div className="sectionHeading">
+                  <div>
+                    <p className="eyebrow">Independent semantic review</p>
+                    <h3>BASE Qwen held-out evaluation</h3>
+                  </div>
+                  <span className="sectionMeta">
+                    {state.humanEvaluation
+                      ? `${state.humanEvaluation.scored}/${state.humanEvaluation.total} scored`
+                      : 'Not loaded'}
+                  </span>
+                </div>
+                <p>
+                  Score only against HUMAN-QUALITY-RUBRIC@1.0.0. This workspace is separate from
+                  Training Review and never approves training data.
+                </p>
+                <div className="actions">
+                  <button
+                    type="button"
+                    onClick={loadHumanEvaluations}
+                    disabled={isBusy || !state.token}
+                  >
+                    {isBusy ? 'Loading...' : 'Load Held-out Examples'}
+                  </button>
+                </div>
+                {!state.token ? (
+                  <p className="emptyState">
+                    Sign in with an authorized evaluation reviewer account to load examples.
+                  </p>
+                ) : null}
+                {state.humanEvaluation ? (
+                  <div className="humanEvaluationLayout">
+                    <div className="humanEvaluationQueue" aria-label="Held-out evaluation examples">
+                      {state.humanEvaluation.examples.map((example) => (
+                        <button
+                          className={`humanEvaluationQueueItem ${humanEvaluationExampleId === example.exampleId ? 'selected' : ''}`}
+                          type="button"
+                          key={example.exampleId}
+                          onClick={() => {
+                            setHumanEvaluationExampleId(example.exampleId);
+                            setHumanEvidenceReferences('');
+                            setHumanReviewerComments('');
+                            setHumanScores(emptyHumanScores());
+                          }}
+                        >
+                          <strong>{example.task}</strong>
+                          <span>{example.scenarioGroup}</span>
+                          <small>
+                            {example.reviewStatus === 'SCORED'
+                              ? `Scored (${example.reviewCount})`
+                              : 'Remaining'}
+                          </small>
+                        </button>
+                      ))}
+                    </div>
+                    {selectedHumanEvaluationExample ? (
+                      <article className="humanEvaluationDetail">
+                        <div className="sectionHeading">
+                          <div>
+                            <p className="eyebrow">
+                              {selectedHumanEvaluationExample.reviewStatus === 'SCORED'
+                                ? 'Submitted state'
+                                : 'Incomplete state'}
+                            </p>
+                            <h3>{selectedHumanEvaluationExample.task}</h3>
+                          </div>
+                          <span className="sectionMeta">
+                            {selectedHumanEvaluationExample.reviewStatus}
+                          </span>
+                        </div>
+                        <dl>
+                          <dt>Scenario</dt>
+                          <dd>{selectedHumanEvaluationExample.scenarioGroup}</dd>
+                          <dt>Evaluation set</dt>
+                          <dd>{selectedHumanEvaluationExample.evaluationSetVersion}</dd>
+                          <dt>Model / prompt</dt>
+                          <dd>
+                            {selectedHumanEvaluationExample.modelVersion} /{' '}
+                            {selectedHumanEvaluationExample.promptVersion}
+                          </dd>
+                          <dt>Output digest</dt>
+                          <dd>{selectedHumanEvaluationExample.outputSha256}</dd>
+                        </dl>
+                        <h4>Problem input</h4>
+                        <p>{selectedHumanEvaluationExample.input}</p>
+                        <h4>Retrieved evidence and context</h4>
+                        <div className="recordPanel">
+                          <p>
+                            {selectedHumanEvaluationExample.retrievedContext ||
+                              'No retrieved context recorded.'}
+                          </p>
+                        </div>
+                        <h4>Allowed citations</h4>
+                        <div className="citationList">
+                          {selectedHumanEvaluationExample.citations.map((citation, index) => (
+                            <div
+                              className="citationRow"
+                              key={`${citation.source_id ?? citation.sourceId ?? 'source'}-${index}`}
+                            >
+                              <strong className="citationId">
+                                {citation.source_id ?? citation.sourceId ?? 'Unidentified source'}
+                              </strong>
+                              <span>{citation.excerpt ?? 'No excerpt recorded.'}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <h4>BASE Qwen output</h4>
+                        <div className="recordPanel outputPanel">
+                          <p>{selectedHumanEvaluationExample.output}</p>
+                        </div>
+                        <h4>Provenance and inference configuration</h4>
+                        <div className="recordGrid">
+                          <FieldList
+                            title="Provenance"
+                            value={selectedHumanEvaluationExample.provenance}
+                          />
+                          <FieldList
+                            title="Inference configuration"
+                            value={selectedHumanEvaluationExample.inferenceConfiguration}
+                          />
+                        </div>
+                        <div className="scoreGrid">
+                          {selectedHumanEvaluationExample.task === 'root-cause-analysis' ||
+                          selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
+                            <ScoreSelect
+                              id="human-root-cause-quality"
+                              label="Root-cause quality"
+                              value={humanScores.rootCauseQuality}
+                              onChange={(value) =>
+                                setHumanScores((current) => ({
+                                  ...current,
+                                  rootCauseQuality: value,
+                                }))
+                              }
+                            />
+                          ) : null}
+                          {selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
+                            <ScoreSelect
+                              id="human-recommendation-quality"
+                              label="Recommendation quality"
+                              value={humanScores.recommendationQuality}
+                              onChange={(value) =>
+                                setHumanScores((current) => ({
+                                  ...current,
+                                  recommendationQuality: value,
+                                }))
+                              }
+                            />
+                          ) : null}
+                          <ScoreSelect
+                            id="human-rag-quality"
+                            label="RAG / evidence quality"
+                            value={humanScores.ragEvidenceQuality}
+                            onChange={(value) =>
+                              setHumanScores((current) => ({
+                                ...current,
+                                ragEvidenceQuality: value,
+                              }))
+                            }
+                          />
+                          <ScoreSelect
+                            id="human-uncertainty"
+                            label="Uncertainty handling"
+                            value={humanScores.uncertaintyHandling}
+                            onChange={(value) =>
+                              setHumanScores((current) => ({
+                                ...current,
+                                uncertaintyHandling: value,
+                              }))
+                            }
+                          />
+                          <ScoreSelect
+                            id="human-usefulness"
+                            label="Practical usefulness"
+                            value={humanScores.practicalUsefulness}
+                            onChange={(value) =>
+                              setHumanScores((current) => ({
+                                ...current,
+                                practicalUsefulness: value,
+                              }))
+                            }
+                          />
+                        </div>
+                        <label htmlFor="human-evidence-references">Evidence source IDs used</label>
+                        <input
+                          id="human-evidence-references"
+                          value={humanEvidenceReferences}
+                          onChange={(event) => setHumanEvidenceReferences(event.target.value)}
+                          placeholder="CONTROLLED_PROJECT_PILOT"
+                        />
+                        <small>
+                          Allowed source IDs:{' '}
+                          {selectedHumanEvaluationExample.citations
+                            .map((citation) => citation.source_id ?? citation.sourceId ?? 'unknown')
+                            .join(', ')}
+                        </small>
+                        <label htmlFor="human-reviewer-comments">Reviewer comments</label>
+                        <textarea
+                          id="human-reviewer-comments"
+                          value={humanReviewerComments}
+                          onChange={(event) => setHumanReviewerComments(event.target.value)}
+                          rows={4}
+                          placeholder="Record evidence-based reasoning for the scores."
+                        />
+                        <button
+                          type="button"
+                          disabled={
+                            isBusy ||
+                            !hasAnyPermission(state.profile, [
+                              'AI_SAFETY_REVIEW',
+                              'GOVERNMENT_POLICY_REVIEW',
+                              'AI_GOVERNANCE_REVIEW',
+                              'AI_ADMIN',
+                            ])
+                          }
+                          onClick={submitHumanEvaluation}
+                        >
+                          {isBusy ? 'Submitting...' : 'Submit Human Scores'}
+                        </button>
+                      </article>
+                    ) : (
+                      <p className="emptyState">
+                        Select an example to expose its input, evidence, BASE output, and rubric
+                        controls.
+                      </p>
+                    )}
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            {active === 'Model Evaluation' ? (
+              <section className="panel form wide">
+                <div className="sectionHeading">
+                  <div>
+                    <p className="eyebrow">Independent model comparison</p>
+                    <h3>Model evaluation</h3>
+                  </div>
+                  <span className="sectionMeta">Existing evaluation records</span>
+                </div>
+                <p className="sectionLead">
+                  This view reports only persisted evaluation data. It does not infer a winner or
+                  replace the held-out human rubric.
+                </p>
+                {platformSnapshot.evaluations?.length ? (
+                  <div
+                    className="evaluationTable"
+                    role="table"
+                    aria-label="Persisted model evaluations"
+                  >
+                    <div className="evaluationTableRow evaluationTableHeader" role="row">
+                      <span>Model</span>
+                      <span>Status</span>
+                      <span>Recommendation</span>
+                      <span>Score</span>
+                    </div>
+                    {platformSnapshot.evaluations.map((evaluation) => (
+                      <div className="evaluationTableRow" role="row" key={evaluation.id}>
+                        <strong>{evaluation.modelName}</strong>
+                        <span>{evaluation.status}</span>
+                        <span>{evaluation.recommendation || 'Not recorded'}</span>
+                        <span>
+                          {evaluation.overallScore === null
+                            ? 'Not evaluated'
+                            : evaluation.overallScore}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title="No comparison is loaded"
+                    body="Run and persist an evaluation through the governed evaluation API before comparing model results here."
+                  />
+                )}
+                <div className="notAvailablePanel">
+                  <strong>Base Qwen versus fine-tuned Qwen</strong>
+                  <span>
+                    Human-quality scores and detailed comparison metrics are not available through
+                    the current portal read API.
+                  </span>
+                </div>
+              </section>
+            ) : null}
+
+            {active === 'Governance / Dataset' ? (
+              <section className="panel form wide">
+                <div className="sectionHeading">
+                  <div>
+                    <p className="eyebrow">Controlled data and review</p>
+                    <h3>Governance and dataset status</h3>
+                  </div>
+                  <span className="sectionMeta">No automatic promotion</span>
+                </div>
+                <div className="metricGrid governanceMetrics">
+                  <MetricCard
+                    label="Dataset registry"
+                    value={
+                      platformSnapshot.datasets
+                        ? `${platformSnapshot.datasets.length} records`
+                        : 'Not loaded'
+                    }
+                    detail="Backend registry"
+                    tone={platformSnapshot.datasets ? 'good' : 'neutral'}
+                  />
+                  <MetricCard
+                    label="Training review"
+                    value={
+                      platformSnapshot.pendingCandidateCount === undefined
+                        ? 'Not loaded'
+                        : `${platformSnapshot.pendingCandidateCount} pending`
+                    }
+                    detail={`${platformSnapshot.candidateCount ?? 0} total candidates`}
+                    tone={platformSnapshot.pendingCandidateCount ? 'warn' : 'neutral'}
+                  />
+                  <MetricCard
+                    label="Human evaluation"
+                    value={
+                      platformSnapshot.humanEvaluation
+                        ? `${platformSnapshot.humanEvaluation.remaining} remaining`
+                        : 'Not loaded'
+                    }
+                    detail={
+                      platformSnapshot.humanEvaluation?.evaluationSetVersion ?? 'Held-out set'
+                    }
+                    tone={platformSnapshot.humanEvaluation?.remaining ? 'warn' : 'neutral'}
+                  />
+                  <MetricCard
+                    label="Runtime status"
+                    value={platformSnapshot.deployment?.status ?? 'Not loaded'}
+                    detail={platformSnapshot.deployment?.environment ?? 'Environment unavailable'}
+                    tone={platformSnapshot.deployment?.status === 'SERVING' ? 'good' : 'neutral'}
+                  />
+                </div>
+                {platformSnapshot.datasets?.length ? (
+                  <div className="datasetList">
+                    {platformSnapshot.datasets.map((dataset) => (
+                      <article className="datasetRow" key={dataset.name}>
+                        <div>
+                          <strong>{dataset.name}</strong>
+                          <span>{dataset.type}</span>
+                        </div>
+                        <span className="status">{dataset.status}</span>
+                        <span>
+                          {dataset.qualityScore === null
+                            ? 'Quality not recorded'
+                            : `Quality ${dataset.qualityScore}`}
+                        </span>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title="Dataset registry unavailable"
+                    body="Sign in with a permitted account or start the backend services to load governed dataset records."
+                  />
+                )}
+                <div className="notAvailablePanel">
+                  <strong>Dataset v0.3 release status</strong>
+                  <span>
+                    The portal does not invent a static artifact status. Use the dataset and
+                    learning APIs for the current persisted state.
+                  </span>
+                </div>
+              </section>
+            ) : null}
+
+            {active === 'Reports' ? (
+              <section className="panel form">
+                {hasAnyPermission(state.profile, [
+                  'REPORT_GENERATE',
+                  'REPORT_ADMIN',
+                  'DECISION_ADMIN',
+                ]) ? (
+                  <div className="actions">
+                    <button
+                      disabled={isBusy || !state.decision}
+                      onClick={() => generateReport('EXECUTIVE')}
+                      type="button"
+                    >
+                      Executive Report
+                    </button>
+                    <button
+                      disabled={isBusy || !state.decision}
+                      onClick={() => generateReport('VILLAGE')}
+                      type="button"
+                    >
+                      Village Report
+                    </button>
+                    <button
+                      disabled={isBusy || !state.decision}
+                      onClick={() => generateReport('DISTRICT')}
+                      type="button"
+                    >
+                      District Report
+                    </button>
+                  </div>
+                ) : null}
+                {state.report ? (
+                  <article className="report">
+                    <h3>{state.report.title}</h3>
+                    <p>{state.report.executiveSummary}</p>
+                    <div className="actions">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void downloadReport('pdf')}
+                      >
+                        Download PDF
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void downloadReport('csv')}
+                      >
+                        Download CSV
+                      </button>
+                    </div>
+                    <pre>{state.report.contentMarkdown}</pre>
+                  </article>
+                ) : (
+                  <p>Run AI analysis before generating reports.</p>
+                )}
+              </section>
+            ) : null}
+
+            {active === 'User Profile' ? (
+              <section className="profileWorkspace">
+                <div className="profileIdentity">
+                  <span className="profileAvatar" aria-hidden="true">
+                    {state.profile.fullName.slice(0, 1)}
+                  </span>
+                  <div>
+                    <p className="eyebrow">{t('common.your_account', undefined, 'Your account')}</p>
+                    <h3>{state.profile.fullName}</h3>
+                    <p>{state.profile.email}</p>
+                  </div>
+                </div>
+                <dl className="accountDetails">
+                  <dt>{t('common.username', undefined, 'Username')}</dt>
+                  <dd>{state.profile.username}</dd>
+                  <dt>{t('common.organization', undefined, 'Organization')}</dt>
+                  <dd>{workspaceProfile.scope}</dd>
+                  <dt>{t('common.workspace', undefined, 'Workspace')}</dt>
+                  <dd>{workspaceProfile.label}</dd>
+                  <dt>{t('common.roles', undefined, 'Roles')}</dt>
+                  <dd>{state.profile.roles.join(', ')}</dd>
+                </dl>
+                <details className="permissionDisclosure">
+                  <summary>
+                    {t('common.granted_permissions', undefined, 'Granted permissions')} (
+                    {state.profile.permissions.length})
+                  </summary>
+                  <ul>
+                    {state.profile.permissions.map((permission) => (
+                      <li key={permission}>{permission}</li>
+                    ))}
+                  </ul>
+                </details>
+                <p>
+                  {t(
+                    'common.contact_admin_hint',
+                    undefined,
+                    'Contact your administrator to change your account details or access.',
+                  )}
+                </p>
+              </section>
+            ) : null}
+
+            {active === 'Settings' ? (
+              <section className="panel">
+                <h3>{t('common.workspace_settings', undefined, 'Workspace settings')}</h3>
+                <dl className="accountDetails">
+                  <dt>{t('common.organization', undefined, 'Organization')}</dt>
+                  <dd>{workspaceProfile.scope}</dd>
+                  <dt>{t('common.session', undefined, 'Session')}</dt>
+                  <dd>{t('common.active_browser_tab', undefined, 'Active in this browser tab')}</dd>
+                  <dt>{t('common.access_expires', undefined, 'Access expires')}</dt>
+                  <dd>{new Date(state.token!.accessTokenExpiresAt).toLocaleString()}</dd>
+                  <dt>{t('common.account_access', undefined, 'Account access')}</dt>
+                  <dd>
+                    {t(
+                      'common.managed_by_admin',
+                      undefined,
+                      'Managed by your organization administrator',
+                    )}
+                  </dd>
+                </dl>
+
+                <div style={{ marginTop: 18, paddingTop: 18, borderTop: '1px solid #e2ece4' }}>
+                  <h3 style={{ marginBottom: 8 }}>Change password</h3>
+                  <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
+                    Updating your password revokes older refresh sessions and records a security
+                    audit event.
+                  </p>
+                  {passwordError ? (
+                    <p role="alert" style={{ color: '#991b1b', fontWeight: 600, fontSize: 13 }}>
+                      {passwordError}
+                    </p>
+                  ) : null}
+                  {passwordNotice ? (
+                    <p role="status" style={{ color: '#166534', fontWeight: 600, fontSize: 13 }}>
+                      {passwordNotice}
+                    </p>
+                  ) : null}
+                  <form
+                    onSubmit={(event) => void handleChangePassword(event)}
+                    style={{ display: 'grid', gap: 10, maxWidth: 420 }}
+                  >
+                    <label
+                      htmlFor="settings-current-password"
+                      style={{ fontSize: 13, fontWeight: 600 }}
+                    >
+                      Current password
+                    </label>
+                    <input
+                      id="settings-current-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      value={currentPasswordInput}
+                      onChange={(event) => setCurrentPasswordInput(event.target.value)}
+                    />
+                    <label
+                      htmlFor="settings-new-password"
+                      style={{ fontSize: 13, fontWeight: 600 }}
+                    >
+                      New password (min 12 characters)
+                    </label>
+                    <input
+                      id="settings-new-password"
+                      type="password"
+                      required
+                      minLength={12}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={newPasswordInput}
+                      onChange={(event) => setNewPasswordInput(event.target.value)}
+                    />
+                    <label
+                      htmlFor="settings-confirm-password"
+                      style={{ fontSize: 13, fontWeight: 600 }}
+                    >
+                      Confirm new password
+                    </label>
+                    <input
+                      id="settings-confirm-password"
+                      type="password"
+                      required
+                      minLength={12}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={confirmPasswordInput}
+                      onChange={(event) => setConfirmPasswordInput(event.target.value)}
+                    />
+                    <button type="submit" disabled={passwordBusy}>
+                      {passwordBusy ? 'Updating password...' : 'Update password'}
+                    </button>
+                  </form>
+                </div>
+
+                <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid #e2ece4' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 8,
+                    }}
+                  >
+                    <h3 style={{ margin: 0 }}>My recent security activity</h3>
+                    <button
+                      type="button"
+                      onClick={() => void loadMySecurityActivity()}
+                      style={{
+                        minHeight: 'auto',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: 5,
+                        padding: '5px 10px',
+                        fontSize: 12,
+                        color: '#1e293b',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Load recent activity
+                    </button>
+                  </div>
+                  {myActivityEvents.length > 0 ? (
+                    <ul
+                      style={{
+                        listStyle: 'none',
+                        padding: 0,
+                        margin: 0,
+                        display: 'grid',
+                        gap: 6,
+                        fontSize: 12,
+                      }}
+                    >
+                      {myActivityEvents.map((evt) => (
+                        <li
+                          key={evt.id}
+                          style={{
+                            padding: '6px 10px',
+                            background: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: 6,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                          }}
+                        >
+                          <span>
+                            <strong>{evt.eventType}</strong> ({evt.outcome})
+                            {evt.ipAddress ? ` from ${evt.ipAddress}` : ''}
+                          </span>
+                          <span style={{ color: '#64748b' }}>
+                            {new Date(evt.createdAt).toLocaleString()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p style={{ fontSize: 12, color: '#64748b', margin: 0 }}>
+                      Click Load recent activity to inspect your recent sign-ins and password
+                      changes.
+                    </p>
+                  )}
+                </div>
+
+                {hasAnyPermission(state.profile, ['USER_MANAGE', 'AUDIT_READ', 'AUDIT_VIEWER']) ? (
+                  <div
+                    style={{
+                      marginTop: 18,
+                      paddingTop: 14,
+                      borderTop: '1px solid #e2ece4',
+                      display: 'flex',
+                      gap: 10,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {hasAnyPermission(state.profile, ['USER_MANAGE']) ? (
+                      <a
+                        href="http://localhost:3001"
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ fontSize: 12, fontWeight: 600, color: '#166534' }}
+                      >
+                        Open Operations Command (:3001)
+                      </a>
+                    ) : null}
+                    {hasAnyPermission(state.profile, [
+                      'AUDIT_READ',
+                      'AUDIT_VIEWER',
+                      'USER_MANAGE',
+                    ]) ? (
+                      <a
+                        href="http://localhost:3002"
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ fontSize: 12, fontWeight: 600, color: '#0369a1' }}
+                      >
+                        Open Security &amp; Activity Monitor (:3002)
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <div style={{ marginTop: 16 }}>
+                  <button type="button" onClick={() => void signOut()}>
+                    {t('common.sign_out_workspace', undefined, 'Sign out of this workspace')}
+                  </button>
+                </div>
+                <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #e2ece4' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.removeItem('gramdristi_splash_viewed');
+                      sessionStorage.removeItem('gramdrishti_splash_viewed');
+                      window.location.href = '/app?splash=1';
+                    }}
                     style={{
                       minHeight: 'auto',
                       background: '#f8fafc',
                       border: '1px solid #cbd5e1',
                       borderRadius: 5,
-                      color: '#1e293b',
-                      padding: '9px 14px',
-                      fontSize: 13,
+                      padding: '7px 14px',
+                      fontSize: 12,
                       fontWeight: 500,
+                      color: '#1e293b',
                       cursor: 'pointer',
                     }}
-                    onClick={() => navigateTo('Live Decision Trace')}
                   >
-                    View AI Diagnostic Dossier
-                  </button>
-                )}
-                <button
-                  type="button"
-                  style={{
-                    minHeight: 'auto',
-                    background: '#b7a16a',
-                    color: '#173D32',
-                    border: 'none',
-                    borderRadius: 5,
-                    padding: '9px 14px',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6,
-                  }}
-                  onClick={() => setScannerModalOpen(true)}
-                >
-                  <span>Scan Asset QR Tag</span>
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    minHeight: 'auto',
-                    background: '#f8fafc',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: 5,
-                    color: '#475569',
-                    padding: '9px 14px',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => setAssetStickerModalOpen(true)}
-                >
-                  Print Asset QR Stickers
-                </button>
-              </div>
-            </div>
-
-            <div className="metricCardsGrid">
-              <div
-                onClick={() => {
-                  setFieldIntelligenceTab('grievances');
-                  navigateTo('Survey');
-                }}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2ece4',
-                  borderRadius: 8,
-                  padding: '16px 20px',
-                  cursor: 'pointer',
-                  transition: 'border-color 0.15s ease',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.04em' }}>
-                    Active Grievances
-                  </span>
-                  <span style={{ fontSize: 10, background: '#f0fdf4', color: '#166534', padding: '1px 5px', borderRadius: 4, fontWeight: 700 }}>
-                    OPEN INBOX →
-                  </span>
-                </div>
-                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
-                  {liveGrievanceTotal}
-                </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>PostgreSQL Persistent Operational Store</span>
-              </div>
-              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
-                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
-                  Governed Clusters & Radar
-                </span>
-                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#0284c7', marginBottom: 4 }}>
-                  {Math.max(1, Math.ceil(liveGrievanceTotal / 5))}
-                </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>50m–250m Spatial Aggregation Radar</span>
-              </div>
-              <div style={{ background: '#ffffff', border: '1px solid #e2ece4', borderRadius: 8, padding: '16px 20px' }}>
-                <span style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 4, letterSpacing: '0.04em' }}>
-                  Execution Under Schemes
-                </span>
-                <span style={{ display: 'block', fontSize: 26, fontWeight: 700, color: '#16a34a', marginBottom: 4 }}>
-                  {Math.round(liveGrievanceTotal * 0.42)}
-                </span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>JJM, PM-KUSUM & MGNREGA Works</span>
-              </div>
-            </div>
-
-            <SpatialClusterView
-              onSelectCluster={() => navigateTo('Survey')}
-              canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
-            />
-          </section>
-        ) : null}
-
-        {active === 'Survey' ? (
-          <div style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
-            {/* Field Intelligence Sub-Nav Tabs */}
-            <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #e2ece4', paddingBottom: 12, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => setFieldIntelligenceTab('radar')}
-                style={{
-                  minHeight: 'auto',
-                  padding: '8px 16px',
-                  borderRadius: 6,
-                  border: fieldIntelligenceTab === 'radar' ? '1px solid #1c3829' : '1px solid #e2ece4',
-                  background: fieldIntelligenceTab === 'radar' ? '#1c3829' : '#ffffff',
-                  color: fieldIntelligenceTab === 'radar' ? '#ffffff' : '#475569',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <span>Village Radar & Universal Intake (50m–250m)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFieldIntelligenceTab('grievances')}
-                style={{
-                  minHeight: 'auto',
-                  padding: '8px 16px',
-                  borderRadius: 6,
-                  border: fieldIntelligenceTab === 'grievances' ? '1px solid #1c3829' : '1px solid #e2ece4',
-                  background: fieldIntelligenceTab === 'grievances' ? '#1c3829' : '#ffffff',
-                  color: fieldIntelligenceTab === 'grievances' ? '#ffffff' : '#475569',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <span>Citizen Grievances & Work Orders</span>
-                <span
-                  style={{
-                    background: fieldIntelligenceTab === 'grievances' ? '#86efac' : '#f0fdf4',
-                    color: fieldIntelligenceTab === 'grievances' ? '#064e3b' : '#166534',
-                    fontSize: 10,
-                    padding: '2px 6px',
-                    borderRadius: 4,
-                    fontWeight: 700,
-                  }}
-                >
-                  LIVE GATEWAY
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFieldIntelligenceTab('gis')}
-                style={{
-                  minHeight: 'auto',
-                  padding: '8px 16px',
-                  borderRadius: 6,
-                  border: fieldIntelligenceTab === 'gis' ? '1px solid #1c3829' : '1px solid #e2ece4',
-                  background: fieldIntelligenceTab === 'gis' ? '#1c3829' : '#ffffff',
-                  color: fieldIntelligenceTab === 'gis' ? '#ffffff' : '#475569',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <span>Rural GIS Map Layer</span>
-                <span
-                  style={{
-                    background: fieldIntelligenceTab === 'gis' ? '#cbd5e1' : '#f1f5f9',
-                    color: fieldIntelligenceTab === 'gis' ? '#0f172a' : '#475569',
-                    fontSize: 10,
-                    padding: '2px 6px',
-                    borderRadius: 4,
-                    fontWeight: 700,
-                  }}
-                >
-                  TOPOGRAPHY
-                </span>
-              </button>
-            </div>
-
-            {fieldIntelligenceTab === 'grievances' ? (
-              <GrievanceWorkOrderCenter />
-            ) : fieldIntelligenceTab === 'gis' ? (
-              <RuralGisMap height={540} />
-            ) : (
-              <>
-                <SpatialClusterView
-                  canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
-                />
-            
-            <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
-              <UniversalCivicIntake
-                scannedAsset={scannedAssetDetails}
-                onOpenScanner={() => setScannerModalOpen(true)}
-                onSubmitGrievance={async (draft) => {
-                  setMessage(`Grievance recorded for ${draft.locationName}. Spatial cluster updated.`);
-                }}
-              />
-            </div>
-
-            <details style={{ marginTop: 16, border: '1px solid #e2ece4', borderRadius: 6, padding: '12px 16px', background: '#f8fafc' }}>
-              <summary style={{ fontSize: 12, fontFamily: 'ui-monospace, monospace', color: '#64748b', cursor: 'pointer' }}>
-                [▸ Legacy Survey Coordinator Table & Questionnaires]
-              </summary>
-              <div className="pt-4 space-y-4">
-                {hasAnyPermission(state.profile, ['SURVEY_READ']) && (
-                  <SurveyLibrary
-                    request={api}
-                    organizationId={state.profile.organizationId}
-                    selectedId={state.survey?.id}
-                    onSelect={(survey) => {
-                      setState((current) => ({
-                        token: current.token,
-                        profile: current.profile,
-                        survey,
-                      }));
-                      setVisionInspection(undefined);
-                      setSelectedFile(null);
-                      setMessage(`Selected ${survey.name}.`);
-                      setError('');
-                    }}
-                  />
-                )}
-                {state.survey && (
-                  <div className="surveySelected">
-                    <strong>{state.survey.name}</strong>
-                    <p>
-                      {state.survey.status} / Version {state.survey.currentVersion}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('Evidence / RAG')}
-                      disabled={!canAccessView(state.profile, 'Evidence / RAG')}
-                    >
-                      {t('common.continue_to_evidence', undefined, 'Continue to evidence')}
-                    </button>
-                  </div>
-                )}
-                {hasAnyPermission(state.profile, ['SURVEY_MANAGE']) &&
-                  hasAnyPermission(state.profile, ['SURVEY_PUBLISH']) ? (
-                  <section className="panel form">
-                    <label>
-                      {t('common.survey_name', undefined, 'Survey name')}
-                      <input
-                        onChange={(event) => setSurveyName(event.target.value)}
-                        value={surveyName}
-                      />
-                    </label>
-                    <label>
-                      {t('common.description', undefined, 'Description')}
-                      <textarea
-                        onChange={(event) => setSurveyDescription(event.target.value)}
-                        value={surveyDescription}
-                      />
-                    </label>
-                    <button disabled={isBusy} onClick={createSurvey} type="button">
-                      {isBusy
-                        ? t('common.creating', undefined, 'Creating...')
-                        : t('common.create_and_publish_survey', undefined, 'Create and publish survey')}
-                    </button>
-                    <label>
-                      {t('common.water_source_answer', undefined, 'Water source answer')}
-                      <input
-                        onChange={(event) => setSurveyAnswer(event.target.value)}
-                        value={surveyAnswer}
-                      />
-                    </label>
-                    <button
-                      disabled={isBusy || !state.surveyQuestion}
-                      onClick={submitSurvey}
-                      type="button"
-                    >
-                      {t('common.submit_survey_response', undefined, 'Submit Survey Response')}
-                    </button>
-                    <pre>{state.survey ? JSON.stringify(state.survey, null, 2) : t('common.no_survey_yet', undefined, 'No survey yet.')}</pre>
-                    <pre>
-                      {state.submission
-                        ? JSON.stringify(state.submission, null, 2)
-                        : t('common.create_then_submit', undefined, 'Create the survey, then submit a response.')}
-                    </pre>
-                  </section>
-                ) : (
-                  <section className="panel">
-                    <EmptyState
-                      title={t('common.coordinator_managed_title', undefined, 'Survey design is managed by your coordinator')}
-                      body={t('common.coordinator_managed_body', undefined, 'You can select an existing survey above. Creating and publishing a new survey requires additional account permissions.')}
-                    />
-                  </section>
-                )}
-              </div>
-            </details>
-              </>
-            )}
-          </div>
-        ) : null}
-
-        {active === 'Evidence / RAG' ? (
-          <div style={{ display: 'grid', gap: 24 }}>
-            <KnowledgeRagCenter />
-            <section className="panel form wide">
-              <div className="sectionHeading">
-                <div>
-                  <p className="eyebrow">{t('evidence.sections.title', undefined, 'Evidence workspace')}</p>
-                  <h3>{t('evidence.sections.subtitle', undefined, 'Survey-Attached Artifacts & Field Photos')}</h3>
-                </div>
-                <span className="sectionMeta">{t('evidence.sections.governed_sources', undefined, 'Source-backed context')}</span>
-              </div>
-              {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
-                state.survey ? (
-                  <>
-                    <label>
-                      {t('evidence.fields.file_label', undefined, 'Evidence file')}
-                      <input onChange={fileChanged} type="file" />
-                    </label>
-                    {selectedFile && (
-                      <p className="sectionMeta">
-                        {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
-                        {selectedFile.type || 'Unknown type'}
-                      </p>
-                    )}
-                    <button disabled={isBusy || !selectedFile} onClick={uploadEvidence} type="button">
-                      {isBusy
-                        ? t('evidence.actions.uploading', undefined, 'Uploading...')
-                        : t('evidence.actions.upload', undefined, 'Upload Evidence')}
-                    </button>
-                  </>
-                ) : (
-                  <EmptyState
-                    title={t('common.select_survey_before_evidence', undefined, 'Attach evidence to a specific survey')}
-                    body={t('common.select_survey_before_evidence_hint', undefined, 'Select a survey in Field Intelligence to bind uploaded photos directly to that survey record.')}
-                  />
-                )
-              ) : null}
-              <EvidenceRagView evidence={state.evidence} rag={state.rag} />
-            </section>
-          </div>
-        ) : null}
-
-        {active === 'Live Decision Trace' ? (
-          <LiveDecisionTrace
-            problem={problemStatement}
-            domain={problemDomain}
-            onDomainChange={setProblemDomain}
-            onProblemChange={setProblemStatement}
-            onRun={runAiWorkflow}
-            busy={isBusy}
-            rag={state.rag}
-            llm={
-              state.llmAnalysis
-                ? {
-                  model: state.llmAnalysis.model,
-                  promptVersion: state.llmAnalysis.promptVersion,
-                  latencyMs: state.llmAnalysis.latencyMs,
-                  output: state.llmAnalysis.output,
-                }
-                : undefined
-            }
-            rootCause={state.rootCauseAnalysis}
-            recommendations={state.recommendations}
-            error={error}
-            authenticated={Boolean(state.token)}
-            canRun={
-              Boolean(state.survey) &&
-              hasAnyPermission(state.profile, ['DECISION_ANALYZE', 'DECISION_ADMIN']) &&
-              hasAnyPermission(state.profile, ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'])
-            }
-            processingStage={processingStage}
-          />
-        ) : null}
-
-        {active === 'AI Inspection Lab' ? (
-          <MultimodalInspectionLab
-            authenticated={Boolean(state.token)}
-            busy={isBusy}
-            result={visionInspection}
-            onAnalyze={runVisionInspection}
-          />
-        ) : null}
-
-        {active === 'Multimodal Evaluation Lab' ? (
-          <MultimodalEvaluationLab
-            canAnalyze={hasAnyPermission(state.profile, [
-              'SERVING_INFER',
-              'AI_OPERATOR',
-              'AI_ADMIN',
-            ])}
-            authenticated={Boolean(state.token)}
-            busy={isBusy}
-            result={visionInspection}
-            domain={problemDomain}
-            onDomainChange={setProblemDomain}
-            onAnalyze={runVisionInspection}
-            question={evaluationQuestion}
-            onQuestionChange={setEvaluationQuestion}
-            image={evaluationImage}
-            onFileSelected={(file) =>
-              setEvaluationImage(
-                file ? { name: file.name, type: file.type, size: file.size } : undefined,
-              )
-            }
-            serverQueue={state.multimodalEvaluation}
-            reviewerIdentity={state.profile?.email ?? state.profile?.username}
-            onLoadServerTraces={loadMultimodalEvaluations}
-            onSubmitServerReview={submitMultimodalReview}
-          />
-        ) : null}
-
-        {active === 'AI Analysis' ? (
-          <section className="panel form wide">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Decision support</p>
-                <h3>AI analysis workspace</h3>
-              </div>
-              <span className="sectionMeta">Qwen / constrained output</span>
-            </div>
-            <label>
-              Problem statement
-              <textarea
-                onChange={(event) => setProblemStatement(event.target.value)}
-                value={problemStatement}
-              />
-            </label>
-            <button
-              disabled={isBusy || !state.token || !state.survey}
-              onClick={runAiWorkflow}
-              type="button"
-            >
-              {isBusy ? 'Running analysis...' : 'Run AI Analysis'}
-            </button>
-            <AiAnalysisView
-              rag={state.rag}
-              llm={state.llmAnalysis}
-              rootCause={state.rootCauseAnalysis}
-              decision={state.decision}
-            />
-          </section>
-        ) : null}
-
-        {active === 'Root Cause Analysis' ? (
-          <section className="panel form wide">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Explainability</p>
-                <h3>Root-cause analysis</h3>
-              </div>
-              <span className="sectionMeta">Facts, causes, uncertainty</span>
-            </div>
-            {state.rootCauseAnalysis ? (
-              <RootCauseView rootCause={state.rootCauseAnalysis} />
-            ) : (
-              <EmptyState
-                title="Root cause not available"
-                body="Run AI analysis to generate structured root-cause intelligence."
-              />
-            )}
-          </section>
-        ) : null}
-
-        {active === 'Recommendations' ? (
-          <section className="panel form wide">
-            <RecommendationWorkspace
-              recommendation={state.recommendations}
-              actions={
-                state.recommendations &&
-                  hasAnyPermission(state.profile, ['DECISION_REVIEW', 'DECISION_ADMIN']) ? (
-                  <>
-                    <label htmlFor="recommendation-review-notes">Reviewer notes</label>
-                    <textarea
-                      id="recommendation-review-notes"
-                      value={recommendationReviewNotes}
-                      onChange={(event) => setRecommendationReviewNotes(event.target.value)}
-                      placeholder="Explain the review decision"
-                      rows={3}
-                    />
-                    <label htmlFor="recommendation-edit-json">Edit options JSON</label>
-                    <textarea
-                      id="recommendation-edit-json"
-                      value={recommendationEditJson}
-                      onChange={(event) => setRecommendationEditJson(event.target.value)}
-                      placeholder='{"options":[]}'
-                      rows={10}
-                    />
-                    <div className="actions" aria-label="Recommendation review actions">
-                      <button
-                        disabled={isBusy}
-                        type="button"
-                        onClick={() => reviewRecommendations('EDIT')}
-                      >
-                        Save Edit
-                      </button>
-                      <button
-                        disabled={isBusy}
-                        type="button"
-                        onClick={() => reviewRecommendations('APPROVE')}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        disabled={isBusy}
-                        type="button"
-                        onClick={() => reviewRecommendations('REJECT')}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </>
-                ) : undefined
-              }
-            />
-          </section>
-        ) : null}
-
-        {active === 'Training Review' ? (
-          <section className="panel form">
-            <div className="actions">
-              <button
-                type="button"
-                onClick={loadTrainingCandidates}
-                disabled={isBusy || !state.token}
-              >
-                {isBusy ? 'Loading...' : 'Load Candidates'}
-              </button>
-            </div>
-            <p>
-              Reviewer identity is taken from the authenticated account. Pending, rejected, and
-              synthetic candidates cannot enter the production dataset.
-            </p>
-            {!state.token ? (
-              <p className="emptyState">
-                Sign in with an authorized review account before loading candidates.
-              </p>
-            ) : state.trainingCandidates ? (
-              <p className="emptyState">
-                {state.trainingCandidates.length} candidate(s) loaded. Review each item below.
-              </p>
-            ) : (
-              <p className="emptyState">
-                Loading the authenticated pending-candidate queue. Use Load Candidates to retry.
-              </p>
-            )}
-            {state.trainingCandidates?.length ? (
-              <div className="stack">
-                {state.trainingCandidates.map((candidate) => (
-                  <article className="analysis" key={candidate.id}>
-                    <h3>
-                      {candidate.taskType} · {candidate.approvalStatus}
-                    </h3>
-                    <dl>
-                      <dt>Scenario</dt>
-                      <dd>{candidate.scenarioGroup}</dd>
-                      <dt>Model / prompt</dt>
-                      <dd>
-                        {candidate.modelVersion} / {candidate.promptVersion}
-                      </dd>
-                      <dt>Source</dt>
-                      <dd>
-                        {candidate.sourceType}
-                        {candidate.synthetic ? ' (synthetic, not promotable)' : ''}
-                      </dd>
-                    </dl>
-                    <h4>Input</h4>
-                    <p>{candidate.input}</p>
-                    <h4>Context</h4>
-                    <pre>{candidate.retrievedContext || 'No retrieved context recorded.'}</pre>
-                    <h4>AI output</h4>
-                    <pre>{candidate.aiOutput}</pre>
-                    <h4>Evidence and provenance</h4>
-                    <pre>{candidate.evidenceUsedJson}</pre>
-                    <div className="actions" aria-label={`Review actions for ${candidate.id}`}>
-                      <button
-                        type="button"
-                        disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
-                        onClick={() => reviewTrainingCandidate(candidate.id, 'APPROVE')}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
-                        onClick={() => {
-                          setTrainingReviewCandidateId(candidate.id);
-                          setTrainingReviewOutput(candidate.acceptedOutput || candidate.aiOutput);
-                        }}
-                      >
-                        Select Correction
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy || candidate.approvalStatus !== 'PENDING_APPROVAL'}
-                        onClick={() => reviewTrainingCandidate(candidate.id, 'REJECT')}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                    {trainingReviewCandidateId === candidate.id ? (
-                      <div className="form">
-                        <label htmlFor={`training-correction-${candidate.id}`}>
-                          Corrected output
-                        </label>
-                        <textarea
-                          id={`training-correction-${candidate.id}`}
-                          value={trainingReviewOutput}
-                          onChange={(event) => setTrainingReviewOutput(event.target.value)}
-                          rows={7}
-                        />
-                        <label htmlFor={`training-review-reason-${candidate.id}`}>
-                          Review notes
-                        </label>
-                        <textarea
-                          id={`training-review-reason-${candidate.id}`}
-                          value={trainingReviewReason}
-                          onChange={(event) => setTrainingReviewReason(event.target.value)}
-                          rows={3}
-                          placeholder="Explain the correction or decision"
-                        />
-                        <div className="actions">
-                          <button
-                            disabled={isBusy}
-                            type="button"
-                            onClick={() => reviewTrainingCandidate(candidate.id, 'CORRECT')}
-                          >
-                            Save Correction
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setTrainingReviewCandidateId('');
-                              setTrainingReviewOutput('');
-                            }}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p>Load the authenticated training candidate queue to begin review.</p>
-            )}
-          </section>
-        ) : null}
-
-        {active === 'Human Evaluation' ? (
-          <section className="panel form humanEvaluationWorkspace">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Independent semantic review</p>
-                <h3>BASE Qwen held-out evaluation</h3>
-              </div>
-              <span className="sectionMeta">
-                {state.humanEvaluation
-                  ? `${state.humanEvaluation.scored}/${state.humanEvaluation.total} scored`
-                  : 'Not loaded'}
-              </span>
-            </div>
-            <p>
-              Score only against HUMAN-QUALITY-RUBRIC@1.0.0. This workspace is separate from
-              Training Review and never approves training data.
-            </p>
-            <div className="actions">
-              <button
-                type="button"
-                onClick={loadHumanEvaluations}
-                disabled={isBusy || !state.token}
-              >
-                {isBusy ? 'Loading...' : 'Load Held-out Examples'}
-              </button>
-            </div>
-            {!state.token ? (
-              <p className="emptyState">
-                Sign in with an authorized evaluation reviewer account to load examples.
-              </p>
-            ) : null}
-            {state.humanEvaluation ? (
-              <div className="humanEvaluationLayout">
-                <div className="humanEvaluationQueue" aria-label="Held-out evaluation examples">
-                  {state.humanEvaluation.examples.map((example) => (
-                    <button
-                      className={`humanEvaluationQueueItem ${humanEvaluationExampleId === example.exampleId ? 'selected' : ''}`}
-                      type="button"
-                      key={example.exampleId}
-                      onClick={() => {
-                        setHumanEvaluationExampleId(example.exampleId);
-                        setHumanEvidenceReferences('');
-                        setHumanReviewerComments('');
-                        setHumanScores(emptyHumanScores());
-                      }}
-                    >
-                      <strong>{example.task}</strong>
-                      <span>{example.scenarioGroup}</span>
-                      <small>
-                        {example.reviewStatus === 'SCORED'
-                          ? `Scored (${example.reviewCount})`
-                          : 'Remaining'}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-                {selectedHumanEvaluationExample ? (
-                  <article className="humanEvaluationDetail">
-                    <div className="sectionHeading">
-                      <div>
-                        <p className="eyebrow">
-                          {selectedHumanEvaluationExample.reviewStatus === 'SCORED'
-                            ? 'Submitted state'
-                            : 'Incomplete state'}
-                        </p>
-                        <h3>{selectedHumanEvaluationExample.task}</h3>
-                      </div>
-                      <span className="sectionMeta">
-                        {selectedHumanEvaluationExample.reviewStatus}
-                      </span>
-                    </div>
-                    <dl>
-                      <dt>Scenario</dt>
-                      <dd>{selectedHumanEvaluationExample.scenarioGroup}</dd>
-                      <dt>Evaluation set</dt>
-                      <dd>{selectedHumanEvaluationExample.evaluationSetVersion}</dd>
-                      <dt>Model / prompt</dt>
-                      <dd>
-                        {selectedHumanEvaluationExample.modelVersion} /{' '}
-                        {selectedHumanEvaluationExample.promptVersion}
-                      </dd>
-                      <dt>Output digest</dt>
-                      <dd>{selectedHumanEvaluationExample.outputSha256}</dd>
-                    </dl>
-                    <h4>Problem input</h4>
-                    <p>{selectedHumanEvaluationExample.input}</p>
-                    <h4>Retrieved evidence and context</h4>
-                    <div className="recordPanel">
-                      <p>
-                        {selectedHumanEvaluationExample.retrievedContext ||
-                          'No retrieved context recorded.'}
-                      </p>
-                    </div>
-                    <h4>Allowed citations</h4>
-                    <div className="citationList">
-                      {selectedHumanEvaluationExample.citations.map((citation, index) => (
-                        <div
-                          className="citationRow"
-                          key={`${citation.source_id ?? citation.sourceId ?? 'source'}-${index}`}
-                        >
-                          <strong className="citationId">
-                            {citation.source_id ?? citation.sourceId ?? 'Unidentified source'}
-                          </strong>
-                          <span>{citation.excerpt ?? 'No excerpt recorded.'}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <h4>BASE Qwen output</h4>
-                    <div className="recordPanel outputPanel">
-                      <p>{selectedHumanEvaluationExample.output}</p>
-                    </div>
-                    <h4>Provenance and inference configuration</h4>
-                    <div className="recordGrid">
-                      <FieldList
-                        title="Provenance"
-                        value={selectedHumanEvaluationExample.provenance}
-                      />
-                      <FieldList
-                        title="Inference configuration"
-                        value={selectedHumanEvaluationExample.inferenceConfiguration}
-                      />
-                    </div>
-                    <div className="scoreGrid">
-                      {selectedHumanEvaluationExample.task === 'root-cause-analysis' ||
-                        selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
-                        <ScoreSelect
-                          id="human-root-cause-quality"
-                          label="Root-cause quality"
-                          value={humanScores.rootCauseQuality}
-                          onChange={(value) =>
-                            setHumanScores((current) => ({ ...current, rootCauseQuality: value }))
-                          }
-                        />
-                      ) : null}
-                      {selectedHumanEvaluationExample.task === 'recommendation-generation' ? (
-                        <ScoreSelect
-                          id="human-recommendation-quality"
-                          label="Recommendation quality"
-                          value={humanScores.recommendationQuality}
-                          onChange={(value) =>
-                            setHumanScores((current) => ({
-                              ...current,
-                              recommendationQuality: value,
-                            }))
-                          }
-                        />
-                      ) : null}
-                      <ScoreSelect
-                        id="human-rag-quality"
-                        label="RAG / evidence quality"
-                        value={humanScores.ragEvidenceQuality}
-                        onChange={(value) =>
-                          setHumanScores((current) => ({ ...current, ragEvidenceQuality: value }))
-                        }
-                      />
-                      <ScoreSelect
-                        id="human-uncertainty"
-                        label="Uncertainty handling"
-                        value={humanScores.uncertaintyHandling}
-                        onChange={(value) =>
-                          setHumanScores((current) => ({ ...current, uncertaintyHandling: value }))
-                        }
-                      />
-                      <ScoreSelect
-                        id="human-usefulness"
-                        label="Practical usefulness"
-                        value={humanScores.practicalUsefulness}
-                        onChange={(value) =>
-                          setHumanScores((current) => ({ ...current, practicalUsefulness: value }))
-                        }
-                      />
-                    </div>
-                    <label htmlFor="human-evidence-references">Evidence source IDs used</label>
-                    <input
-                      id="human-evidence-references"
-                      value={humanEvidenceReferences}
-                      onChange={(event) => setHumanEvidenceReferences(event.target.value)}
-                      placeholder="CONTROLLED_PROJECT_PILOT"
-                    />
-                    <small>
-                      Allowed source IDs:{' '}
-                      {selectedHumanEvaluationExample.citations
-                        .map((citation) => citation.source_id ?? citation.sourceId ?? 'unknown')
-                        .join(', ')}
-                    </small>
-                    <label htmlFor="human-reviewer-comments">Reviewer comments</label>
-                    <textarea
-                      id="human-reviewer-comments"
-                      value={humanReviewerComments}
-                      onChange={(event) => setHumanReviewerComments(event.target.value)}
-                      rows={4}
-                      placeholder="Record evidence-based reasoning for the scores."
-                    />
-                    <button
-                      type="button"
-                      disabled={
-                        isBusy ||
-                        !hasAnyPermission(state.profile, [
-                          'AI_SAFETY_REVIEW',
-                          'GOVERNMENT_POLICY_REVIEW',
-                          'AI_GOVERNANCE_REVIEW',
-                          'AI_ADMIN',
-                        ])
-                      }
-                      onClick={submitHumanEvaluation}
-                    >
-                      {isBusy ? 'Submitting...' : 'Submit Human Scores'}
-                    </button>
-                  </article>
-                ) : (
-                  <p className="emptyState">
-                    Select an example to expose its input, evidence, BASE output, and rubric
-                    controls.
-                  </p>
-                )}
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        {active === 'Model Evaluation' ? (
-          <section className="panel form wide">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Independent model comparison</p>
-                <h3>Model evaluation</h3>
-              </div>
-              <span className="sectionMeta">Existing evaluation records</span>
-            </div>
-            <p className="sectionLead">
-              This view reports only persisted evaluation data. It does not infer a winner or
-              replace the held-out human rubric.
-            </p>
-            {platformSnapshot.evaluations?.length ? (
-              <div
-                className="evaluationTable"
-                role="table"
-                aria-label="Persisted model evaluations"
-              >
-                <div className="evaluationTableRow evaluationTableHeader" role="row">
-                  <span>Model</span>
-                  <span>Status</span>
-                  <span>Recommendation</span>
-                  <span>Score</span>
-                </div>
-                {platformSnapshot.evaluations.map((evaluation) => (
-                  <div className="evaluationTableRow" role="row" key={evaluation.id}>
-                    <strong>{evaluation.modelName}</strong>
-                    <span>{evaluation.status}</span>
-                    <span>{evaluation.recommendation || 'Not recorded'}</span>
-                    <span>
-                      {evaluation.overallScore === null ? 'Not evaluated' : evaluation.overallScore}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                title="No comparison is loaded"
-                body="Run and persist an evaluation through the governed evaluation API before comparing model results here."
-              />
-            )}
-            <div className="notAvailablePanel">
-              <strong>Base Qwen versus fine-tuned Qwen</strong>
-              <span>
-                Human-quality scores and detailed comparison metrics are not available through the
-                current portal read API.
-              </span>
-            </div>
-          </section>
-        ) : null}
-
-        {active === 'Governance / Dataset' ? (
-          <section className="panel form wide">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Controlled data and review</p>
-                <h3>Governance and dataset status</h3>
-              </div>
-              <span className="sectionMeta">No automatic promotion</span>
-            </div>
-            <div className="metricGrid governanceMetrics">
-              <MetricCard
-                label="Dataset registry"
-                value={
-                  platformSnapshot.datasets
-                    ? `${platformSnapshot.datasets.length} records`
-                    : 'Not loaded'
-                }
-                detail="Backend registry"
-                tone={platformSnapshot.datasets ? 'good' : 'neutral'}
-              />
-              <MetricCard
-                label="Training review"
-                value={
-                  platformSnapshot.pendingCandidateCount === undefined
-                    ? 'Not loaded'
-                    : `${platformSnapshot.pendingCandidateCount} pending`
-                }
-                detail={`${platformSnapshot.candidateCount ?? 0} total candidates`}
-                tone={platformSnapshot.pendingCandidateCount ? 'warn' : 'neutral'}
-              />
-              <MetricCard
-                label="Human evaluation"
-                value={
-                  platformSnapshot.humanEvaluation
-                    ? `${platformSnapshot.humanEvaluation.remaining} remaining`
-                    : 'Not loaded'
-                }
-                detail={platformSnapshot.humanEvaluation?.evaluationSetVersion ?? 'Held-out set'}
-                tone={platformSnapshot.humanEvaluation?.remaining ? 'warn' : 'neutral'}
-              />
-              <MetricCard
-                label="Runtime status"
-                value={platformSnapshot.deployment?.status ?? 'Not loaded'}
-                detail={platformSnapshot.deployment?.environment ?? 'Environment unavailable'}
-                tone={platformSnapshot.deployment?.status === 'SERVING' ? 'good' : 'neutral'}
-              />
-            </div>
-            {platformSnapshot.datasets?.length ? (
-              <div className="datasetList">
-                {platformSnapshot.datasets.map((dataset) => (
-                  <article className="datasetRow" key={dataset.name}>
-                    <div>
-                      <strong>{dataset.name}</strong>
-                      <span>{dataset.type}</span>
-                    </div>
-                    <span className="status">{dataset.status}</span>
-                    <span>
-                      {dataset.qualityScore === null
-                        ? 'Quality not recorded'
-                        : `Quality ${dataset.qualityScore}`}
-                    </span>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                title="Dataset registry unavailable"
-                body="Sign in with a permitted account or start the backend services to load governed dataset records."
-              />
-            )}
-            <div className="notAvailablePanel">
-              <strong>Dataset v0.3 release status</strong>
-              <span>
-                The portal does not invent a static artifact status. Use the dataset and learning
-                APIs for the current persisted state.
-              </span>
-            </div>
-          </section>
-        ) : null}
-
-        {active === 'Reports' ? (
-          <section className="panel form">
-            {hasAnyPermission(state.profile, [
-              'REPORT_GENERATE',
-              'REPORT_ADMIN',
-              'DECISION_ADMIN',
-            ]) ? (
-              <div className="actions">
-                <button
-                  disabled={isBusy || !state.decision}
-                  onClick={() => generateReport('EXECUTIVE')}
-                  type="button"
-                >
-                  Executive Report
-                </button>
-                <button
-                  disabled={isBusy || !state.decision}
-                  onClick={() => generateReport('VILLAGE')}
-                  type="button"
-                >
-                  Village Report
-                </button>
-                <button
-                  disabled={isBusy || !state.decision}
-                  onClick={() => generateReport('DISTRICT')}
-                  type="button"
-                >
-                  District Report
-                </button>
-              </div>
-            ) : null}
-            {state.report ? (
-              <article className="report">
-                <h3>{state.report.title}</h3>
-                <p>{state.report.executiveSummary}</p>
-                <div className="actions">
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void downloadReport('pdf')}
-                  >
-                    Download PDF
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void downloadReport('csv')}
-                  >
-                    Download CSV
+                    Replay Brand Opening Animation
                   </button>
                 </div>
-                <pre>{state.report.contentMarkdown}</pre>
-              </article>
-            ) : (
-              <p>Run AI analysis before generating reports.</p>
-            )}
-          </section>
-        ) : null}
-
-        {active === 'User Profile' ? (
-          <section className="profileWorkspace">
-            <div className="profileIdentity">
-              <span className="profileAvatar" aria-hidden="true">
-                {state.profile.fullName.slice(0, 1)}
-              </span>
-              <div>
-                <p className="eyebrow">{t('common.your_account', undefined, 'Your account')}</p>
-                <h3>{state.profile.fullName}</h3>
-                <p>{state.profile.email}</p>
-              </div>
-            </div>
-            <dl className="accountDetails">
-              <dt>{t('common.username', undefined, 'Username')}</dt>
-              <dd>{state.profile.username}</dd>
-              <dt>{t('common.organization', undefined, 'Organization')}</dt>
-              <dd>{workspaceProfile.scope}</dd>
-              <dt>{t('common.workspace', undefined, 'Workspace')}</dt>
-              <dd>{workspaceProfile.label}</dd>
-              <dt>{t('common.roles', undefined, 'Roles')}</dt>
-              <dd>{state.profile.roles.join(', ')}</dd>
-            </dl>
-            <details className="permissionDisclosure">
-              <summary>
-                {t('common.granted_permissions', undefined, 'Granted permissions')} ({state.profile.permissions.length})
-              </summary>
-              <ul>
-                {state.profile.permissions.map((permission) => (
-                  <li key={permission}>{permission}</li>
-                ))}
-              </ul>
-            </details>
-            <p>{t('common.contact_admin_hint', undefined, 'Contact your administrator to change your account details or access.')}</p>
-          </section>
-        ) : null}
-
-        {active === 'Settings' ? (
-          <section className="panel">
-            <h3>{t('common.workspace_settings', undefined, 'Workspace settings')}</h3>
-            <dl className="accountDetails">
-              <dt>{t('common.organization', undefined, 'Organization')}</dt>
-              <dd>{workspaceProfile.scope}</dd>
-              <dt>{t('common.session', undefined, 'Session')}</dt>
-              <dd>{t('common.active_browser_tab', undefined, 'Active in this browser tab')}</dd>
-              <dt>{t('common.access_expires', undefined, 'Access expires')}</dt>
-              <dd>{new Date(state.token!.accessTokenExpiresAt).toLocaleString()}</dd>
-              <dt>{t('common.account_access', undefined, 'Account access')}</dt>
-              <dd>{t('common.managed_by_admin', undefined, 'Managed by your organization administrator')}</dd>
-            </dl>
-            <button type="button" onClick={() => void signOut()}>
-              {t('common.sign_out_workspace', undefined, 'Sign out of this workspace')}
-            </button>
-            <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #e2ece4' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  sessionStorage.removeItem('gramdristi_splash_viewed');
-                  sessionStorage.removeItem('gramdrishti_splash_viewed');
-                  window.location.href = '/app?splash=1';
-                }}
-                style={{
-                  minHeight: 'auto',
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: 5,
-                  padding: '7px 14px',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  color: '#1e293b',
-                  cursor: 'pointer',
-                }}
-              >
-                Replay Brand Opening Animation
-              </button>
-            </div>
-          </section>
-        ) : null}
+              </section>
+            ) : null}
           </div>
         )}
 
@@ -3743,7 +4262,17 @@ export default function WebPortalSprintOnePage({
           className={`mobileBottomTab ${active === 'Dashboard' ? 'active' : ''}`}
           onClick={() => navigateTo('Dashboard')}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
@@ -3758,7 +4287,17 @@ export default function WebPortalSprintOnePage({
             setMobileMenuOpen(false);
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="10" />
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
           </svg>
@@ -3773,7 +4312,17 @@ export default function WebPortalSprintOnePage({
             setMobileMenuOpen(false);
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
             <path d="M6 6h10" />
             <path d="M6 10h10" />
@@ -3789,7 +4338,17 @@ export default function WebPortalSprintOnePage({
             setMobileMenuOpen(false);
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
           </svg>
           <span>AI Trace</span>
@@ -3801,7 +4360,17 @@ export default function WebPortalSprintOnePage({
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-label="Toggle navigation drawer"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <line x1="4" x2="20" y1="12" y2="12" />
             <line x1="4" x2="20" y1="6" y2="6" />
             <line x1="4" x2="20" y1="18" y2="18" />
@@ -3864,48 +4433,88 @@ function CivicLandingPage({
     {
       number: '01',
       title: t('landing.stages_narrative.s1_title', undefined, 'Observe'),
-      copy: t('landing.stages_narrative.s1_copy', undefined, 'Capture field conditions, survey responses, and supporting assets.'),
+      copy: t(
+        'landing.stages_narrative.s1_copy',
+        undefined,
+        'Capture field conditions, survey responses, and supporting assets.',
+      ),
     },
     {
       number: '02',
       title: t('landing.stages_narrative.s2_title', undefined, 'Understand'),
-      copy: t('landing.stages_narrative.s2_copy', undefined, 'Connect observations to governed evidence and explicit source IDs.'),
+      copy: t(
+        'landing.stages_narrative.s2_copy',
+        undefined,
+        'Connect observations to governed evidence and explicit source IDs.',
+      ),
     },
     {
       number: '03',
       title: t('landing.stages_narrative.s3_title', undefined, 'Recommend'),
-      copy: t('landing.stages_narrative.s3_copy', undefined, 'Compare practical interventions against supported root causes.'),
+      copy: t(
+        'landing.stages_narrative.s3_copy',
+        undefined,
+        'Compare practical interventions against supported root causes.',
+      ),
     },
     {
       number: '04',
       title: t('landing.stages_narrative.s4_title', undefined, 'Govern'),
-      copy: t('landing.stages_narrative.s4_copy', undefined, 'Retain human decisions, uncertainty, provenance, and an audit trail.'),
+      copy: t(
+        'landing.stages_narrative.s4_copy',
+        undefined,
+        'Retain human decisions, uncertainty, provenance, and an audit trail.',
+      ),
     },
   ];
   const capabilities = [
     [
       t('landing.capabilities.c1_title', undefined, 'Field Intelligence'),
-      t('landing.capabilities.c1_copy', undefined, 'Surveys, submissions, and evidence gathered around a program question.'),
+      t(
+        'landing.capabilities.c1_copy',
+        undefined,
+        'Surveys, submissions, and evidence gathered around a program question.',
+      ),
     ],
     [
       t('landing.capabilities.c2_title', undefined, 'Evidence & RAG'),
-      t('landing.capabilities.c2_copy', undefined, 'Governed retrieval with source-level citations and fail-closed evidence checks.'),
+      t(
+        'landing.capabilities.c2_copy',
+        undefined,
+        'Governed retrieval with source-level citations and fail-closed evidence checks.',
+      ),
     ],
     [
       t('landing.capabilities.c3_title', undefined, 'Decision Analysis'),
-      t('landing.capabilities.c3_copy', undefined, 'Structured root-cause findings and intervention options linked to evidence.'),
+      t(
+        'landing.capabilities.c3_copy',
+        undefined,
+        'Structured root-cause findings and intervention options linked to evidence.',
+      ),
     ],
     [
       t('landing.capabilities.c4_title', undefined, 'Human Evaluation'),
-      t('landing.capabilities.c4_copy', undefined, 'Authenticated review workflows for quality, safety, and practical usefulness.'),
+      t(
+        'landing.capabilities.c4_copy',
+        undefined,
+        'Authenticated review workflows for quality, safety, and practical usefulness.',
+      ),
     ],
     [
       t('landing.capabilities.c5_title', undefined, 'Multimodal Inspection'),
-      t('landing.capabilities.c5_copy', undefined, 'Image observations routed through the same evidence and grounding controls.'),
+      t(
+        'landing.capabilities.c5_copy',
+        undefined,
+        'Image observations routed through the same evidence and grounding controls.',
+      ),
     ],
     [
       t('landing.capabilities.c6_title', undefined, 'Governance'),
-      t('landing.capabilities.c6_copy', undefined, 'Provenance, review status, uncertainty, and immutable evaluation artifacts.'),
+      t(
+        'landing.capabilities.c6_copy',
+        undefined,
+        'Provenance, review status, uncertainty, and immutable evaluation artifacts.',
+      ),
     ],
   ];
 
@@ -3916,7 +4525,9 @@ function CivicLandingPage({
           <BrandLockup />
         </a>
         <nav className="civicHeaderNav" aria-label="Landing page navigation">
-          <a href="/report" style={{ color: '#b7a16a', fontWeight: 700 }}>Citizen Grievance & QR Scan</a>
+          <a href="/report" style={{ color: '#b7a16a', fontWeight: 700 }}>
+            Citizen Grievance & QR Scan
+          </a>
           <a href="#purpose">{t('landing.nav_purpose', undefined, 'Purpose')}</a>
           <a href="#approach">{t('landing.nav_approach', undefined, 'Approach')}</a>
           <a href="#governance">{t('landing.nav_governance', undefined, 'Governance')}</a>
@@ -3925,7 +4536,9 @@ function CivicLandingPage({
           <OfflineIndicator compact />
           <LanguageSelector variant="compact" />
           <button className="civicHeaderAction" onClick={() => onOpenWorkspace()} type="button">
-            {authenticated ? t('landing.open_workspace', undefined, 'Open workspace') : t('landing.sign_in', undefined, 'Sign in')}
+            {authenticated
+              ? t('landing.open_workspace', undefined, 'Open workspace')
+              : t('landing.sign_in', undefined, 'Sign in')}
           </button>
         </div>
       </header>
@@ -3943,13 +4556,25 @@ function CivicLandingPage({
         <div className="civicHeroShade" aria-hidden="true" />
         <div className="civicHeroContent">
           <h1 id="civic-hero-title">{PRODUCT_BRAND.name}</h1>
-          <p className="civicHeroStatement">{t('landing.hero_statement', undefined, 'From field observation to evidence-backed action.')}</p>
+          <p className="civicHeroStatement">
+            {t(
+              'landing.hero_statement',
+              undefined,
+              'From field observation to evidence-backed action.',
+            )}
+          </p>
           <p className="civicHeroCopy">
-            {t('landing.hero_copy', undefined, 'A decision-support workspace for rural development programs, public services, and the teams responsible for turning local evidence into defensible action.')}
+            {t(
+              'landing.hero_copy',
+              undefined,
+              'A decision-support workspace for rural development programs, public services, and the teams responsible for turning local evidence into defensible action.',
+            )}
           </p>
           <div className="civicHeroActions">
             <button onClick={() => onOpenWorkspace()} type="button">
-              {authenticated ? t('landing.open_decision_workspace', undefined, 'Open decision workspace') : t('landing.enter_workspace', undefined, 'Enter decision workspace')}
+              {authenticated
+                ? t('landing.open_decision_workspace', undefined, 'Open decision workspace')
+                : t('landing.enter_workspace', undefined, 'Enter decision workspace')}
             </button>
             <a
               href="/report"
@@ -3969,7 +4594,9 @@ function CivicLandingPage({
             >
               <span>Scan Asset QR / Lodge Complaint</span>
             </a>
-            <a href="#decision-trace">{t('landing.see_decision_trace', undefined, 'See the decision trace')}</a>
+            <a href="#decision-trace">
+              {t('landing.see_decision_trace', undefined, 'See the decision trace')}
+            </a>
           </div>
         </div>
         <div className="civicHeroTrace" aria-label={`${PRODUCT_BRAND.name} operating model`}>
@@ -3991,28 +4618,46 @@ function CivicLandingPage({
       <section className="civicPurpose civicBand scrollReveal" id="purpose">
         <div className="civicSectionLead">
           <p className="civicKicker">{t('landing.purpose_kicker', undefined, 'Why it exists')}</p>
-          <h2>{t('landing.purpose_title', undefined, 'Public decisions become harder to defend when evidence stays fragmented.')}</h2>
+          <h2>
+            {t(
+              'landing.purpose_title',
+              undefined,
+              'Public decisions become harder to defend when evidence stays fragmented.',
+            )}
+          </h2>
         </div>
         <div className="civicPurposePoints">
           <article className="scrollStagger">
             <span>01</span>
             <h3>{t('landing.purpose_p1_title', undefined, 'Field information is dispersed')}</h3>
             <p>
-              {t('landing.purpose_p1_desc', undefined, 'Surveys, images, documents, and local observations rarely arrive as one coherent record.')}
+              {t(
+                'landing.purpose_p1_desc',
+                undefined,
+                'Surveys, images, documents, and local observations rarely arrive as one coherent record.',
+              )}
             </p>
           </article>
           <article className="scrollStagger">
             <span>02</span>
             <h3>{t('landing.purpose_p2_title', undefined, 'Evidence is difficult to connect')}</h3>
             <p>
-              {t('landing.purpose_p2_desc', undefined, 'Sources need relevance, provenance, and citation context before they can support a conclusion.')}
+              {t(
+                'landing.purpose_p2_desc',
+                undefined,
+                'Sources need relevance, provenance, and citation context before they can support a conclusion.',
+              )}
             </p>
           </article>
           <article className="scrollStagger">
             <span>03</span>
             <h3>{t('landing.purpose_p3_title', undefined, 'Decisions require traceability')}</h3>
             <p>
-              {t('landing.purpose_p3_desc', undefined, 'Institutional decisions demand explainable root causes, verified trade-offs, and immutable audit trails.')}
+              {t(
+                'landing.purpose_p3_desc',
+                undefined,
+                'Institutional decisions demand explainable root causes, verified trade-offs, and immutable audit trails.',
+              )}
             </p>
           </article>
         </div>
@@ -4020,10 +4665,22 @@ function CivicLandingPage({
 
       <section className="civicOperating civicBand scrollReveal" id="approach">
         <div className="civicSectionLead compact">
-          <p className="civicKicker">{t('landing.approach_kicker', undefined, 'Operating model')}</p>
-          <h2>{t('landing.approach_title', undefined, 'A disciplined path from local conditions to accountable action.')}</h2>
+          <p className="civicKicker">
+            {t('landing.approach_kicker', undefined, 'Operating model')}
+          </p>
+          <h2>
+            {t(
+              'landing.approach_title',
+              undefined,
+              'A disciplined path from local conditions to accountable action.',
+            )}
+          </h2>
           <p>
-            {t('landing.approach_copy', undefined, 'Each stage preserves the context needed by the next, without presenting model output as evidence.')}
+            {t(
+              'landing.approach_copy',
+              undefined,
+              'Each stage preserves the context needed by the next, without presenting model output as evidence.',
+            )}
           </p>
         </div>
         <ol className="civicStageNarrative">
@@ -4042,10 +4699,20 @@ function CivicLandingPage({
       <section className="civicTraceSection civicBand scrollReveal" id="decision-trace">
         <div className="civicTraceCopy">
           <p className="civicKicker">{t('landing.trace_kicker', undefined, 'Decision trace')}</p>
-          <h2>{t('landing.trace_title', undefined, 'Every recommendation should lead back to a source.')}</h2>
+          <h2>
+            {t(
+              'landing.trace_title',
+              undefined,
+              'Every recommendation should lead back to a source.',
+            )}
+          </h2>
           <p>
             {t('common.app_name', undefined, PRODUCT_BRAND.name)}{' '}
-            {t('landing.trace_copy', undefined, 'keeps observations, retrieved evidence, root causes, program options, and human review visible as separate stages of one decision record.')}
+            {t(
+              'landing.trace_copy',
+              undefined,
+              'keeps observations, retrieved evidence, root causes, program options, and human review visible as separate stages of one decision record.',
+            )}
           </p>
           <button onClick={() => onOpenWorkspace('Live Decision Trace')} type="button">
             {t('landing.trace_cta', undefined, 'Open the live trace')}
@@ -4054,14 +4721,26 @@ function CivicLandingPage({
         <div className="civicTraceVisual" aria-label="Decision trace structure">
           <div className="civicTraceSource">
             <span>{t('landing.trace_source_label', undefined, 'FIELD OBSERVATION')}</span>
-            <strong>{t('landing.trace_source_title', undefined, 'Condition recorded in context')}</strong>
-            <small>{t('landing.trace_source_desc', undefined, 'Source: survey, image, or uploaded evidence')}</small>
+            <strong>
+              {t('landing.trace_source_title', undefined, 'Condition recorded in context')}
+            </strong>
+            <small>
+              {t(
+                'landing.trace_source_desc',
+                undefined,
+                'Source: survey, image, or uploaded evidence',
+              )}
+            </small>
           </div>
           <div className="civicTraceConnector" aria-hidden="true" />
           <div className="civicTraceSource civicTraceEvidence">
             <span>{t('landing.trace_evidence_label', undefined, 'GOVERNED EVIDENCE')}</span>
-            <strong>{t('landing.trace_evidence_title', undefined, 'Relevant source retrieved')}</strong>
-            <small>{t('landing.trace_evidence_desc', undefined, 'Source ID and citation retained')}</small>
+            <strong>
+              {t('landing.trace_evidence_title', undefined, 'Relevant source retrieved')}
+            </strong>
+            <small>
+              {t('landing.trace_evidence_desc', undefined, 'Source ID and citation retained')}
+            </small>
           </div>
           <div className="civicTraceConnector" aria-hidden="true" />
           <div className="civicTraceOutcome">
@@ -4071,11 +4750,15 @@ function CivicLandingPage({
             </div>
             <div>
               <span>{t('landing.trace_option_label', undefined, 'PROGRAM OPTION')}</span>
-              <strong>{t('landing.trace_option_title', undefined, 'Action with risks and feasibility')}</strong>
+              <strong>
+                {t('landing.trace_option_title', undefined, 'Action with risks and feasibility')}
+              </strong>
             </div>
             <div>
               <span>{t('landing.trace_review_label', undefined, 'HUMAN REVIEW')}</span>
-              <strong>{t('landing.trace_review_title', undefined, 'Approve, correct, or reject')}</strong>
+              <strong>
+                {t('landing.trace_review_title', undefined, 'Approve, correct, or reject')}
+              </strong>
             </div>
           </div>
         </div>
@@ -4084,31 +4767,65 @@ function CivicLandingPage({
       <section className="civicGovernance scrollReveal" id="governance">
         <div className="civicGovernanceInner">
           <div className="civicSectionLead compact inverse">
-            <h2>{t('landing.governance_title', undefined, 'Confidence comes from visible controls, not an AI label.')}</h2>
+            <h2>
+              {t(
+                'landing.governance_title',
+                undefined,
+                'Confidence comes from visible controls, not an AI label.',
+              )}
+            </h2>
             <p>
-              {t('landing.gov_copy', undefined, 'The platform distinguishes observation, evidence, inference, recommendation, and review so officers can inspect the complete record.')}
+              {t(
+                'landing.gov_copy',
+                undefined,
+                'The platform distinguishes observation, evidence, inference, recommendation, and review so officers can inspect the complete record.',
+              )}
             </p>
           </div>
           <div className="civicTrustList">
             <div className="scrollStagger">
               <span>01</span>
               <strong>{t('landing.gov_t1_title', undefined, 'Provenance retained')}</strong>
-              <p>{t('landing.gov_t1_desc', undefined, 'Scenario, source, model, prompt, and reviewer metadata remain attached.')}</p>
+              <p>
+                {t(
+                  'landing.gov_t1_desc',
+                  undefined,
+                  'Scenario, source, model, prompt, and reviewer metadata remain attached.',
+                )}
+              </p>
             </div>
             <div className="scrollStagger">
               <span>02</span>
               <strong>{t('landing.gov_t2_title', undefined, 'Citations visible')}</strong>
-              <p>{t('landing.gov_t2_desc', undefined, 'Claims reference source IDs returned by governed retrieval.')}</p>
+              <p>
+                {t(
+                  'landing.gov_t2_desc',
+                  undefined,
+                  'Claims reference source IDs returned by governed retrieval.',
+                )}
+              </p>
             </div>
             <div className="scrollStagger">
               <span>03</span>
               <strong>{t('landing.gov_t3_title', undefined, 'Human review explicit')}</strong>
-              <p>{t('landing.gov_t3_desc', undefined, 'Approval, correction, and rejection are authenticated decisions.')}</p>
+              <p>
+                {t(
+                  'landing.gov_t3_desc',
+                  undefined,
+                  'Approval, correction, and rejection are authenticated decisions.',
+                )}
+              </p>
             </div>
             <div className="scrollStagger">
               <span>04</span>
               <strong>{t('landing.gov_t4_title', undefined, 'Uncertainty disclosed')}</strong>
-              <p>{t('landing.gov_t4_desc', undefined, 'Insufficient evidence blocks unsupported downstream recommendations.')}</p>
+              <p>
+                {t(
+                  'landing.gov_t4_desc',
+                  undefined,
+                  'Insufficient evidence blocks unsupported downstream recommendations.',
+                )}
+              </p>
             </div>
           </div>
         </div>
@@ -4128,10 +4845,19 @@ function CivicLandingPage({
           </div>
           <div className="civicMultimodalStages">
             {[
-              { num: '01', title: t('landing.multimodal_stages.s1', undefined, 'Model observations') },
+              {
+                num: '01',
+                title: t('landing.multimodal_stages.s1', undefined, 'Model observations'),
+              },
               { num: '02', title: t('landing.multimodal_stages.s2', undefined, 'Retrieval query') },
-              { num: '03', title: t('landing.multimodal_stages.s3', undefined, 'Governed evidence') },
-              { num: '04', title: t('landing.multimodal_stages.s4', undefined, 'Supported decision') },
+              {
+                num: '03',
+                title: t('landing.multimodal_stages.s3', undefined, 'Governed evidence'),
+              },
+              {
+                num: '04',
+                title: t('landing.multimodal_stages.s4', undefined, 'Supported decision'),
+              },
             ].map((stage) => (
               <span key={stage.num}>
                 <b>{stage.num}</b>
@@ -4141,10 +4867,22 @@ function CivicLandingPage({
           </div>
         </div>
         <div className="civicSectionLead compact">
-          <p className="civicKicker">{t('landing.multimodal_kicker', undefined, 'Multimodal intelligence')}</p>
-          <h2>{t('landing.multimodal_title', undefined, 'Images begin an evidence search. They do not become evidence by themselves.')}</h2>
+          <p className="civicKicker">
+            {t('landing.multimodal_kicker', undefined, 'Multimodal intelligence')}
+          </p>
+          <h2>
+            {t(
+              'landing.multimodal_title',
+              undefined,
+              'Images begin an evidence search. They do not become evidence by themselves.',
+            )}
+          </h2>
           <p>
-            {t('landing.multimodal_copy', undefined, 'Visual observations are separated from retrieved sources, causal findings, and recommendations. If governed evidence is insufficient, the workflow stops.')}
+            {t(
+              'landing.multimodal_copy',
+              undefined,
+              'Visual observations are separated from retrieved sources, causal findings, and recommendations. If governed evidence is insufficient, the workflow stops.',
+            )}
           </p>
           <button onClick={() => onOpenWorkspace('AI Inspection Lab')} type="button">
             {t('landing.multimodal_cta', undefined, 'Open image inspection')}
@@ -4154,8 +4892,16 @@ function CivicLandingPage({
 
       <section className="civicPlatform civicBand scrollReveal">
         <div className="civicSectionLead">
-          <p className="civicKicker">{t('landing.platform_kicker', undefined, 'One accountable platform')}</p>
-          <h2>{t('landing.platform_title', undefined, 'Designed around the decisions rural programs already need to make.')}</h2>
+          <p className="civicKicker">
+            {t('landing.platform_kicker', undefined, 'One accountable platform')}
+          </p>
+          <h2>
+            {t(
+              'landing.platform_title',
+              undefined,
+              'Designed around the decisions rural programs already need to make.',
+            )}
+          </h2>
         </div>
         <div className="civicCapabilityList">
           {capabilities.map(([title, copy], index) => (
@@ -4171,9 +4917,15 @@ function CivicLandingPage({
       </section>
 
       <section className="civicFinalCta scrollReveal scrollRevealFade">
-        <h2>{t('landing.cta_title', undefined, 'Turn field evidence into defensible decisions.')}</h2>
+        <h2>
+          {t('landing.cta_title', undefined, 'Turn field evidence into defensible decisions.')}
+        </h2>
         <p>
-          {t('landing.cta_copy', undefined, 'Move from local observation to governed evidence, supported action, and accountable review.')}
+          {t(
+            'landing.cta_copy',
+            undefined,
+            'Move from local observation to governed evidence, supported action, and accountable review.',
+          )}
         </p>
         <button onClick={() => onOpenWorkspace()} type="button">
           {t('landing.cta_action', undefined, 'Enter the workspace')}
@@ -4183,7 +4935,11 @@ function CivicLandingPage({
       <footer className="civicFooter">
         <BrandLockup />
         <span>
-          {t('landing.footer_tagline', undefined, 'Evidence-led decision support for rural development programs and public services.')}
+          {t(
+            'landing.footer_tagline',
+            undefined,
+            'Evidence-led decision support for rural development programs and public services.',
+          )}
         </span>
       </footer>
     </main>

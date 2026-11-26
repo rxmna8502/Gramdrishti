@@ -128,6 +128,14 @@ public class UserAccountEntity {
         return lastLoginAt;
     }
 
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+
     public void markLogin() {
         this.lastLoginAt = Instant.now();
         this.updatedAt = this.lastLoginAt;
@@ -136,6 +144,23 @@ public class UserAccountEntity {
     public void deactivate() {
         this.status = AccountStatus.DEACTIVATED;
         this.isActive = false;
+        this.updatedAt = Instant.now();
+    }
+
+    public void activate() {
+        this.status = AccountStatus.ACTIVE;
+        this.isActive = true;
+        this.updatedAt = Instant.now();
+    }
+
+    public void changePassword(String encodedPasswordHash) {
+        this.passwordHash = encodedPasswordHash;
+        this.updatedAt = Instant.now();
+    }
+
+    public void replaceRoles(Set<RoleEntity> newRoles) {
+        this.roles.clear();
+        this.roles.addAll(newRoles);
         this.updatedAt = Instant.now();
     }
 }

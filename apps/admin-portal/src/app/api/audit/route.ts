@@ -1,4 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  clearAuthCookies,
+  forwardClientHeaders,
+  requireAdminSession,
+  setAuthCookies,
+} from '../../../lib/admin-auth';
 
 const CORE_BACKEND_URL = process.env.CORE_BACKEND_URL || 'http://core-backend:8080';
 const AI_INFERENCE_URL = process.env.AI_INFERENCE_SERVICE_URL || 'http://ai-inference-service:8101';
@@ -17,7 +23,14 @@ interface AuditCheck {
   message: string;
 }
 
-export async function POST() {
+export async function POST(req?: NextRequest) {
+  const auth = await requireAdminSession(req);
+  if (!auth.ok) {
+    const denied = NextResponse.json({ error: auth.error }, { status: auth.status });
+    if (auth.status === 401) clearAuthCookies(denied);
+    return denied;
+  }
+
   const startAll = Date.now();
   const checks: AuditCheck[] = [];
 
@@ -25,7 +38,7 @@ export async function POST() {
     id: string,
     subsystem: string,
     component: string,
-    fn: () => Promise<{ status: 'PASS' | 'WARN' | 'FAIL'; message: string }>
+    fn: () => Promise<{ status: 'PASS' | 'WARN' | 'FAIL'; message: string }>,
   ) => {
     const start = Date.now();
     try {
@@ -68,7 +81,10 @@ export async function POST() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         const count = data.data?.content?.length || 0;
-        return { status: 'PASS', message: `PostgreSQL connection verified (${count} active grievances)` };
+        return {
+          status: 'PASS',
+          message: `PostgreSQL connection verified (${count} active grievances)`,
+        };
       }
       return { status: 'FAIL', message: `Grievances API returned HTTP ${res.status}` };
     }),
@@ -79,17 +95,25 @@ export async function POST() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         const count = data.data?.content?.length || 0;
-        return { status: 'PASS', message: `Work order store verified (${count} active engineering work orders)` };
+        return {
+          status: 'PASS',
+          message: `Work order store verified (${count} active engineering work orders)`,
+        };
       }
       return { status: 'FAIL', message: `Work orders API returned HTTP ${res.status}` };
     }),
 
     // 4. Security & Identity
     runCheck('identity', 'Security & Auth', 'Email Challenge Service', async () => {
-      const res = await fetch(`${CORE_BACKEND_URL}/api/v1/auth/email/capabilities`, { cache: 'no-store' });
+      const res = await fetch(`${CORE_BACKEND_URL}/api/v1/auth/email/capabilities`, {
+        cache: 'no-store',
+      });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
-        return { status: 'PASS', message: `Email passwordless challenge active (Registration: ${data.data?.registrationEnabled})` };
+        return {
+          status: 'PASS',
+          message: `Email passwordless challenge active (Registration: ${data.data?.registrationEnabled})`,
+        };
       }
       return { status: 'FAIL', message: `Identity capabilities probe returned HTTP ${res.status}` };
     }),
@@ -150,7 +174,10 @@ export async function POST() {
       const res = await fetch(`${MAILPIT_URL}/api/v1/messages`, { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        return { status: 'PASS', message: `Mailpit event spool connected (${data.total ?? 0} messages)` };
+        return {
+          status: 'PASS',
+          message: `Mailpit event spool connected (${data.total ?? 0} messages)`,
+        };
       }
       return { status: 'WARN', message: `Mailpit returned HTTP ${res.status}` };
     }),
@@ -160,7 +187,22 @@ export async function POST() {
   const warnCount = checks.filter((c) => c.status === 'WARN').length;
   const failCount = checks.filter((c) => c.status === 'FAIL').length;
 
-  return NextResponse.json({
+  await fetch(`${CORE_BACKEND_URL}/api/v1/admin/activity/portal-event`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${auth.accessToken}`,
+      ...forwardClientHeaders(req),
+    },
+    body: JSON.stringify({
+      eventType: 'ADMIN_DIAGNOSTIC_AUDIT',
+      outcome: failCount === 0 ? 'SUCCESS' : 'FAILURE',
+      details: `passed=${passCount}; warned=${warnCount}; failed=${failCount}`,
+    }),
+    cache: 'no-store',
+  }).catch(() => {});
+
+  const res = NextResponse.json({
     platform: 'GramDristi',
     tagline: 'Insight Beyond the Obvious.',
     summary: {
@@ -174,5 +216,6 @@ export async function POST() {
     checks,
     timestamp: new Date().toISOString(),
   });
+  if (auth.refreshedTokens) setAuthCookies(res, auth.refreshedTokens);
+  return res;
 }
-

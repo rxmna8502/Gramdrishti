@@ -40,6 +40,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class SecurityEndpointPermissionContractTests {
     private static final List<PermissionCase> CONTRACTS = List.of(
             permission("identity administration", HttpMethod.GET, "/api/v1/admin/users", "USER_MANAGE"),
+            permission("activity summary read", HttpMethod.GET, "/api/v1/admin/activity/summary", "AUDIT_READ"),
+            permission("activity events read", HttpMethod.GET, "/api/v1/admin/activity/events", "AUDIT_VIEWER"),
+            permission("session revoke", HttpMethod.POST, "/api/v1/admin/activity/sessions/00000000-0000-0000-0000-000000000001/revoke", "USER_MANAGE"),
             permission("survey read", HttpMethod.GET, "/api/v1/surveys", "SURVEY_READ"),
             permission("survey write", HttpMethod.POST, "/api/v1/surveys", "SURVEY_MANAGE"),
             permission("evidence read", HttpMethod.GET, "/api/v1/evidence", "EVIDENCE_READ"),

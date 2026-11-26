@@ -7,6 +7,7 @@ package com.airural.platform.core.identity.web;
 
 import com.airural.platform.core.common.ApiResponse;
 import com.airural.platform.core.common.RequestIds;
+import com.airural.platform.core.common.RequestMetadata;
 import com.airural.platform.core.identity.application.AuthenticationService;
 import com.airural.platform.core.identity.web.dto.AuthDtos.*;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,10 +62,10 @@ public class AuthenticationController {
     }
 
     private String ip(HttpServletRequest request) {
-        return request.getRemoteAddr();
+        return RequestMetadata.clientIp(request);
     }
 
     private String userAgent(HttpServletRequest request) {
-        return request.getHeader("User-Agent");
+        return RequestMetadata.userAgent(request);
     }
 }

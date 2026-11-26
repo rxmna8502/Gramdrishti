@@ -65,6 +65,26 @@ public class RefreshTokenEntity {
         return tokenHash;
     }
 
+    public Instant expiresAt() {
+        return expiresAt;
+    }
+
+    public Instant revokedAt() {
+        return revokedAt;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+
+    public boolean isActive() {
+        return isActive;
+    }
+
     public boolean isUsable(Instant now) {
         return isActive && revokedAt == null && expiresAt.isAfter(now);
     }

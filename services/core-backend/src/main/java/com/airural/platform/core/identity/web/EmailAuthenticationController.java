@@ -22,16 +22,22 @@ public class EmailAuthenticationController {
     @PostMapping("/login")
     @Operation(summary = "Send a one-time email sign-in code", description = "Rate limited; does not issue tokens or disclose account existence.")
     public ApiResponse<ChallengeResponse> login(@Valid @RequestBody EmailRequest request, HttpServletRequest http) {
-        return ApiResponse.success(service.requestLogin(request), RequestIds.from(http));
+        return ApiResponse.success(
+                service.requestLogin(request, RequestMetadata.clientIp(http), RequestMetadata.userAgent(http)),
+                RequestIds.from(http));
     }
     @PostMapping("/register")
     @Operation(summary = "Start email-verified registration", description = "No account is created until verification. New accounts receive FIELD_SURVEYOR only.")
     public ApiResponse<ChallengeResponse> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        return ApiResponse.success(service.requestRegistration(request), RequestIds.from(http));
+        return ApiResponse.success(
+                service.requestRegistration(request, RequestMetadata.clientIp(http), RequestMetadata.userAgent(http)),
+                RequestIds.from(http));
     }
     @PostMapping("/verify")
     @Operation(summary = "Verify a single-use email code", description = "Maximum five attempts per email/purpose per hour; ten-minute expiry.")
     public ApiResponse<TokenResponse> verify(@Valid @RequestBody VerifyRequest request, HttpServletRequest http) {
-        return ApiResponse.success(service.verify(request, http.getRemoteAddr(), http.getHeader("User-Agent")), RequestIds.from(http));
+        return ApiResponse.success(
+                service.verify(request, RequestMetadata.clientIp(http), RequestMetadata.userAgent(http)),
+                RequestIds.from(http));
     }
 }

@@ -54,21 +54,31 @@ public class EmailAuthenticationService {
 
     @Transactional
     public ChallengeResponse requestLogin(EmailRequest request) {
+        return requestLogin(request, null, null);
+    }
+
+    @Transactional
+    public ChallengeResponse requestLogin(EmailRequest request, String ip, String userAgent) {
         requireEnabled();
         String email = normalize(request.email());
-        return issue(email, Purpose.LOGIN, null);
+        return issue(email, Purpose.LOGIN, null, ip, userAgent);
     }
 
     @Transactional
     public ChallengeResponse requestRegistration(RegisterRequest request) {
+        return requestRegistration(request, null, null);
+    }
+
+    @Transactional
+    public ChallengeResponse requestRegistration(RegisterRequest request, String ip, String userAgent) {
         requireEnabled();
         if (organizations.findByCode(request.organizationCode()).isEmpty()) {
             throw new IdentityException("ORGANIZATION_NOT_FOUND", "Enter the organization code provided by your administrator.", HttpStatus.BAD_REQUEST);
         }
-        return issue(normalize(request.email()), Purpose.REGISTER, request);
+        return issue(normalize(request.email()), Purpose.REGISTER, request, ip, userAgent);
     }
 
-    private ChallengeResponse issue(String email, Purpose purpose, RegisterRequest registration) {
+    private ChallengeResponse issue(String email, Purpose purpose, RegisterRequest registration, String ip, String userAgent) {
         Instant now = Instant.now();
         EmailChallengeEntity challenge = challenges.findByEmailAndPurpose(email, purpose)
                 .orElseGet(() -> new EmailChallengeEntity(email, purpose, now));
@@ -84,6 +94,9 @@ public class EmailAuthenticationService {
         challenges.saveAndFlush(challenge);
         // Deliver the same response and mail for known/unknown addresses; account existence is checked only after mailbox proof.
         sender.send(email, code);
+        java.util.UUID actorId = users.findByEmail(email).map(UserAccountEntity::id).orElse(null);
+        audit.record(actorId, "EMAIL_CODE_REQUESTED", AuditOutcome.SUCCESS, ip, userAgent,
+                "purpose=" + purpose.name() + "; email=" + email);
         return new ChallengeResponse(challenge.id(), challenge.expiresAt(), 60,
                 "A verification code has been sent. It expires in 10 minutes.");
     }
@@ -92,10 +105,16 @@ public class EmailAuthenticationService {
     public TokenResponse verify(VerifyRequest request, String ip, String userAgent) {
         requireEnabled();
         EmailChallengeEntity challenge = challenges.findLockedById(request.challengeId()).orElseThrow(InvalidCodeException::new);
-        if (!challenge.usable(Instant.now())) throw new InvalidCodeException();
+        java.util.UUID existingUserId = users.findByEmail(challenge.email()).map(UserAccountEntity::id).orElse(null);
+        if (!challenge.usable(Instant.now())) {
+            audit.record(existingUserId, "EMAIL_CODE_REJECTED", AuditOutcome.FAILURE, ip, userAgent,
+                    challenge.email() + " (expired_or_locked)");
+            throw new InvalidCodeException();
+        }
         if (!encoder.matches(request.code(), challenge.codeHash())) {
             challenge.failedAttempt();
-            audit.record(null, "EMAIL_CODE_REJECTED", AuditOutcome.FAILURE, ip, userAgent, challenge.id().toString());
+            audit.record(existingUserId, "EMAIL_CODE_REJECTED", AuditOutcome.FAILURE, ip, userAgent,
+                    challenge.email() + " (challenge=" + challenge.id() + ")");
             throw new InvalidCodeException();
         }
         challenge.consume();
@@ -113,7 +132,9 @@ public class EmailAuthenticationService {
             }
             result = authentication.loginVerifiedEmail(challenge.email(), ip, userAgent);
         }
-        audit.record(null, "EMAIL_CODE_VERIFIED", AuditOutcome.SUCCESS, ip, userAgent, challenge.id().toString());
+        java.util.UUID verifiedUserId = users.findByEmail(challenge.email()).map(UserAccountEntity::id).orElse(existingUserId);
+        audit.record(verifiedUserId, "EMAIL_CODE_VERIFIED", AuditOutcome.SUCCESS, ip, userAgent,
+                "purpose=" + challenge.purpose().name() + "; email=" + challenge.email());
         return result;
     }
 

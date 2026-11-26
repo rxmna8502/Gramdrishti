@@ -47,6 +47,7 @@ services:
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
       JWT_SIGNING_SECRET: local-development-secret-must-be-rotated-before-production-32-bytes-minimum
       JWT_ACCESS_TOKEN_MINUTES: 1440
+      AIRURAL_CORS_ALLOWED_ORIGINS: ${AIRURAL_CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
     volumes:
       - ./ml-platform/evaluation/heldout:/app/ml-platform/evaluation/heldout:ro
     ports:
@@ -117,6 +118,8 @@ services:
       QDRANT_URL: http://qdrant:6333
       MAILPIT_URL: http://mailpit:8025
       WEB_PORTAL_URL: http://web-portal:3000
+      NEXT_PUBLIC_ACTIVITY_PORTAL_URL: http://localhost:3002
+      NEXT_PUBLIC_WEB_PORTAL_URL: http://localhost:3000
     ports:
       - '3001:3001'
     depends_on:
@@ -124,6 +127,27 @@ services:
         condition: service_healthy
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3001/api/health | grep -q ok']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  activity-portal:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: apps/activity-portal/Dockerfile
+    environment:
+      PORT: 3002
+      CORE_BACKEND_URL: http://core-backend:8080
+      NEXT_PUBLIC_ADMIN_PORTAL_URL: http://localhost:3001
+      NEXT_PUBLIC_WEB_PORTAL_URL: http://localhost:3000
+    ports:
+      - '3002:3002'
+    depends_on:
+      core-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3002/api/health | grep -q ok']
       interval: 10s
       timeout: 5s
       retries: 12

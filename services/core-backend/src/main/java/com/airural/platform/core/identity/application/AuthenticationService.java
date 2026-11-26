@@ -9,11 +9,14 @@ import com.airural.platform.core.identity.domain.*;
 import com.airural.platform.core.events.application.OutboxService;
 import com.airural.platform.core.identity.infrastructure.*;
 import com.airural.platform.core.identity.web.dto.AuthDtos.*;
+import com.airural.platform.core.identity.web.dto.IdentityDtos.PasswordChangeResponse;
 import com.airural.platform.shared.events.*;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -111,7 +114,7 @@ public class AuthenticationService {
                 .filter(account -> account.status() == AccountStatus.ACTIVE)
                 .orElseThrow(() -> new IdentityException("AUTHENTICATION_FAILED", "This sign-in could not be completed.", HttpStatus.UNAUTHORIZED));
         user.markLogin();
-        auditService.record(user.id(), "EMAIL_LOGIN_SUCCEEDED", AuditOutcome.SUCCESS, ipAddress, userAgent, user.id().toString());
+        auditService.record(user.id(), "EMAIL_LOGIN_SUCCEEDED", AuditOutcome.SUCCESS, ipAddress, userAgent, user.email());
         publishUser(EventTopic.USER_LOGGED_IN, user);
         return issueTokens(user);
     }
@@ -119,11 +122,16 @@ public class AuthenticationService {
     /** Authenticates credentials and issues tokens. */
     @Transactional
     public TokenResponse login(LoginRequest request, String ipAddress, String userAgent) {
+        String normalizedEmail = request.email().toLowerCase();
         UserAccountEntity user = userRepository
-                .findByEmail(request.email().toLowerCase())
-                .orElseThrow(() -> new IdentityException("AUTHENTICATION_FAILED", "Invalid email or password", HttpStatus.UNAUTHORIZED));
+                .findByEmail(normalizedEmail)
+                .orElseGet(() -> {
+                    auditService.record(null, "LOGIN_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent, "unknown_email:" + normalizedEmail);
+                    throw new IdentityException("AUTHENTICATION_FAILED", "Invalid email or password", HttpStatus.UNAUTHORIZED);
+                });
         if (user.status() != AccountStatus.ACTIVE || !passwordEncoder.matches(request.password(), user.passwordHash())) {
-            auditService.record(user.id(), "LOGIN_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent, user.email());
+            String details = user.status() != AccountStatus.ACTIVE ? user.email() + " (DEACTIVATED)" : user.email();
+            auditService.record(user.id(), "LOGIN_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent, details);
             throw new IdentityException("AUTHENTICATION_FAILED", "Invalid email or password", HttpStatus.UNAUTHORIZED);
         }
         user.markLogin();
@@ -132,13 +140,44 @@ public class AuthenticationService {
         return issueTokens(user);
     }
 
+    /** Changes the authenticated user's password after verifying the current credential. */
+    @Transactional
+    public PasswordChangeResponse changeOwnPassword(
+            UUID userId, String currentPassword, String newPassword, String ipAddress, String userAgent) {
+        UserAccountEntity user = userRepository.findWithRolesById(userId)
+                .orElseThrow(() -> new IdentityException("USER_NOT_FOUND", "User was not found", HttpStatus.NOT_FOUND));
+        if (user.status() != AccountStatus.ACTIVE) {
+            throw new IdentityException("ACCOUNT_DEACTIVATED", "Account is deactivated", HttpStatus.FORBIDDEN);
+        }
+        if (!passwordEncoder.matches(currentPassword, user.passwordHash())) {
+            auditService.record(user.id(), "PASSWORD_CHANGE_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent,
+                    user.email() + " (invalid_current_password)");
+            throw new IdentityException("CURRENT_PASSWORD_INVALID", "Current password is incorrect", HttpStatus.BAD_REQUEST);
+        }
+        if (passwordEncoder.matches(newPassword, user.passwordHash()) || currentPassword.equals(newPassword)) {
+            throw new IdentityException("PASSWORD_UNCHANGED", "New password must differ from current password", HttpStatus.BAD_REQUEST);
+        }
+        user.changePassword(passwordEncoder.encode(newPassword));
+        List<RefreshTokenEntity> activeTokens = refreshTokenRepository.findAllByUserIdAndIsActiveTrueAndRevokedAtIsNull(user.id());
+        activeTokens.forEach(RefreshTokenEntity::revoke);
+        Instant now = Instant.now();
+        auditService.record(user.id(), "PASSWORD_CHANGED", AuditOutcome.SUCCESS, ipAddress, userAgent,
+                user.email() + " (revoked_sessions=" + activeTokens.size() + ")");
+        publishUser(EventTopic.USER_UPDATED, user);
+        return new PasswordChangeResponse(now, activeTokens.size(), "Password updated successfully.");
+    }
+
     /** Issues new tokens from a valid refresh token and revokes the old token. */
     @Transactional
     public TokenResponse refresh(RefreshRequest request, String ipAddress, String userAgent) {
         RefreshTokenEntity token = refreshTokenRepository
                 .findByTokenHash(tokenHashingService.hash(request.refreshToken()))
-                .orElseThrow(() -> new IdentityException("REFRESH_TOKEN_INVALID", "Refresh token is invalid", HttpStatus.UNAUTHORIZED));
+                .orElseGet(() -> {
+                    auditService.record(null, "TOKEN_REFRESH_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent, "unknown_refresh_token");
+                    throw new IdentityException("REFRESH_TOKEN_INVALID", "Refresh token is invalid", HttpStatus.UNAUTHORIZED);
+                });
         if (!token.isUsable(Instant.now()) || token.user().status() != AccountStatus.ACTIVE) {
+            auditService.record(token.user().id(), "TOKEN_REFRESH_FAILED", AuditOutcome.FAILURE, ipAddress, userAgent, token.user().email());
             throw new IdentityException("REFRESH_TOKEN_INVALID", "Refresh token is invalid", HttpStatus.UNAUTHORIZED);
         }
         token.revoke();

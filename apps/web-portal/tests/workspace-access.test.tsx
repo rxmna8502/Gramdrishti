@@ -145,4 +145,56 @@ describe('protected workspace', () => {
     expect(router.replace).toHaveBeenCalledWith('/signin?reason=session-expired');
     expect(screen.queryByRole('navigation', { name: 'Primary navigation' })).toBeNull();
   });
+  it('submits self-service password change from Settings workspace', async () => {
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/users/me')) return reply(profile);
+      if (url.endsWith('/users/me/password') && init?.method === 'POST') {
+        return reply({
+          updatedAt: new Date().toISOString(),
+          revokedRefreshSessions: 1,
+          message: 'Password updated successfully.',
+        });
+      }
+      if (url.includes('/users/me/activity')) {
+        return reply({
+          content: [
+            {
+              id: 'a1',
+              eventType: 'PASSWORD_CHANGED',
+              outcome: 'SUCCESS',
+              ipAddress: '127.0.0.1',
+              createdAt: new Date().toISOString(),
+            },
+          ],
+          totalElements: 1,
+        });
+      }
+      if (url.includes('/email/capabilities')) {
+        return reply({ emailCodeEnabled: false, registrationEnabled: false });
+      }
+      if (url.includes('/human/examples')) {
+        return reply({ examples: [], total: 0, scored: 0, remaining: 0 });
+      }
+      return reply({ content: [], totalPages: 0, totalElements: 0 });
+    });
+    sessionStorage.setItem(storageKey, JSON.stringify(token));
+    render(<Portal initialExperience="workspace" />);
+    const extra = await screen.findByRole('navigation', {
+      name: 'Additional permitted navigation',
+      hidden: true,
+    });
+    fireEvent.click(within(extra).getByRole('button', { name: /^Settings/, hidden: true }));
+    fireEvent.change(screen.getByLabelText('Current password'), {
+      target: { value: 'OldStrongPassword123!' },
+    });
+    fireEvent.change(screen.getByLabelText('New password (min 12 characters)'), {
+      target: { value: 'NewStrongPassword456!' },
+    });
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'NewStrongPassword456!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update password' }));
+    await waitFor(() => expect(screen.getByText(/Password updated successfully\./)).toBeTruthy());
+    expect(screen.getByText('PASSWORD_CHANGED')).toBeTruthy();
+  });
 });

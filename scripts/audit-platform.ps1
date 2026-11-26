@@ -1,4 +1,4 @@
-# GramDristi - Comprehensive Platform Diagnostic & Health Audit
+﻿# GramDristi - Comprehensive Platform Diagnostic & Health Audit
 # Tagline: Insight Beyond the Obvious.
 # Purpose: Deep automated health audit validating infrastructure, relational data,
 # event streaming, vector retrieval, sovereign neural inference, and edge APIs.
@@ -47,7 +47,7 @@ Write-Host "--- 1. Infrastructure & Docker Fleet Audit ---" -ForegroundColor Cya
 try {
     $psOut = docker compose ps --format json 2>$null | ConvertFrom-Json
     $expectedContainers = @(
-        'web-portal', 'core-backend', 'admin-portal', 'ai-inference-service',
+        'web-portal', 'core-backend', 'admin-portal', 'activity-portal', 'ai-inference-service',
         'rag-service', 'agent-orchestrator', 'reporting-service', 'notification-service',
         'kafka', 'postgres', 'qdrant', 'ollama', 'redis', 'object-storage', 'prometheus', 'mailpit'
     )
@@ -60,12 +60,12 @@ try {
         }
     }
     
-    if ($runningCount -eq 16) {
-        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "PASS" -Latency "N/A" -Message "All 16/16 containers active and healthy"
+    if ($runningCount -eq 17) {
+        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "PASS" -Latency "N/A" -Message "All 17/17 containers active and healthy"
     } elseif ($runningCount -ge 12) {
-        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "WARN" -Latency "N/A" -Message "$runningCount/16 containers running"
+        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "WARN" -Latency "N/A" -Message "$runningCount/17 containers running"
     } else {
-        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "FAIL" -Latency "N/A" -Message "Only $runningCount/16 containers running"
+        Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "FAIL" -Latency "N/A" -Message "Only $runningCount/17 containers running"
     }
 } catch {
     Add-AuditResult -Subsystem "Infrastructure" -Component "Container Fleet" -Status "FAIL" -Latency "N/A" -Message "Docker daemon unreachable: $_"
@@ -315,6 +315,48 @@ try {
 } catch {
     $sw.Stop()
     Add-AuditResult -Subsystem "Mobile Gateway" -Component "SMS Dispatch Engine" -Status "FAIL" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "SMS dispatch failed: $_"
+}
+
+# 15. Activity Portal Health & Auth Fail-Closed Check
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+try {
+    $actHealth = Invoke-WebRequest -Uri "http://localhost:3002/api/health" -UseBasicParsing -TimeoutSec $TimeoutSeconds
+    $sw.Stop()
+    if ($actHealth.StatusCode -eq 200) {
+        Add-AuditResult -Subsystem "Security Audit" -Component "Activity Portal Health" -Status "PASS" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Security & Activity Portal responding HTTP 200 on :3002"
+    } else {
+        Add-AuditResult -Subsystem "Security Audit" -Component "Activity Portal Health" -Status "WARN" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "HTTP $($actHealth.StatusCode)"
+    }
+} catch {
+    $sw.Stop()
+    Add-AuditResult -Subsystem "Security Audit" -Component "Activity Portal Health" -Status "FAIL" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Activity portal unreachable: $_"
+}
+
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+try {
+    $adminUnauthStatus = 0
+    try {
+        $null = Invoke-WebRequest -Uri "http://localhost:3001/api/status" -UseBasicParsing -TimeoutSec $TimeoutSeconds -ErrorAction Stop
+        $adminUnauthStatus = 200
+    } catch {
+        $adminUnauthStatus = [int]$_.Exception.Response.StatusCode
+    }
+    $actUnauthStatus = 0
+    try {
+        $null = Invoke-WebRequest -Uri "http://localhost:3002/api/activity/overview" -UseBasicParsing -TimeoutSec $TimeoutSeconds -ErrorAction Stop
+        $actUnauthStatus = 200
+    } catch {
+        $actUnauthStatus = [int]$_.Exception.Response.StatusCode
+    }
+    $sw.Stop()
+    if ($adminUnauthStatus -eq 401 -and $actUnauthStatus -eq 401) {
+        Add-AuditResult -Subsystem "Security Audit" -Component "Portal Auth Enforcement" -Status "PASS" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Admin (:3001) and Activity (:3002) reject unauthenticated access (401)"
+    } else {
+        Add-AuditResult -Subsystem "Security Audit" -Component "Portal Auth Enforcement" -Status "FAIL" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Expected 401/401, got admin=$adminUnauthStatus activity=$actUnauthStatus"
+    }
+} catch {
+    $sw.Stop()
+    Add-AuditResult -Subsystem "Security Audit" -Component "Portal Auth Enforcement" -Status "FAIL" -Latency "$($sw.ElapsedMilliseconds)ms" -Message "Auth check failed: $_"
 }
 
 Write-Host ""

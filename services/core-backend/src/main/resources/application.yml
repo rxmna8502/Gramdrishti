@@ -87,7 +87,7 @@ airural:
       enabled: ${EMAIL_AUTH_ENABLED:false}
       from: ${EMAIL_AUTH_FROM:no-reply@rural.local}
     cors:
-      allowed-origins: ${AIRURAL_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
+      allowed-origins: ${AIRURAL_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002}
     rate-limit:
       enabled: ${RATE_LIMIT_ENABLED:true}
       max-requests: ${RATE_LIMIT_MAX_REQUESTS:240}

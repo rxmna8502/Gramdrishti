@@ -46,8 +46,8 @@ public class AuditEventEntity {
         this.actorUserId = actorUserId;
         this.eventType = eventType;
         this.outcome = outcome;
-        this.ipAddress = ipAddress;
-        this.userAgent = userAgent;
+        this.ipAddress = ipAddress == null || ipAddress.length() <= 80 ? ipAddress : ipAddress.substring(0, 80);
+        this.userAgent = userAgent == null || userAgent.length() <= 500 ? userAgent : userAgent.substring(0, 500);
         this.details = details;
         this.createdAt = Instant.now();
     }
@@ -56,5 +56,8 @@ public class AuditEventEntity {
     public UUID actorUserId() { return actorUserId; }
     public String eventType() { return eventType; }
     public AuditOutcome outcome() { return outcome; }
+    public String ipAddress() { return ipAddress; }
+    public String userAgent() { return userAgent; }
+    public String details() { return details; }
     public Instant createdAt() { return createdAt; }
 }

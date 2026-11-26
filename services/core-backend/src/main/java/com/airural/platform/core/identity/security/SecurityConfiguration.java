@@ -41,7 +41,7 @@ public class SecurityConfiguration {
     public SecurityConfiguration(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             ObjectMapper objectMapper,
-            @Value("${airural.security.cors.allowed-origins:http://localhost:3000,http://localhost:3001}") String allowedOrigins) {
+            @Value("${airural.security.cors.allowed-origins:http://localhost:3000,http://localhost:3001,http://localhost:3002}") String allowedOrigins) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.objectMapper = objectMapper;
         this.allowedOrigins = allowedOrigins;
@@ -73,8 +73,16 @@ public class SecurityConfiguration {
                                 "/api/v1/telemetry/**",
                                 "/api/v1/events/stream")
                         .permitAll()
-                        .requestMatchers("/api/v1/auth/logout", "/api/v1/users/me")
+                        .requestMatchers("/api/v1/auth/logout", "/api/v1/users/me", "/api/v1/users/me/**")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/admin/users/*/roles")
+                        .hasAnyAuthority("ROLE_MANAGE", "USER_MANAGE")
+                        .requestMatchers("/api/v1/admin/activity/sessions/*/revoke", "/api/v1/admin/activity/users/*/revoke-sessions")
+                        .hasAuthority("USER_MANAGE")
+                        .requestMatchers("/api/v1/admin/activity/portal-event")
+                        .hasAnyAuthority("AUDIT_READ", "AUDIT_VIEWER", "EVENT_ADMIN", "USER_MANAGE", "ROLE_MANAGE")
+                        .requestMatchers("/api/v1/admin/activity", "/api/v1/admin/activity/**")
+                        .hasAnyAuthority("AUDIT_READ", "AUDIT_VIEWER", "EVENT_ADMIN", "USER_MANAGE")
                         .requestMatchers("/api/v1/admin/users", "/api/v1/admin/users/**")
                         .hasAuthority("USER_MANAGE")
                         .requestMatchers("/api/v1/admin/organizations", "/api/v1/admin/organizations/**")

@@ -53,4 +53,23 @@ public final class IdentityDtos {
     /** Permission projection. */
     public record PermissionResponse(UUID id, String name, String resource, String action, String description) {
     }
+
+    /** Self-service password change request. */
+    public record ChangePasswordRequest(
+            @NotBlank String currentPassword,
+            @NotBlank @Size(min = 12, max = 128) String newPassword) {
+    }
+
+    /** Administrator password reset request. */
+    public record AdminResetPasswordRequest(
+            @NotBlank @Size(min = 12, max = 128) String newPassword) {
+    }
+
+    /** Role replacement request for an existing user. */
+    public record UpdateUserRolesRequest(List<@NotBlank String> roles) {
+    }
+
+    /** Password change confirmation response. */
+    public record PasswordChangeResponse(Instant updatedAt, int revokedRefreshSessions, String message) {
+    }
 }

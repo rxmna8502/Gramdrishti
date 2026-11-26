@@ -13,8 +13,10 @@ import com.airural.platform.shared.events.*;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +27,10 @@ public class IdentityManagementService {
     private final OrganizationRepository organizationRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final PasswordEncoder passwordEncoder;
     private final IdentityMapper mapper;
+    private final AuditService auditService;
     private final OutboxService outboxService;
 
     public IdentityManagementService(
@@ -33,13 +38,19 @@ public class IdentityManagementService {
             OrganizationRepository organizationRepository,
             RoleRepository roleRepository,
             PermissionRepository permissionRepository,
+            RefreshTokenRepository refreshTokenRepository,
+            PasswordEncoder passwordEncoder,
             IdentityMapper mapper,
+            AuditService auditService,
             OutboxService outboxService) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.roleRepository = roleRepository;
         this.permissionRepository = permissionRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.passwordEncoder = passwordEncoder;
         this.mapper = mapper;
+        this.auditService = auditService;
         this.outboxService = outboxService;
     }
 
@@ -63,10 +74,75 @@ public class IdentityManagementService {
     /** Deactivates a user account. */
     @Transactional
     public UserResponse deactivateUser(UUID userId) {
+        return deactivateUser(null, userId, null, null);
+    }
+
+    /** Deactivates a user account, revokes active sessions, and audits the action. */
+    @Transactional
+    public UserResponse deactivateUser(UUID actorUserId, UUID userId, String ip, String userAgent) {
         UserAccountEntity user = userRepository
                 .findWithRolesById(userId)
                 .orElseThrow(() -> new IdentityException("USER_NOT_FOUND", "User was not found", HttpStatus.NOT_FOUND));
         user.deactivate();
+        List<RefreshTokenEntity> activeTokens = refreshTokenRepository.findAllByUserIdAndIsActiveTrueAndRevokedAtIsNull(userId);
+        activeTokens.forEach(RefreshTokenEntity::revoke);
+        auditService.record(actorUserId, "USER_DEACTIVATED", AuditOutcome.SUCCESS, ip, userAgent,
+                "target=" + user.email() + "; revoked_sessions=" + activeTokens.size());
+        publishUser(EventTopic.USER_UPDATED, user);
+        return mapper.toUser(user);
+    }
+
+    /** Reactivates a deactivated user account and audits the action. */
+    @Transactional
+    public UserResponse activateUser(UUID actorUserId, UUID userId, String ip, String userAgent) {
+        UserAccountEntity user = userRepository
+                .findWithRolesById(userId)
+                .orElseThrow(() -> new IdentityException("USER_NOT_FOUND", "User was not found", HttpStatus.NOT_FOUND));
+        user.activate();
+        auditService.record(actorUserId, "USER_ACTIVATED", AuditOutcome.SUCCESS, ip, userAgent, "target=" + user.email());
+        publishUser(EventTopic.USER_UPDATED, user);
+        return mapper.toUser(user);
+    }
+
+    /** Resets a target user's password on behalf of an administrator and revokes existing sessions. */
+    @Transactional
+    public PasswordChangeResponse adminResetPassword(
+            UUID actorUserId, UUID userId, String newPassword, String ip, String userAgent) {
+        UserAccountEntity user = userRepository
+                .findWithRolesById(userId)
+                .orElseThrow(() -> new IdentityException("USER_NOT_FOUND", "User was not found", HttpStatus.NOT_FOUND));
+        user.changePassword(passwordEncoder.encode(newPassword));
+        List<RefreshTokenEntity> activeTokens = refreshTokenRepository.findAllByUserIdAndIsActiveTrueAndRevokedAtIsNull(userId);
+        activeTokens.forEach(RefreshTokenEntity::revoke);
+        Instant now = Instant.now();
+        auditService.record(actorUserId, "PASSWORD_RESET_BY_ADMIN", AuditOutcome.SUCCESS, ip, userAgent,
+                "target=" + user.email() + "; revoked_sessions=" + activeTokens.size());
+        publishUser(EventTopic.USER_UPDATED, user);
+        return new PasswordChangeResponse(now, activeTokens.size(), "User password reset and existing refresh sessions revoked.");
+    }
+
+    /** Replaces RBAC roles on a user account, revokes active refresh sessions, and audits the change. */
+    @Transactional
+    public UserResponse updateUserRoles(
+            UUID actorUserId, UUID userId, List<String> requestedRoleNames, String ip, String userAgent) {
+        if (requestedRoleNames == null || requestedRoleNames.isEmpty()) {
+            throw new IdentityException("ROLES_REQUIRED", "At least one role is required", HttpStatus.BAD_REQUEST);
+        }
+        UserAccountEntity user = userRepository
+                .findWithRolesById(userId)
+                .orElseThrow(() -> new IdentityException("USER_NOT_FOUND", "User was not found", HttpStatus.NOT_FOUND));
+        Set<RoleEntity> resolvedRoles = new HashSet<>();
+        for (String roleName : requestedRoleNames) {
+            RoleEntity role = roleRepository.findByName(roleName.trim())
+                    .orElseThrow(() -> new IdentityException("ROLE_NOT_FOUND", "Role not found: " + roleName, HttpStatus.BAD_REQUEST));
+            resolvedRoles.add(role);
+        }
+        user.replaceRoles(resolvedRoles);
+        refreshTokenRepository.findAllByUserIdAndIsActiveTrueAndRevokedAtIsNull(userId)
+                .forEach(RefreshTokenEntity::revoke);
+        List<String> sortedNames = resolvedRoles.stream().map(RoleEntity::name).sorted().toList();
+        auditService.record(actorUserId, "USER_ROLES_UPDATED", AuditOutcome.SUCCESS, ip, userAgent,
+                "target=" + user.email() + "; roles=" + String.join(",", sortedNames));
         publishUser(EventTopic.USER_UPDATED, user);
         return mapper.toUser(user);
     }
@@ -74,10 +150,19 @@ public class IdentityManagementService {
     /** Creates an organization. */
     @Transactional
     public OrganizationResponse createOrganization(CreateOrganizationRequest request) {
+        return createOrganization(null, request, null, null);
+    }
+
+    /** Creates an organization and records an audit event. */
+    @Transactional
+    public OrganizationResponse createOrganization(UUID actorUserId, CreateOrganizationRequest request, String ip, String userAgent) {
         if (organizationRepository.existsByCode(request.code())) {
             throw new IdentityException("ORGANIZATION_EXISTS", "Organization code already exists", HttpStatus.CONFLICT);
         }
-        return mapper.toOrganization(organizationRepository.save(new OrganizationEntity(request.name(), request.code())));
+        OrganizationEntity saved = organizationRepository.save(new OrganizationEntity(request.name(), request.code()));
+        auditService.record(actorUserId, "ORGANIZATION_CREATED", AuditOutcome.SUCCESS, ip, userAgent,
+                "code=" + saved.code() + "; name=" + saved.name());
+        return mapper.toOrganization(saved);
     }
 
     /** Lists organizations. */
@@ -89,6 +174,12 @@ public class IdentityManagementService {
     /** Creates a role with selected permissions. */
     @Transactional
     public RoleResponse createRole(CreateRoleRequest request) {
+        return createRole(null, request, null, null);
+    }
+
+    /** Creates a role with selected permissions and records audit trails. */
+    @Transactional
+    public RoleResponse createRole(UUID actorUserId, CreateRoleRequest request, String ip, String userAgent) {
         if (roleRepository.existsByName(request.name())) {
             throw new IdentityException("ROLE_EXISTS", "Role already exists", HttpStatus.CONFLICT);
         }
@@ -99,13 +190,8 @@ public class IdentityManagementService {
         }
         RoleEntity role = new RoleEntity(request.name(), request.description(), new HashSet<>(permissions));
         RoleEntity saved = roleRepository.save(role);
-        outboxService.enqueue(
-                EventTopic.AUDIT_CREATED,
-                "ROLE",
-                saved.id(),
-                null,
-                null,
-                new EventPayloads.AuditPayload(saved.id(), null, "PERMISSION_CHANGE", AuditOutcome.SUCCESS.name(), Instant.now()));
+        auditService.record(actorUserId, "ROLE_CREATED", AuditOutcome.SUCCESS, ip, userAgent,
+                "role=" + saved.name() + "; permissions=" + requestedPermissions.size());
         return mapper.toRole(saved);
     }
 

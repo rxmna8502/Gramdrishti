@@ -7,7 +7,9 @@ package com.airural.platform.core.identity.web;
 
 import com.airural.platform.core.common.ApiResponse;
 import com.airural.platform.core.common.RequestIds;
+import com.airural.platform.core.common.RequestMetadata;
 import com.airural.platform.core.identity.application.IdentityManagementService;
+import com.airural.platform.core.identity.security.AuthenticatedUser;
 import com.airural.platform.core.identity.web.dto.IdentityDtos.*;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +17,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /** REST controller for administrator identity management. */
@@ -35,10 +38,59 @@ public class AdminIdentityController {
     }
 
     /** Deactivates a user. */
-    @Operation(summary = "Deactivate user", description = "Deactivates a user account.")
+    @Operation(summary = "Deactivate user", description = "Deactivates a user account and revokes active sessions.")
     @PostMapping("/users/{userId}/deactivate")
-    public ResponseEntity<ApiResponse<UserResponse>> deactivateUser(@PathVariable UUID userId, HttpServletRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(identityManagementService.deactivateUser(userId), RequestIds.from(request)));
+    public ResponseEntity<ApiResponse<UserResponse>> deactivateUser(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID userId,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.deactivateUser(actorId, userId, RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
+    }
+
+    /** Reactivates a user account. */
+    @Operation(summary = "Activate user", description = "Reactivates a deactivated user account.")
+    @PostMapping("/users/{userId}/activate")
+    public ResponseEntity<ApiResponse<UserResponse>> activateUser(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID userId,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.activateUser(actorId, userId, RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
+    }
+
+    /** Resets a user's password as an administrator. */
+    @Operation(summary = "Reset user password", description = "Resets a user's password and revokes active sessions.")
+    @PostMapping("/users/{userId}/reset-password")
+    public ResponseEntity<ApiResponse<PasswordChangeResponse>> resetUserPassword(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID userId,
+            @Valid @RequestBody AdminResetPasswordRequest body,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.adminResetPassword(
+                        actorId, userId, body.newPassword(), RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
+    }
+
+    /** Replaces RBAC roles for a user account. */
+    @Operation(summary = "Update user roles", description = "Assigns RBAC roles to a user account and revokes stale refresh sessions.")
+    @PutMapping("/users/{userId}/roles")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserRoles(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID userId,
+            @Valid @RequestBody UpdateUserRolesRequest body,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.updateUserRoles(
+                        actorId, userId, body.roles(), RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
     }
 
     /** Lists organizations. */
@@ -52,9 +104,13 @@ public class AdminIdentityController {
     @Operation(summary = "Create organization", description = "Creates an organization.")
     @PostMapping("/organizations")
     public ResponseEntity<ApiResponse<OrganizationResponse>> createOrganization(
-            @Valid @RequestBody CreateOrganizationRequest createRequest, HttpServletRequest request) {
-        return ResponseEntity.ok(
-                ApiResponse.success(identityManagementService.createOrganization(createRequest), RequestIds.from(request)));
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody CreateOrganizationRequest createRequest,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.createOrganization(actorId, createRequest, RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
     }
 
     /** Lists roles. */
@@ -68,8 +124,13 @@ public class AdminIdentityController {
     @Operation(summary = "Create role", description = "Creates an RBAC role from existing permissions.")
     @PostMapping("/roles")
     public ResponseEntity<ApiResponse<RoleResponse>> createRole(
-            @Valid @RequestBody CreateRoleRequest createRequest, HttpServletRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(identityManagementService.createRole(createRequest), RequestIds.from(request)));
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody CreateRoleRequest createRequest,
+            HttpServletRequest request) {
+        UUID actorId = principal != null ? principal.userId() : null;
+        return ResponseEntity.ok(ApiResponse.success(
+                identityManagementService.createRole(actorId, createRequest, RequestMetadata.clientIp(request), RequestMetadata.userAgent(request)),
+                RequestIds.from(request)));
     }
 
     /** Lists permissions. */

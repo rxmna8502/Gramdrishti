@@ -7,6 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web-portal/package.json apps/web-portal/package.json
 COPY apps/admin-portal/package.json apps/admin-portal/package.json
+COPY apps/activity-portal/package.json apps/activity-portal/package.json
 RUN npm ci
 COPY apps/admin-portal apps/admin-portal
 RUN npm run build:admin
