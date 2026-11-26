@@ -33,6 +33,13 @@ PLATFORM_ORG_CODE = "PLATFORM"
 
 ROLE_ACCOUNTS = [
     {
+        "email": "superadmin@platform.local",
+        "username": "superadmin",
+        "full_name": "Super Administrator",
+        "password": "VeryStrongPassword123!",
+        "roles": ["ADMINISTRATOR", "AI_OPERATOR", "ANALYST", "AUDITOR", "FIELD_SURVEYOR"],
+    },
+    {
         "email": "admin@platform.local",
         "username": "admin_lead",
         "full_name": "Sprint One Administrator",
@@ -192,14 +199,15 @@ def grant_roles_sql(email: str, roles: list[str]) -> None:
 
 
 def ensure_accounts() -> dict[str, str]:
-    """Creates all 5 standard role accounts if absent and returns {email: accessToken}."""
+    """Creates all standard role accounts (including superadmin) if absent and returns {email: accessToken}."""
     tokens: dict[str, str] = {}
     for acct in ROLE_ACCOUNTS:
         email = acct["email"]
+        acct_password = acct.get("password", DEFAULT_PASSWORD)
         st, body = api_json(
             f"{BACKEND_URL}/api/v1/auth/login",
             method="POST",
-            data={"email": email, "password": DEFAULT_PASSWORD},
+            data={"email": email, "password": acct_password},
         )
         if st == 200 and body.get("data", {}).get("accessToken"):
             grant_roles_sql(email, acct["roles"])
@@ -207,7 +215,7 @@ def ensure_accounts() -> dict[str, str]:
             _, body = api_json(
                 f"{BACKEND_URL}/api/v1/auth/login",
                 method="POST",
-                data={"email": email, "password": DEFAULT_PASSWORD},
+                data={"email": email, "password": acct_password},
             )
             tokens[email] = body["data"]["accessToken"]
             print(f"[OK] Account active: {email} -> roles={acct['roles']}")
@@ -220,7 +228,7 @@ def ensure_accounts() -> dict[str, str]:
                 "email": email,
                 "username": acct["username"],
                 "fullName": acct["full_name"],
-                "password": DEFAULT_PASSWORD,
+                "password": acct_password,
                 "organizationCode": PLATFORM_ORG_CODE,
             },
         )
@@ -242,12 +250,12 @@ def ensure_accounts() -> dict[str, str]:
         login_st, login_body = api_json(
             f"{BACKEND_URL}/api/v1/auth/login",
             method="POST",
-            data={"email": email, "password": DEFAULT_PASSWORD},
+            data={"email": email, "password": acct_password},
         )
         if login_st != 200:
             raise RuntimeError(f"Post-role login failed for {email}: {login_st} {login_body}")
         tokens[email] = login_body["data"]["accessToken"]
-        print(f"[CREATED] Account seeded: {email} (password: {DEFAULT_PASSWORD}) -> roles={acct['roles']}")
+        print(f"[CREATED] Account seeded: {email} (password: {acct_password}) -> roles={acct['roles']}")
     return tokens
 
 
@@ -539,10 +547,10 @@ def main() -> int:
     ensure_workspace_records(tokens["admin@platform.local"])
     print("=" * 64)
     print("SIGN-IN ACCOUNTS READY (Password or Mailpit Email Code):")
-    print(f"  Password for all accounts : {DEFAULT_PASSWORD}")
     print("  Mailpit OTP Inbox         : http://localhost:8025")
     for acct in ROLE_ACCOUNTS:
-        print(f"  - {acct['email']:<26} -> {', '.join(acct['roles'])}")
+        pw = acct.get("password", DEFAULT_PASSWORD)
+        print(f"  - {acct['email']:<26} | pw: {pw:<24} -> {', '.join(acct['roles'])}")
     print("=" * 64)
     return 0
 
