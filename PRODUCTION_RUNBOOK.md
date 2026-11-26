@@ -187,7 +187,7 @@ npm test
      ```
   3. Verify Ollama memory usage:
      ```bash
-     docker stats --no-stream ai-rural-root-cause-platform-ollama-1
+     docker stats --no-stream gramdristi-ollama-1
      ```
 
 ### Incident 6.3: Relational Database Recovery & Schema Rollback

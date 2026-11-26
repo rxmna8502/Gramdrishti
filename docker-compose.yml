@@ -1,7 +1,7 @@
 # Purpose: Defines the local development runtime for platform services and dependencies.
 # Why it exists: Gives developers one command to build and start every operational service shell with shared infrastructure.
 # Architecture fit: Mirrors the approved production topology at local scale without implementing business features.
-name: ai-rural-root-cause-platform
+name: gramdristi
 
 x-service-env: &service-env
   env_file:
@@ -313,7 +313,8 @@ services:
       - platform
 
   object-storage:
-    image: quay.io/minio/minio:RELEASE.2024-07-16T23-46-41Z
+    # quay.io/minio/minio returns 401 Unauthorized after upstream discontinued free public images
+    image: pgsty/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: airural
