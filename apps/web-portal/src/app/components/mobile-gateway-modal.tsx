@@ -135,7 +135,6 @@ export function MobileGatewayModal({
           display: 'grid',
           gap: 18,
           color: '#173D32',
-          fontFamily: 'Manrope, Poppins, system-ui, sans-serif',
         }}
       >
         {/* Header */}
@@ -238,7 +237,7 @@ export function MobileGatewayModal({
                 borderRadius: 8,
                 border: '1px solid #cbd5e1',
                 fontSize: 13,
-                fontFamily: 'monospace',
+                fontFamily: 'var(--font-mono)',
                 outline: 'none',
               }}
             />
@@ -295,7 +294,7 @@ export function MobileGatewayModal({
         )}
 
         {/* Quick Setup Instructions for Phone Server */}
-        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, fontSize: 11, fontFamily: 'monospace' }}>
+        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, fontSize: 11, fontFamily: 'var(--font-mono)' }}>
           <div style={{ color: '#0f172a', fontWeight: 700, marginBottom: 4 }}>
             Quick Termux Android Command (To Run on Phone):
           </div>

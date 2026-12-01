@@ -13,6 +13,7 @@ export interface CivicGrievanceDraft {
   latitude: number | null;
   longitude: number | null;
   locationName: string;
+  citizenPhone: string;
   description: string;
   photoFile: File | null;
 }
@@ -23,7 +24,7 @@ export function UniversalCivicIntake({
   scannedAsset,
   onOpenScanner,
 }: Readonly<{
-  onSubmitGrievance: (draft: CivicGrievanceDraft) => Promise<void>;
+  onSubmitGrievance: (draft: CivicGrievanceDraft) => Promise<{ ticketId?: string } | string | void>;
   isSubmitting?: boolean;
   scannedAsset?: ScannedAssetData | null;
   onOpenScanner?: () => void;
@@ -31,7 +32,8 @@ export function UniversalCivicIntake({
   const { t } = useTranslation();
   const [category, setCategory] = useState<CivicGrievanceDraft['category']>('water_sanitation');
   const [description, setDescription] = useState('');
-  const [locationName, setLocationName] = useState('Pipri Gram Panchayat, Ward 3');
+  const [locationName, setLocationName] = useState('Konaraopet Gram Panchayat, Ward 03');
+  const [citizenPhone, setCitizenPhone] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'acquiring' | 'locked' | 'manual' | 'denied'>('acquiring');
@@ -39,6 +41,8 @@ export function UniversalCivicIntake({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [localSubmitting, setLocalSubmitting] = useState(false);
 
   const acquireLocation = (highAccuracy = false) => {
     setGpsStatus('acquiring');
@@ -57,15 +61,15 @@ export function UniversalCivicIntake({
             setGpsStatus('manual');
           }
           if (latitude === null) {
-            setLatitude(18.52043);
-            setLongitude(73.85674);
+            setLatitude(18.4865);
+            setLongitude(78.7652);
           }
         },
         { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 10000 : 7000 }
       );
     } else {
-      setLatitude(18.52043);
-      setLongitude(73.85674);
+      setLatitude(18.4865);
+      setLongitude(78.7652);
       setGpsStatus('manual');
     }
   };
@@ -105,18 +109,31 @@ export function UniversalCivicIntake({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) return;
-
-    await onSubmitGrievance({
-      category,
-      latitude,
-      longitude,
-      locationName,
-      description,
-      photoFile,
-    });
-
-    const ticketId = `GRD-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmittedTicket(ticketId);
+    setSubmitError(null);
+    setLocalSubmitting(true);
+    try {
+      const normalizedPhone = citizenPhone.replace(/\D/g, '').slice(0, 10);
+      const result = await onSubmitGrievance({
+        category,
+        latitude,
+        longitude,
+        locationName,
+        citizenPhone: normalizedPhone.length === 10 ? normalizedPhone : '9000000000',
+        description,
+        photoFile,
+      });
+      const resolvedTicket =
+        typeof result === 'string'
+          ? result
+          : result && typeof result === 'object' && result.ticketId
+            ? result.ticketId
+            : 'Saved';
+      setSubmittedTicket(resolvedTicket);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to submit grievance.');
+    } finally {
+      setLocalSubmitting(false);
+    }
   };
 
   if (submittedTicket) {
@@ -127,7 +144,6 @@ export function UniversalCivicIntake({
           border: '1px solid #e2ece4',
           borderRadius: 8,
           padding: '24px 28px',
-          fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
           marginTop: 20,
         }}
       >
@@ -152,7 +168,7 @@ export function UniversalCivicIntake({
             border: '1px solid #e2e8f0',
             borderRadius: 6,
             padding: 16,
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: 12,
             lineHeight: 1.9,
             marginBottom: 20,
@@ -213,7 +229,6 @@ export function UniversalCivicIntake({
         border: '1px solid #e2ece4',
         borderRadius: 8,
         padding: '24px 28px',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
         marginTop: 24,
       }}
     >
@@ -231,7 +246,7 @@ export function UniversalCivicIntake({
               padding: '2px 8px',
               borderRadius: 4,
               fontSize: 11,
-              fontFamily: 'ui-monospace, monospace',
+              fontFamily: 'var(--font-mono)',
               fontWeight: 600,
             }}
           >
@@ -328,7 +343,7 @@ export function UniversalCivicIntake({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
           <span>Location Stamping</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: '#0f172a', fontFamily: 'ui-monospace, monospace' }}>
+            <span style={{ color: '#0f172a', fontFamily: 'var(--font-mono)' }}>
               {latitude ? `${latitude}° N, ${longitude}° E` : 'Detecting GPS...'}
               {gpsAccuracy ? ` (±${gpsAccuracy}m)` : ''}
             </span>
@@ -390,7 +405,7 @@ export function UniversalCivicIntake({
             Presets:
           </span>
           {[
-            { name: 'Pipri Ward 03', lat: 18.52043, lng: 73.85674 },
+            { name: 'Konaraopet Ward 03', lat: 18.4865, lng: 78.7652 },
             { name: 'Vemulawada Rural', lat: 18.46821, lng: 78.86812 },
             { name: 'Rampur Panchayat', lat: 18.61452, lng: 78.79123 },
           ].map((preset) => (
@@ -556,25 +571,66 @@ export function UniversalCivicIntake({
         )}
       </div>
 
+      {/* Reporter Phone (Optional 10-digit) */}
+      <div style={{ marginBottom: 20 }}>
+        <label style={{ display: 'block', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', marginBottom: 8 }}>
+          Citizen / Contact Phone (10-digit, optional)
+        </label>
+        <input
+          type="tel"
+          maxLength={10}
+          value={citizenPhone}
+          onChange={(e) => setCitizenPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+          placeholder="e.g. 9848011223 (for SMS ticket tracking)"
+          style={{
+            width: '100%',
+            padding: '9px 12px',
+            borderRadius: 6,
+            border: '1px solid #cbd5e1',
+            background: '#ffffff',
+            fontSize: 13,
+            color: '#0f172a',
+            boxSizing: 'border-box',
+          }}
+        />
+      </div>
+
+      {submitError ? (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '10px 12px',
+            borderRadius: 6,
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            fontSize: 12,
+          }}
+        >
+          {submitError}
+        </div>
+      ) : null}
+
       {/* Submit Button */}
       <button
         type="submit"
-        disabled={isSubmitting || !description.trim()}
+        disabled={isSubmitting || localSubmitting || !description.trim()}
         style={{
           minHeight: 'auto',
           width: '100%',
           padding: '11px 18px',
-          background: !description.trim() ? '#94a3b8' : '#1c3829',
+          background: !description.trim() || isSubmitting || localSubmitting ? '#94a3b8' : '#205f49',
           color: '#ffffff',
           border: 'none',
           borderRadius: 6,
           fontSize: 14,
           fontWeight: 600,
-          cursor: !description.trim() ? 'not-allowed' : 'pointer',
+          cursor: !description.trim() || isSubmitting || localSubmitting ? 'not-allowed' : 'pointer',
           transition: 'background 0.15s ease',
         }}
       >
-        {isSubmitting
+        {isSubmitting || localSubmitting
           ? t('common.registering_report', undefined, 'Stamping & Registering...')
           : t('common.submit_ground_report', undefined, 'Submit Ground Report')}
       </button>

@@ -24,9 +24,9 @@ import urllib.request
 import uuid
 from typing import Any
 
-BACKEND_URL = os.getenv("CORE_BACKEND_URL", "http://localhost:8080").rstrip("/")
-RAG_URL = os.getenv("RAG_SERVICE_URL", "http://localhost:8102").rstrip("/")
-MAILPIT_URL = os.getenv("MAILPIT_URL", "http://localhost:8025").rstrip("/")
+BACKEND_URL = os.getenv("CORE_BACKEND_URL", "http://127.0.0.1:8080").rstrip("/")
+RAG_URL = os.getenv("RAG_SERVICE_URL", "http://127.0.0.1:8102").rstrip("/")
+MAILPIT_URL = os.getenv("MAILPIT_URL", "http://127.0.0.1:8025").rstrip("/")
 DEFAULT_PASSWORD = os.getenv("SEED_ACCOUNT_PASSWORD", "GramDristi@2026!")
 PLATFORM_ORG_ID = "00000000-0000-0000-0000-000000000001"
 PLATFORM_ORG_CODE = "PLATFORM"
@@ -82,10 +82,10 @@ OPERATIONAL_GRIEVANCES = [
     ("Malleshwari B", "9440100202", "Mustabad", "Ward 02", "Rajanna Sircilla", "energy", "TX-112", "Distribution Transformer Feeder Line 12", "PM-KUSUM Feeder Solarization", "Low voltage (165V on R-phase) burning residential water coolers and damaging agricultural starter relays.", 18.395400, 78.790550, "High"),
     ("Venkatesh M", "9440100203", "Mustabad", "Ward 02", "Rajanna Sircilla", "energy", "TX-112", "Distribution Transformer Feeder Line 12", "PM-KUSUM Feeder Solarization", "Silica gel breather saturated pink and oil seepage visible around HT bushing on Feeder Line 12.", 18.395700, 78.790800, "High"),
     ("Bhaskar Reddy", "9440100204", "Mustabad", "Ward 02", "Rajanna Sircilla", "energy", "SOL-204", "Solar Microgrid Inverter Unit #2", "PM-KUSUM Feeder Solarization", "Microgrid inverter throwing grid-overvoltage fault E04 when feeder load drops mid-afternoon.", 18.396050, 78.791100, "Normal"),
-    # Cluster 3: Pipri Gram Panchayat Drinking Water Borewell
-    ("Anitha K", "9440100301", "Pipri Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-704", "Dual-Pump Borewell Standpost", "Jal Jeevan Mission (JJM)", "Elevated fluoride measurement (2.6 ppm on FTK) reported at handpump 120m east of primary school.", 18.520650, 73.857010, "Emergency"),
-    ("Sathaiah P", "9440100302", "Pipri Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-705", "Activated Alumina Defluoridation Unit", "Jal Jeevan Mission (JJM)", "Media regeneration overdue past 6-month cycle; treated water taste turning metallic.", 18.520900, 73.857250, "High"),
-    ("Latha S", "9440100303", "Pipri Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-704", "Dual-Pump Borewell Standpost", "Jal Jeevan Mission (JJM)", "Dry-run protection relay chattering intermittently after groundwater table drawdown.", 18.521100, 73.857450, "Normal"),
+    # Cluster 3: Konaraopet Gram Panchayat Drinking Water Borewell (Rajanna Sircilla)
+    ("Anitha K", "9440100301", "Konaraopet Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-704", "Dual-Pump Borewell Standpost", "Jal Jeevan Mission (JJM)", "Elevated fluoride measurement (2.6 ppm on FTK) reported at handpump 120m east of primary school.", 18.486500, 78.765200, "Emergency"),
+    ("Sathaiah P", "9440100302", "Konaraopet Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-705", "Activated Alumina Defluoridation Unit", "Jal Jeevan Mission (JJM)", "Media regeneration overdue past 6-month cycle; treated water taste turning metallic.", 18.486850, 78.765550, "High"),
+    ("Latha S", "9440100303", "Konaraopet Gram Panchayat", "Ward 03", "Rajanna Sircilla", "water", "BW-704", "Dual-Pump Borewell Standpost", "Jal Jeevan Mission (JJM)", "Dry-run protection relay chattering intermittently after groundwater table drawdown.", 18.487150, 78.765850, "Normal"),
     # Cluster 4: Gollapalli PHC Cold Chain & Outbreak Monitoring
     ("Dr. Madhavi R", "9440100401", "Gollapalli", "Ward 06", "Rajanna Sircilla", "health", "PHC-601", "Gollapalli Sub-Center ILR Cold Chain", "National Health Mission (NHM)", "Ice-lined refrigerator compressor tripping during power changeover; ORS and Pediatric Zinc stock below reorder buffer.", 18.492100, 78.902200, "Emergency"),
     ("Sunitha G", "9440100402", "Gollapalli", "Ward 06", "Rajanna Sircilla", "health", "PHC-602", "Ward 06 Anganwadi Surveillance Desk", "National Health Mission (NHM)", "6 acute watery diarrhea cases logged in lower hamlet within 24 hours; point-source tap water testing urgently requested.", 18.492450, 78.902550, "Emergency"),
@@ -99,11 +99,18 @@ OPERATIONAL_GRIEVANCES = [
     ("Maheshwari D", "9440100602", "Rampur Panchayat", "Ward 04", "Jagtial", "water", "BW-412", "Rampur Anganwadi Solar Dual-Pump", "Jal Jeevan Mission (JJM)", "Solar MPPT charge controller offline after lightning surge; manual handpump handles stiff.", 18.615200, 78.791950, "High"),
     ("Rameshwar P", "9440100603", "Yellareddypet", "Ward 05", "Rajanna Sircilla", "energy", "TX-509", "Yellareddypet 63 kVA Village Transformer", "PM-KUSUM Feeder Solarization", "Neutral earthing pit dry causing voltage asymmetry during evening household peak.", 18.431100, 78.812200, "High"),
     ("Sarojana M", "9440100604", "Yellareddypet", "Ward 05", "Rajanna Sircilla", "health", "PHC-502", "Yellareddypet Gramin Clinic Water Filter", "National Health Mission (NHM)", "UV sterilizer quartz sleeve cracked; drinking water point isolated pending spare replacement.", 18.431400, 78.812550, "Normal"),
-    ("Gangadhar K", "9440100605", "Pipri Gram Panchayat", "Ward 04", "Rajanna Sircilla", "roads", "RD-402", "Pipri Agricultural Market Link Road", "PMGSY Rural Connectivity", "Pothole cluster damaged tractor trailer axle near paddy procurement center gate.", 18.522200, 73.858800, "Normal"),
+    ("Gangadhar K", "9440100605", "Konaraopet Gram Panchayat", "Ward 04", "Rajanna Sircilla", "roads", "RD-402", "Konaraopet Agricultural Market Link Road", "PMGSY Rural Connectivity", "Pothole cluster damaged tractor trailer axle near paddy procurement center gate.", 18.487600, 78.766200, "Normal"),
 ]
 
 
-def api_json(url: str, method: str = "GET", data: Any = None, token: str | None = None, timeout: int = 20) -> tuple[int, dict[str, Any]]:
+def api_json(
+    url: str,
+    method: str = "GET",
+    data: Any = None,
+    token: str | None = None,
+    timeout: int = 20,
+    retries_429: int = 2,
+) -> tuple[int, dict[str, Any]]:
     """Executes an HTTP JSON call using urllib and returns (status_code, parsed_body)."""
     headers: dict[str, str] = {"Accept": "application/json"}
     raw_data: bytes | None = None
@@ -113,17 +120,27 @@ def api_json(url: str, method: str = "GET", data: Any = None, token: str | None 
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    req = urllib.request.Request(url, data=raw_data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
-            body = res.read().decode("utf-8", errors="replace")
-            return res.status, json.loads(body) if body else {}
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
+    for attempt in range(retries_429 + 1):
+        req = urllib.request.Request(url, data=raw_data, headers=headers, method=method)
         try:
-            return exc.code, json.loads(body)
-        except Exception:
-            return exc.code, {"raw": body}
+            with urllib.request.urlopen(req, timeout=timeout) as res:
+                body = res.read().decode("utf-8", errors="replace")
+                return res.status, json.loads(body) if body else {}
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < retries_429:
+                try:
+                    wait_s = min(max(int(exc.headers.get("Retry-After", "61")), 5), 70) + 1
+                except ValueError:
+                    wait_s = 62
+                print(f"[WAIT] Rate limited (HTTP 429) on {url}; sleeping {wait_s}s before retry...")
+                time.sleep(wait_s)
+                continue
+            body = exc.read().decode("utf-8", errors="replace")
+            try:
+                return exc.code, json.loads(body)
+            except Exception:
+                return exc.code, {"raw": body}
+    return 429, {"error": "RATE_LIMIT_EXCEEDED"}
 
 
 def api_multipart(url: str, fields: dict[str, str], filename: str, file_bytes: bytes, content_type: str, token: str) -> tuple[int, dict[str, Any]]:
@@ -465,13 +482,13 @@ def ensure_workspace_records(admin_token: str) -> None:
     if not ev_items:
         csv_content = (
             "timestamp,village,ward,asset_tag,voltage_v,residual_chlorine_mg_l,fluoride_ppm\n"
-            "2026-11-26T08:30:00Z,Pipri Gram Panchayat,Ward 03,BW-704,178,0.12,2.6\n"
+            "2026-11-26T08:30:00Z,Konaraopet Gram Panchayat,Ward 03,BW-704,178,0.12,2.6\n"
             "2026-11-26T09:15:00Z,Vemulawada Rural,Ward 01,OHT-03,228,0.08,1.1\n"
             "2026-11-26T10:00:00Z,Mustabad,Ward 02,TX-112,165,0.00,0.0\n"
         ).encode("utf-8")
         ev_fields = {
             "organizationId": PLATFORM_ORG_ID,
-            "title": "Pipri & Mustabad Field Telemetry CSV",
+            "title": "Konaraopet & Mustabad Field Telemetry CSV",
             "description": "Multimeter voltage and FTK water chemistry field inspection log.",
             "tags": "water,energy,baseline-telemetry",
         }
@@ -482,7 +499,7 @@ def ensure_workspace_records(admin_token: str) -> None:
         up_st, up_body = api_multipart(
             f"{BACKEND_URL}/api/v1/evidence",
             fields=ev_fields,
-            filename="pipri_mustabad_field_telemetry.txt",
+            filename="konaraopet_mustabad_field_telemetry.txt",
             file_bytes=csv_content,
             content_type="text/plain",
             token=admin_token,
@@ -525,7 +542,7 @@ def ensure_workspace_records(admin_token: str) -> None:
                         "samples": [
                             {
                                 "sampleType": "DIAGNOSTIC_TRACE",
-                                "inputText": "Borewell motor burned out in Pipri Ward 03 following voltage drop.",
+                                "inputText": "Borewell motor burned out in Konaraopet Ward 03 following voltage drop.",
                                 "outputText": "Phase unbalance on 11kV agricultural feeder overloaded secondary windings.",
                                 "language": "en",
                             }

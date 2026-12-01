@@ -81,6 +81,7 @@ describe('protected workspace', () => {
     sessionStorage.setItem(storageKey, JSON.stringify(token));
     render(<Portal initialExperience="workspace" />);
     const nav = await screen.findByRole('navigation', { name: 'Primary navigation' });
+    const account = screen.getByRole('navigation', { name: 'Account navigation' });
     const extra = screen.getByRole('navigation', {
       name: 'Additional permitted navigation',
       hidden: true,
@@ -91,21 +92,22 @@ describe('protected workspace', () => {
       'Evidence',
       'AI Analysis',
       'Recommendations',
-      'Evaluation',
-      'Governance',
     ]) {
       fireEvent.click(within(nav).getByRole('button', { name: new RegExp(`^${label}`) }));
       expect(screen.getByRole('heading', { level: 2, name: label })).toBeTruthy();
     }
+    for (const label of ['Reports', 'User profile', 'Settings']) {
+      fireEvent.click(within(account).getByRole('button', { name: new RegExp(`^${label}`) }));
+      expect(screen.getByRole('heading', { level: 2, name: label })).toBeTruthy();
+    }
     for (const label of [
+      'Evaluation',
+      'Governance',
       'Image inspection',
       'Root-cause records',
       'Training review',
       'Human evaluation',
       'Model evaluation',
-      'Reports',
-      'User profile',
-      'Settings',
     ]) {
       fireEvent.click(
         within(extra).getByRole('button', { name: new RegExp(`^${label}`), hidden: true }),
@@ -122,12 +124,12 @@ describe('protected workspace', () => {
     expect(screen.queryByText('Test Reviewer')).toBeNull();
     expect(router.replace).toHaveBeenCalledWith('/signin');
   });
-  it('hides privileged tabs from a field account', async () => {
+  it('hides restricted specialist tools from standard user-portal accounts', async () => {
     fetchMock.mockImplementation(async () =>
       reply({
         ...profile,
         roles: ['FIELD_SURVEYOR'],
-        permissions: ['SURVEY_READ', 'EVIDENCE_READ'],
+        permissions: ['SURVEY_READ', 'EVIDENCE_READ', 'EVALUATION_READ', 'GOVERNANCE_READ'],
       }),
     );
     sessionStorage.setItem(storageKey, JSON.stringify(token));
@@ -136,6 +138,9 @@ describe('protected workspace', () => {
     expect(within(nav).queryByRole('button', { name: /^Evaluation/ })).toBeNull();
     expect(within(nav).queryByRole('button', { name: /^Governance/ })).toBeNull();
     expect(within(nav).getByRole('button', { name: /^Field Intelligence/ })).toBeTruthy();
+    expect(
+      screen.queryByRole('navigation', { name: 'Additional permitted navigation', hidden: true }),
+    ).toBeNull();
   });
   it('closes rejected sessions instead of showing an authenticated badge', async () => {
     fetchMock.mockResolvedValue(reply(null, 401));
@@ -179,11 +184,10 @@ describe('protected workspace', () => {
     });
     sessionStorage.setItem(storageKey, JSON.stringify(token));
     render(<Portal initialExperience="workspace" />);
-    const extra = await screen.findByRole('navigation', {
-      name: 'Additional permitted navigation',
-      hidden: true,
+    const account = await screen.findByRole('navigation', {
+      name: 'Account navigation',
     });
-    fireEvent.click(within(extra).getByRole('button', { name: /^Settings/, hidden: true }));
+    fireEvent.click(within(account).getByRole('button', { name: /^Settings/ }));
     fireEvent.change(screen.getByLabelText('Current password'), {
       target: { value: 'OldStrongPassword123!' },
     });
@@ -196,5 +200,43 @@ describe('protected workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Update password' }));
     await waitFor(() => expect(screen.getByText(/Password updated successfully\./)).toBeTruthy());
     expect(screen.getByText('PASSWORD_CHANGED')).toBeTruthy();
+  });
+  it('enables evidence upload and AI analysis without requiring a selected survey', async () => {
+    sessionStorage.setItem(storageKey, JSON.stringify(token));
+    render(<Portal initialExperience="workspace" />);
+    const nav = await screen.findByRole('navigation', { name: 'Primary navigation' });
+    fireEvent.click(within(nav).getByRole('button', { name: /^Evidence/ }));
+    expect(await screen.findByLabelText(/Evidence file/i)).toBeTruthy();
+    fireEvent.click(within(nav).getByRole('button', { name: /^AI Analysis/ }));
+    const analyzeBtn = (await screen.findByRole('button', {
+      name: /Analyze Problem|Run AI Analysis/,
+    })) as HTMLButtonElement;
+    expect(analyzeBtn.disabled).toBe(false);
+  });
+  it('hydrates dashboard metrics from live grievance stats', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('/users/me')) return reply(profile);
+      if (url.includes('/api/grievances/stats')) {
+        return reply({
+          totalGrievances: 25,
+          activeGrievances: 24,
+          pendingReview: 12,
+          dispatched: 7,
+          workOrdersIssued: 5,
+          resolved: 1,
+        });
+      }
+      if (url.includes('/email/capabilities')) {
+        return reply({ emailCodeEnabled: false, registrationEnabled: false });
+      }
+      if (url.includes('/human/examples')) {
+        return reply({ examples: [], total: 0, scored: 0, remaining: 0 });
+      }
+      return reply({ content: [], totalPages: 0, totalElements: 0 });
+    });
+    sessionStorage.setItem(storageKey, JSON.stringify(token));
+    render(<Portal initialExperience="workspace" />);
+    expect(await screen.findByText('24')).toBeTruthy();
+    expect(screen.getByText(/12 pending review · 7 dispatched/)).toBeTruthy();
   });
 });

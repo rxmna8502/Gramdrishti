@@ -507,29 +507,55 @@ class OllamaProvider(AIProvider):
                 output_type = outlines.json_schema(schema)
                 self._schema_cache[schema_key] = output_type
         constrained_prompt = (
-            f"{prompt}\n\nReturn exactly one JSON object for task {task}. "
+            f"{prompt}\n\nReturn exactly one compact JSON object for task {task}. "
             f"Use only these citation source IDs: {json.dumps(sorted(source_ids))}. "
-            "Do not add keys, markdown, or commentary."
+            "Keep each string concise (under 25 words) and omit redundant whitespace. Do not add keys, markdown, or commentary."
         )
+        last_exc: Exception | None = None
+        payload: dict[str, Any] | None = None
+        repair_attempts = 0
         try:
             with self._constrained_semaphore:
                 raw = self._constrained_generator(
                     constrained_prompt,
                     output_type,
-                    options={"temperature": 0.1},
+                    options={"temperature": 0.05, "repeat_penalty": 1.15, "num_predict": 1600},
                 )
-            payload = json.loads(str(raw))
+            candidate_payload = json.loads(str(raw))
+            if not validate_payload(candidate_payload, schema):
+                payload = candidate_payload
         except ProviderError:
             raise
         except Exception as exc:
-            raise ProviderError("LLM_CONSTRAINED_GENERATION_FAILED", f"Constrained Ollama generation failed: {exc}", 502) from exc
+            last_exc = exc
+
+        if payload is None:
+            repair_attempts = 1
+            try:
+                body = self._post_json(
+                    "/api/generate",
+                    {
+                        "model": selected,
+                        "prompt": constrained_prompt,
+                        "stream": False,
+                        "format": schema,
+                        "options": {"temperature": 0.1, "repeat_penalty": 1.15, "num_predict": 1400},
+                    },
+                )
+                payload = json.loads(str(body.get("response", "")))
+            except ProviderError:
+                raise
+            except Exception as exc:
+                last_exc = exc
+        if payload is None:
+            raise ProviderError("LLM_CONSTRAINED_GENERATION_FAILED", f"Constrained Ollama generation failed: {last_exc}", 502) from last_exc
         errors = validate_payload(payload, schema)
         if errors:
             raise ProviderError("LLM_INVALID_V03_OUTPUT", "; ".join(errors), 502)
         return {
             "payload": payload,
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
-            "repair_attempts": 0,
+            "repair_attempts": repair_attempts,
             "schema_cache_size": len(self._schema_cache),
             "gpu_memory": _gpu_memory_snapshot(),
         }

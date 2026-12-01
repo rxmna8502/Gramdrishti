@@ -293,7 +293,6 @@ export function QrScannerModal({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
-        fontFamily: 'Manrope, Poppins, system-ui, -apple-system, sans-serif',
       }}
     >
       <div

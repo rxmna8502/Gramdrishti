@@ -1544,22 +1544,20 @@ export function LiveDecisionTrace({
             onChange={(event) => onDomainChange(event.target.value)}
           >
             {[
-              { label: 'Agriculture', value: 'Agriculture' },
-              { label: 'Healthcare', value: 'Healthcare' },
-              { label: 'Energy', value: 'energy' },
-              { label: 'Education', value: 'Education' },
-              { label: 'Livelihoods', value: 'livelihood' },
-              { label: 'Water / sanitation', value: 'sanitation' },
+              { label: 'All policy domains', value: '' },
+              { label: 'Drinking Water & Sanitation', value: 'water_sanitation' },
+              { label: 'Rural Energy & Livelihood', value: 'rural_energy_livelihood' },
+              { label: 'Rural Healthcare', value: 'rural_healthcare' },
+              { label: 'Agriculture', value: 'agriculture' },
             ].map((option) => (
-              <option key={option.value} value={option.value}>
+              <option key={option.value || 'all'} value={option.value}>
                 {option.label}
               </option>
             ))}
           </select>
         </label>
         <p className="traceExample">
-          Example: Small farmers in our area are experiencing declining crop yields because soil
-          quality has deteriorated over several growing seasons.
+          Example: Overhead tank sluice valve failure and rising fluoride levels are disrupting drinking water across Ward 01 and Vemulawada Rural.
         </p>
         <div className="traceActionRow">
           <button
@@ -1579,7 +1577,7 @@ export function LiveDecisionTrace({
           ) : null}
           {authenticated && !canRun ? (
             <span className="mutedCopy">
-              Create a survey before running this existing workflow.
+              Your account role does not include analysis execution permissions.
             </span>
           ) : null}
         </div>

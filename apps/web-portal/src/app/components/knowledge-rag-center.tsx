@@ -298,7 +298,7 @@ Field linemen must balance single-phase household loads across all three feeder 
   });
 
   return (
-    <div style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+    <div style={{ display: 'grid', gap: 24 }}>
       {/* Top Banner and System Stats */}
       <div
         style={{
@@ -310,16 +310,11 @@ Field linemen must balance single-phase household loads across all three feeder 
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#f0fdf4', color: '#166534', padding: '3px 10px', borderRadius: 4, fontSize: 12, fontWeight: 600, marginBottom: 8 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }} />
-              <span>Sovereign Knowledge Pipeline · Active</span>
-            </div>
-            <h3 style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', margin: '0 0 6px 0' }}>
-              Institutional Knowledge Base & Multimodal RAG Engine
+            <h3 style={{ fontSize: 22, fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>
+              Knowledge Base & Document Search
             </h3>
             <p style={{ fontSize: 13, color: '#64748b', margin: 0, maxWidth: 760, lineHeight: 1.5 }}>
-              Authoritative document ingestion into Qdrant vector storage. Ground all civic root-cause analyses,
-              tenders, and policy decisions against verified government circulars with programmatic negative constraints.
+              Upload official guidelines, circulars, and surveys so AI triage and recommendations stay grounded in verified documents.
             </p>
           </div>
 
@@ -330,35 +325,31 @@ Field linemen must balance single-phase household loads across all three feeder 
               <span style={{ fontSize: 20, fontWeight: 700, color: '#0f172a' }}>{documents.length}</span>
             </div>
             <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, padding: '10px 16px', minWidth: 120 }}>
-              <span style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Vector Chunks</span>
-              <span style={{ fontSize: 20, fontWeight: 700, color: '#166534' }}>
+              <span style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Indexed Chunks</span>
+              <span style={{ fontSize: 20, fontWeight: 700, color: '#205f49' }}>
                 {documents.reduce((acc, d) => acc + (d.chunk_count || 1), 0)}
               </span>
-            </div>
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, padding: '10px 16px', minWidth: 130 }}>
-              <span style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Vector Space</span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>Qdrant · 96-dim</span>
             </div>
           </div>
         </div>
 
         {/* Tab Controls */}
-        <div style={{ display: 'flex', gap: 8, marginTop: 20, borderTop: '1px solid #f1f5f9', paddingTop: 16 }}>
+        <div style={{ display: 'flex', gap: 8, marginTop: 20, borderTop: '1px solid #f1f5f9', paddingTop: 16, flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setActiveTab('ingest')}
             style={{
               padding: '8px 18px',
               borderRadius: 6,
-              border: activeTab === 'ingest' ? '1px solid #1c3829' : '1px solid #e2ece4',
-              background: activeTab === 'ingest' ? '#1c3829' : '#ffffff',
+              border: activeTab === 'ingest' ? '1px solid #205f49' : '1px solid #e2ece4',
+              background: activeTab === 'ingest' ? '#205f49' : '#ffffff',
               color: activeTab === 'ingest' ? '#ffffff' : '#475569',
               fontWeight: 600,
               fontSize: 13,
               cursor: 'pointer',
             }}
           >
-            Upload & Ingest Document
+            Upload Document
           </button>
           <button
             type="button"
@@ -366,8 +357,8 @@ Field linemen must balance single-phase household loads across all three feeder 
             style={{
               padding: '8px 18px',
               borderRadius: 6,
-              border: activeTab === 'repository' ? '1px solid #1c3829' : '1px solid #e2ece4',
-              background: activeTab === 'repository' ? '#1c3829' : '#ffffff',
+              border: activeTab === 'repository' ? '1px solid #205f49' : '1px solid #e2ece4',
+              background: activeTab === 'repository' ? '#205f49' : '#ffffff',
               color: activeTab === 'repository' ? '#ffffff' : '#475569',
               fontWeight: 600,
               fontSize: 13,
@@ -382,15 +373,15 @@ Field linemen must balance single-phase household loads across all three feeder 
             style={{
               padding: '8px 18px',
               borderRadius: 6,
-              border: activeTab === 'query' ? '1px solid #1c3829' : '1px solid #e2ece4',
-              background: activeTab === 'query' ? '#1c3829' : '#ffffff',
+              border: activeTab === 'query' ? '1px solid #205f49' : '1px solid #e2ece4',
+              background: activeTab === 'query' ? '#205f49' : '#ffffff',
               color: activeTab === 'query' ? '#ffffff' : '#475569',
               fontWeight: 600,
               fontSize: 13,
               cursor: 'pointer',
             }}
           >
-            Differential RAG Console
+            Ask Knowledge Base
           </button>
         </div>
       </div>
@@ -665,7 +656,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                     fontSize: 13,
                     color: '#0f172a',
                     outline: 'none',
-                    fontFamily: 'monospace',
+                    fontFamily: 'var(--font-mono)',
                     boxSizing: 'border-box',
                   }}
                 />
@@ -679,7 +670,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                 disabled={isIngesting}
                 style={{
                   padding: '9px 24px',
-                  background: isIngesting ? '#94a3b8' : '#1c3829',
+                  background: isIngesting ? '#94a3b8' : '#205f49',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: 6,
@@ -688,7 +679,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                   cursor: isIngesting ? 'not-allowed' : 'pointer',
                 }}
               >
-                {isIngesting ? 'Chunking & Vectorizing in Qdrant...' : 'Ingest into Sovereign Knowledge Base'}
+                {isIngesting ? 'Indexing Document...' : 'Upload & Index Document'}
               </button>
             </div>
           </form>
@@ -800,7 +791,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                       <td style={{ padding: '10px 12px', fontWeight: 600, color: '#0f172a' }}>
                         {doc.title}
                       </td>
-                      <td style={{ padding: '10px 12px', color: '#64748b', fontFamily: 'monospace' }}>
+                      <td style={{ padding: '10px 12px', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
                         {doc.source}
                       </td>
                       <td style={{ padding: '10px 12px' }}>
@@ -824,7 +815,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                       <td style={{ padding: '10px 12px', fontWeight: 600, color: '#0f172a' }}>
                         {doc.chunk_count || 1}
                       </td>
-                      <td style={{ padding: '10px 12px', color: '#94a3b8', fontFamily: 'monospace', fontSize: 11 }}>
+                      <td style={{ padding: '10px 12px', color: '#94a3b8', fontFamily: 'var(--font-mono)', fontSize: 11 }}>
                         {doc.checksum ? doc.checksum.slice(0, 14) + '...' : 'Recorded'}
                       </td>
                     </tr>
@@ -848,11 +839,10 @@ Field linemen must balance single-phase household loads across all three feeder 
         >
           <div style={{ marginBottom: 18 }}>
             <h4 style={{ fontSize: 16, fontWeight: 600, color: '#0f172a', margin: '0 0 4px 0' }}>
-              Interactive Differential RAG Query Console
+              Search & Ask Questions
             </h4>
             <p style={{ fontSize: 12, color: '#64748b', margin: 0 }}>
-              Query the indexed institutional repository. Answers are generated by the sovereign Qwen LLM
-              strictly from retrieved evidence and verified against mandatory negative constraints.
+              Ask questions across your indexed documents. Answers are grounded in matching excerpts with citations.
             </p>
           </div>
 
@@ -862,7 +852,7 @@ Field linemen must balance single-phase household loads across all three feeder 
             {[
               'What is the recommended recharge strategy for Deccan basalt unconfined aquifers?',
               'What are the mandatory prohibitions for borehole drilling in unconfined basalt?',
-              'How can MGNREGA funds be converged for check-dam desilting in Pipri?',
+              'How can MGNREGA funds be converged for check-dam desilting in Vemulawada Rural?',
             ].map((q, idx) => (
               <button
                 key={idx}
@@ -983,7 +973,7 @@ Field linemen must balance single-phase household loads across all three feeder 
                             Match Score: {Math.round(c.score * 100)}%
                           </span>
                         </div>
-                        <p style={{ fontSize: 12, color: '#475569', margin: 0, lineHeight: 1.4, fontFamily: 'monospace' }}>
+                        <p style={{ fontSize: 12, color: '#475569', margin: 0, lineHeight: 1.4, fontFamily: 'var(--font-mono)' }}>
                           "{c.excerpt}"
                         </p>
                       </div>

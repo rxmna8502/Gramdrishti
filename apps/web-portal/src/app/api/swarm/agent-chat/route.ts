@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_AI_INFERENCE_URL ||
       'http://ai-inference-service:8101';
 
-    const prompt = `You are roleplaying as ${agentName}, a ${role} in Pipri Gram Panchayat.
+    const prompt = `You are roleplaying as ${agentName}, a ${role} in Konaraopet Gram Panchayat (Rajanna Sircilla, Telangana).
 Demographics: ${demographics}
 Your Core Stance: ${stance}
 Personality traits: ${personality.join(', ')}

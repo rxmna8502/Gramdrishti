@@ -254,7 +254,7 @@ public class GrievanceManagementService {
 
         String coordinates = (grievance.getLatitude() != null && grievance.getLongitude() != null)
                 ? String.format("%.5f N, %.5f E", grievance.getLatitude(), grievance.getLongitude())
-                : "18.52043 N, 73.85674 E";
+                : "18.46821 N, 78.86812 E";
 
         WorkOrderEntity workOrder = new WorkOrderEntity(
                 UUID.randomUUID(),

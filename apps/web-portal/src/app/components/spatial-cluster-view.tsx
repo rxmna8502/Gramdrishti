@@ -18,6 +18,8 @@ export interface LinkedComplaint {
 
 export interface IncidentCluster {
   id: string;
+  leadTicketId?: string;
+  affectedPopulation?: number;
   primaryTitle: string;
   category: string;
   ward: string;
@@ -38,16 +40,26 @@ export interface IncidentCluster {
 
 export function SpatialClusterView({
   onSelectCluster,
+  onWorkOrderIssued,
   canApproveWorkOrders = true,
+  approverName = 'Field Operations Officer',
 }: Readonly<{
   onSelectCluster?: (cluster: IncidentCluster) => void;
+  onWorkOrderIssued?: () => void;
   canApproveWorkOrders?: boolean;
+  approverName?: string;
 }>) {
   const { t } = useTranslation();
   const [clusters, setClusters] = useState<IncidentCluster[]>([]);
   const [selectedCluster, setSelectedCluster] = useState<IncidentCluster | null>(null);
   const [loading, setLoading] = useState(true);
   const [showTechnicalAudit, setShowTechnicalAudit] = useState(false);
+  const [issuingClusterId, setIssuingClusterId] = useState<string | null>(null);
+  const [workOrderNotice, setWorkOrderNotice] = useState<{
+    clusterId: string;
+    ok: boolean;
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -77,6 +89,8 @@ export function SpatialClusterView({
           
           return {
             id: `CLUST-${sectorName.slice(0, 3).toUpperCase()}-${lead.ticketId?.replace('GD-CIV-', '') || (index + 101)}`,
+            leadTicketId: lead.ticketId,
+            affectedPopulation: lead.affectedPopulation || groupItems.length * 60,
             primaryTitle: lead.infraTitle || `${sectorName} Maintenance Cluster`,
             category: sectorName,
             ward: `${lead.village || 'Gram Panchayat'} · ${lead.ward || 'Ward 01'}`,
@@ -108,14 +122,57 @@ export function SpatialClusterView({
           setSelectedCluster(generated[0] || null);
           setLoading(false);
         }
-      } catch (err) {
+      } catch {
         if (isMounted) setLoading(false);
       }
     }
 
-    loadRealClusters();
+    void loadRealClusters();
     return () => { isMounted = false; };
   }, []);
+
+  async function issueClusterWorkOrder(cluster: IncidentCluster) {
+    if (!cluster.leadTicketId) {
+      setWorkOrderNotice({
+        clusterId: cluster.id,
+        ok: false,
+        text: 'No persisted ticket is linked to this cluster yet.',
+      });
+      return;
+    }
+    setIssuingClusterId(cluster.id);
+    setWorkOrderNotice(null);
+    try {
+      const res = await fetch('/api/work-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId: cluster.leadTicketId,
+          approvedBy: approverName,
+          slaHours: 24,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || 'Could not issue work order.');
+      }
+      const orderId = json?.data?.orderId ?? 'Issued';
+      setWorkOrderNotice({
+        clusterId: cluster.id,
+        ok: true,
+        text: `Work order ${orderId} created for ticket ${cluster.leadTicketId}.`,
+      });
+      onWorkOrderIssued?.();
+    } catch (err) {
+      setWorkOrderNotice({
+        clusterId: cluster.id,
+        ok: false,
+        text: err instanceof Error ? err.message : 'Could not issue work order.',
+      });
+    } finally {
+      setIssuingClusterId(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -134,12 +191,12 @@ export function SpatialClusterView({
   }
 
   return (
-    <div style={{ display: 'grid', gap: 20, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+    <div style={{ display: 'grid', gap: 20 }}>
       {/* Header */}
       <div style={{ borderBottom: '1px solid #e2ece4', paddingBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-          <h3 style={{ fontSize: 20, fontWeight: 600, color: '#0f172a', margin: 0 }}>
-            {t('common.village_issue_radar', undefined, 'Village Issue Radar & Cluster Intelligence')}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
+          <h3 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', margin: 0 }}>
+            {t('common.village_issue_radar', undefined, 'Local Issue Clusters')}
           </h3>
           <span
             style={{
@@ -148,12 +205,12 @@ export function SpatialClusterView({
               color: '#475569',
               padding: '3px 10px',
               borderRadius: 4,
-              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: 11,
               fontWeight: 600,
             }}
           >
-            RADAR: 50m – 250m
+            50m – 250m Cluster Radius
           </span>
         </div>
         <p style={{ fontSize: 13, color: '#64748b', margin: 0, lineHeight: 1.5 }}>
@@ -205,7 +262,7 @@ export function SpatialClusterView({
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, fontFamily: 'ui-monospace, monospace', color: '#64748b' }}>{clust.id}</span>
+                  <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: '#64748b' }}>{clust.id}</span>
                   <span
                     style={{
                       fontSize: 10,
@@ -315,7 +372,7 @@ export function SpatialClusterView({
                   border: '1px solid #bbf7d0',
                   padding: '2px 8px',
                   borderRadius: 4,
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: 11,
                   fontWeight: 600,
                 }}
@@ -345,7 +402,7 @@ export function SpatialClusterView({
               <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.03em' }}>
                 Recommended Scheme & Budget
               </span>
-              <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, color: '#64748b' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#64748b' }}>
                 {selectedCluster.policyAction.budgetCode}
               </span>
             </div>
@@ -356,23 +413,44 @@ export function SpatialClusterView({
               {selectedCluster.policyAction.recommendation}
             </p>
             {canApproveWorkOrders ? (
-              <button
-                type="button"
-                onClick={() => alert(`Work order for ${selectedCluster.id} approved and queued for Gram Panchayat execution.`)}
-                style={{
-                  minHeight: 'auto',
-                  padding: '7px 14px',
-                  background: '#1c3829',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: 5,
-                  fontSize: 12,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                Approve Field Work Order
-              </button>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <button
+                  type="button"
+                  disabled={issuingClusterId === selectedCluster.id}
+                  onClick={() => void issueClusterWorkOrder(selectedCluster)}
+                  style={{
+                    minHeight: 'auto',
+                    padding: '8px 14px',
+                    background: issuingClusterId === selectedCluster.id ? '#94a3b8' : '#205f49',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 5,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: issuingClusterId === selectedCluster.id ? 'wait' : 'pointer',
+                    width: 'fit-content',
+                  }}
+                >
+                  {issuingClusterId === selectedCluster.id
+                    ? 'Issuing Work Order...'
+                    : 'Approve Field Work Order'}
+                </button>
+                {workOrderNotice && workOrderNotice.clusterId === selectedCluster.id ? (
+                  <div
+                    role="status"
+                    style={{
+                      fontSize: 12,
+                      padding: '6px 10px',
+                      borderRadius: 4,
+                      background: workOrderNotice.ok ? '#f0fdf4' : '#fef2f2',
+                      border: `1px solid ${workOrderNotice.ok ? '#bbf7d0' : '#fecaca'}`,
+                      color: workOrderNotice.ok ? '#166534' : '#991b1b',
+                    }}
+                  >
+                    {workOrderNotice.text}
+                  </div>
+                ) : null}
+              </div>
             ) : (
               <span style={{ fontSize: 11, color: '#64748b', fontStyle: 'italic', display: 'inline-block' }}>
                 Work order authorization requires Executive or Analyst review privileges.
@@ -380,7 +458,7 @@ export function SpatialClusterView({
             )}
           </div>
 
-          {/* Technical Audit Details */}
+          {/* Cluster Details */}
           <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 10 }}>
             <button
               type="button"
@@ -392,11 +470,11 @@ export function SpatialClusterView({
                 cursor: 'pointer',
                 fontSize: 11,
                 color: '#64748b',
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 padding: 0,
               }}
             >
-              {showTechnicalAudit ? '[-] Hide Technical Audit Trace' : '[+] Show Technical Audit Trace'}
+              {showTechnicalAudit ? '[-] Hide Cluster Summary' : '[+] Show Cluster Summary'}
             </button>
             {showTechnicalAudit && (
               <div
@@ -406,16 +484,16 @@ export function SpatialClusterView({
                   background: '#f8fafc',
                   border: '1px solid #e2e8f0',
                   borderRadius: 6,
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: 11,
                   color: '#64748b',
                   lineHeight: 1.6,
                 }}
               >
-                <div>Model: gramdrishti-sovereign:0.5b (local edge)</div>
-                <div>RAG Citations: JJM-GW-MANUAL-2024 (Sec 4.2), CGWB-DECCAN-AQUIFER-V3</div>
-                <div>Spatial Metric: Haversine distance, 50m–250m walking cluster threshold</div>
-                <div>Governance ID: GOV-AUDIT-2026-98124</div>
+                <div>Lead Ticket: {selectedCluster.leadTicketId || selectedCluster.id}</div>
+                <div>Sector: {selectedCluster.category} ({selectedCluster.linkedComplaints.length} linked report(s))</div>
+                <div>Estimated Affected Residents: {selectedCluster.affectedPopulation ?? 'Pending survey'}</div>
+                <div>Jurisdiction: {selectedCluster.ward}</div>
               </div>
             )}
           </div>

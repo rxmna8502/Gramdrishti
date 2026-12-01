@@ -173,7 +173,6 @@ export function GovernmentWorkOrderModal({
           style={{
             padding: '2.5rem',
             overflowY: 'auto',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
             lineHeight: 1.5,
           }}
         >
@@ -289,7 +288,7 @@ export function GovernmentWorkOrderModal({
             >
               <div>
                 <strong style={{ color: '#475569' }}>Asset Tag:</strong>{' '}
-                <span style={{ fontFamily: 'monospace', fontWeight: 700 }}>{workOrder.assetTag}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{workOrder.assetTag}</span>
               </div>
               <div>
                 <strong style={{ color: '#475569' }}>Infrastructure Name:</strong> {workOrder.infraTitle}
@@ -302,7 +301,7 @@ export function GovernmentWorkOrderModal({
               </div>
               <div>
                 <strong style={{ color: '#475569' }}>GPS Coordinates:</strong>{' '}
-                <span style={{ fontFamily: 'monospace' }}>{workOrder.coordinates}</span>
+                <span style={{ fontFamily: 'var(--font-mono)' }}>{workOrder.coordinates}</span>
               </div>
               <div>
                 <strong style={{ color: '#475569' }}>Citizen Complainant:</strong> {workOrder.complainantName} (
@@ -377,7 +376,7 @@ export function GovernmentWorkOrderModal({
                   <tr key={index} style={{ borderBottom: '1px solid #E2E8F0' }}>
                     <td style={{ padding: '0.6rem 0.8rem', fontWeight: 600, color: '#64748B' }}>0{index + 1}</td>
                     <td style={{ padding: '0.6rem 0.8rem', color: '#1E293B' }}>{row.item}</td>
-                    <td style={{ padding: '0.6rem 0.8rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 600 }}>
+                    <td style={{ padding: '0.6rem 0.8rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
                       &#8377; {row.cost.toLocaleString('en-IN')}
                     </td>
                   </tr>
@@ -390,7 +389,7 @@ export function GovernmentWorkOrderModal({
                     style={{
                       padding: '0.75rem 0.8rem',
                       textAlign: 'right',
-                      fontFamily: 'monospace',
+                      fontFamily: 'var(--font-mono)',
                       fontWeight: 800,
                       fontSize: '1rem',
                       color: '#78350F',
@@ -429,7 +428,7 @@ export function GovernmentWorkOrderModal({
               <p
                 style={{
                   fontSize: '0.7rem',
-                  fontFamily: 'monospace',
+                  fontFamily: 'var(--font-mono)',
                   color: '#64748B',
                   margin: '0.75rem 0 0 0',
                   wordBreak: 'break-all',

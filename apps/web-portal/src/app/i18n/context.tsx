@@ -247,6 +247,10 @@ export function LanguageProvider({
       }
     }
 
+    if (!isVernacular) {
+      return;
+    }
+
     walk(document.body);
 
     let frameId: number | null = null;

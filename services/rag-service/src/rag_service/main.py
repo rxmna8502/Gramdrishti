@@ -728,13 +728,32 @@ def _retrieve(request: KnowledgeSearchRequest) -> tuple[list[Citation], str]:
     return citations[: request.top_k], "hybrid_vector_keyword_metadata"
 
 
+DOMAIN_FILTER_ALIASES: dict[str, set[str]] = {
+    "water": {"water", "water_sanitation", "sanitation"},
+    "water_sanitation": {"water", "water_sanitation", "sanitation"},
+    "sanitation": {"sanitation", "water_sanitation"},
+    "healthcare": {"healthcare", "rural_healthcare", "health"},
+    "rural_healthcare": {"healthcare", "rural_healthcare", "health"},
+    "health": {"health", "healthcare", "rural_healthcare"},
+    "energy": {"energy", "rural_energy_livelihood", "livelihood"},
+    "rural_energy_livelihood": {"energy", "rural_energy_livelihood", "livelihood"},
+    "livelihood": {"livelihood", "energy", "rural_energy_livelihood"},
+}
+
+
 def _matches_filters(chunk: KnowledgeChunk, filters: SearchFilters) -> bool:
     if filters.allowed_source_ids and chunk.source not in set(filters.allowed_source_ids):
         return False
     if filters.governed_only and _is_development_source(chunk.source):
         return False
+    if filters.domain:
+        wanted_domain = str(filters.domain).strip().lower()
+        chunk_domain = str(chunk.domain).strip().lower()
+        if wanted_domain not in {"", "other", "all"}:
+            accepted = DOMAIN_FILTER_ALIASES.get(wanted_domain, {wanted_domain})
+            if chunk_domain not in accepted:
+                return False
     checks = {
-        "domain": chunk.domain,
         "language": chunk.language,
         "source": chunk.source,
         "document_type": chunk.document_type,

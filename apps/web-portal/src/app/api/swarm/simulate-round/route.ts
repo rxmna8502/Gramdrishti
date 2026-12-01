@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     // Formulate a structured prompt asking for a reaction from 2 village personas
     const prompt = `Task: Rural Village Deliberation Swarm Simulation.
-Village: Pipri Gram Panchayat (Maharashtra).
+Village: Konaraopet Gram Panchayat (Rajanna Sircilla, Telangana).
 Round: ${round}.
 Latest Policy Intervention / Event: "${latestVariable}".
 Prior Village Context: Deep groundwater depletion in Deccan basalt aquifer, pump cavitation, community deliberation between temporary pump repairs vs ₹3.8L MGNREGA percolation check-dam.

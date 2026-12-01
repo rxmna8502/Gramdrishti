@@ -57,7 +57,7 @@ const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
     assetId: 'BW-704',
     category: 'water',
     categoryLabel: 'Drinking Water & Sanitation',
-    village: 'Pipri Gram Panchayat, Ward 03',
+    village: 'Konaraopet Gram Panchayat, Ward 03',
     district: 'Rajanna Sircilla',
     complainantName: 'Ramana',
     complainantPhone: '9182586145',
@@ -79,14 +79,14 @@ const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
       etaHours: 3,
     },
     workOrder: {
-      orderId: 'GP-PIP-2026-089',
+      orderId: 'GP-KNP-2026-089',
       budget: 14200,
       approvedBy: 'K. Venkateshwar Rao (Panchayat Secretary)',
       approvedAt: '04 Nov 2026, 11:15 IST',
     },
     coordinates: {
-      lat: 18.52043,
-      lng: 73.85674,
+      lat: 18.4865,
+      lng: 78.7652,
     },
   },
   'GD-CIV-58291': {
@@ -240,8 +240,8 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
               approvedAt: 'Today',
             } : undefined,
             coordinates: {
-              lat: Number(d.latitude) || 18.52043,
-              lng: Number(d.longitude) || 73.85674,
+              lat: Number(d.latitude) || 18.4865,
+              lng: Number(d.longitude) || 78.7652,
             },
           };
           setActiveTicket(mapped);
@@ -274,7 +274,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
         assetId: 'BW-704',
         category: 'water',
         categoryLabel: 'Drinking Water & Sanitation',
-        village: 'Pipri Gram Panchayat, Ward 03',
+        village: 'Konaraopet Gram Panchayat, Ward 03',
         district: 'Rajanna Sircilla',
         complainantName: 'Ramana',
         complainantPhone: '9182586145',
@@ -296,14 +296,14 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
           etaHours: 3,
         },
         workOrder: {
-          orderId: `GP-PIP-2026-${clean.slice(-3)}`,
+          orderId: `GP-KNP-2026-${clean.slice(-3)}`,
           budget: 14200,
           approvedBy: 'Panchayat Secretary (Auto-Validated)',
           approvedAt: 'Today',
         },
         coordinates: {
-          lat: 18.52043,
-          lng: 73.85674,
+          lat: 18.4865,
+          lng: 78.7652,
         },
       };
       setActiveTicket(dynamicTicket);
@@ -408,7 +408,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
               borderRadius: 8,
               border: '1px solid #cbd5e1',
               fontSize: 14,
-              fontFamily: 'ui-monospace, monospace',
+              fontFamily: 'var(--font-mono)',
               color: '#0f172a',
             }}
           />
@@ -447,7 +447,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
                 borderRadius: 4,
                 padding: '3px 8px',
                 fontSize: 11,
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -497,7 +497,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
                       fontWeight: 800,
                       padding: '3px 8px',
                       borderRadius: 4,
-                      fontFamily: 'ui-monospace, monospace',
+                      fontFamily: 'var(--font-mono)',
                     }}
                   >
                     {activeTicket.ticketId}
@@ -654,7 +654,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
                 <strong style={{ fontSize: 13, color: '#166534' }}>
                   Stage 1: Grievance Lodged & Citizen SMS Dispatched
                 </strong>
-                <span style={{ fontSize: 11, color: '#64748b', fontFamily: 'ui-monospace, monospace' }}>
+                <span style={{ fontSize: 11, color: '#64748b', fontFamily: 'var(--font-mono)' }}>
                   {activeTicket.lodgedAt}
                 </span>
               </div>
@@ -669,7 +669,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
                   padding: '8px 12px',
                   fontSize: 12,
                   color: '#15803d',
-                  fontFamily: 'ui-monospace, monospace',
+                  fontFamily: 'var(--font-mono)',
                 }}
               >
                 SMS Delivery Confirmed to +91 {activeTicket.complainantPhone} (Sender: VK-GRMDRS via Android Gateway)

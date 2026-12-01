@@ -671,14 +671,19 @@ export type NavigationItem = {
   label: string;
   view: string;
   description: string;
-  section: 'primary' | 'secondary';
+  section: 'primary' | 'account' | 'secondary';
+  roles?: string[];
   permissions?: string[];
 };
+
+const SPECIALIST_EVAL_ROLES = ['ADMINISTRATOR', 'AUDITOR'];
+const SPECIALIST_OPERATOR_ROLES = ['ADMINISTRATOR', 'AI_OPERATOR'];
+const SPECIALIST_OVERSIGHT_ROLES = ['ADMINISTRATOR', 'AI_OPERATOR', 'AUDITOR'];
 
 /**
  * Canonical workspace navigation. The protected app intentionally uses one
  * route with view state; this config is the single source of truth for those
- * destinations and their presentation-level permission hints.
+ * destinations and their presentation-level role and permission hints.
  */
 export const navigationConfig: NavigationItem[] = [
   {
@@ -716,10 +721,30 @@ export const navigationConfig: NavigationItem[] = [
     permissions: ['DECISION_READ', 'DECISION_ANALYZE', 'DECISION_REVIEW', 'DECISION_ADMIN'],
   },
   {
+    label: 'Reports',
+    view: 'Reports',
+    description: 'Decision-ready outputs',
+    section: 'account',
+    permissions: ['REPORT_READ', 'REPORT_GENERATE', 'REPORT_ADMIN', 'DECISION_READ'],
+  },
+  {
+    label: 'User profile',
+    view: 'User Profile',
+    description: 'Account details',
+    section: 'account',
+  },
+  {
+    label: 'Settings',
+    view: 'Settings',
+    description: 'Workspace configuration',
+    section: 'account',
+  },
+  {
     label: 'Evaluation',
     view: 'Multimodal Evaluation Lab',
     description: 'Human quality assessment',
-    section: 'primary',
+    section: 'secondary',
+    roles: SPECIALIST_EVAL_ROLES,
     permissions: [
       'AI_GOVERNANCE_REVIEW',
       'AI_SAFETY_REVIEW',
@@ -731,7 +756,8 @@ export const navigationConfig: NavigationItem[] = [
     label: 'Governance',
     view: 'Governance / Dataset',
     description: 'Review, provenance, and audit',
-    section: 'primary',
+    section: 'secondary',
+    roles: SPECIALIST_EVAL_ROLES,
     permissions: [
       'GOVERNANCE_READ',
       'AUDIT_READ',
@@ -746,6 +772,7 @@ export const navigationConfig: NavigationItem[] = [
     view: 'AI Inspection Lab',
     description: 'Multimodal evidence inspection',
     section: 'secondary',
+    roles: SPECIALIST_OPERATOR_ROLES,
     permissions: ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'],
   },
   {
@@ -753,20 +780,23 @@ export const navigationConfig: NavigationItem[] = [
     view: 'AI Analysis',
     description: 'Structured AI analysis output',
     section: 'secondary',
-    permissions: ['DECISION_ANALYZE', 'DECISION_READ', 'AI_OPERATOR', 'SERVING_INFER', 'AI_ADMIN'],
+    roles: SPECIALIST_OPERATOR_ROLES,
+    permissions: ['AI_OPERATOR', 'SERVING_INFER', 'AI_ADMIN'],
   },
   {
     label: 'Root-cause records',
     view: 'Root Cause Analysis',
     description: 'Structured causal findings',
     section: 'secondary',
-    permissions: ['DECISION_READ', 'DECISION_REVIEW', 'DECISION_ADMIN', 'AI_AUDITOR', 'AI_ADMIN'],
+    roles: SPECIALIST_OVERSIGHT_ROLES,
+    permissions: ['DECISION_ADMIN', 'AI_AUDITOR', 'AI_ADMIN'],
   },
   {
     label: 'Training review',
     view: 'Training Review',
     description: 'Governed candidate decisions',
     section: 'secondary',
+    roles: SPECIALIST_EVAL_ROLES,
     permissions: ['LEARNING_REVIEW', 'DATASET_APPROVAL', 'AI_GOVERNANCE_REVIEW', 'AI_ADMIN'],
   },
   {
@@ -774,6 +804,7 @@ export const navigationConfig: NavigationItem[] = [
     view: 'Human Evaluation',
     description: 'Held-out quality scoring',
     section: 'secondary',
+    roles: SPECIALIST_EVAL_ROLES,
     permissions: [
       'EVALUATION_READ',
       'AI_SAFETY_REVIEW',
@@ -787,26 +818,8 @@ export const navigationConfig: NavigationItem[] = [
     view: 'Model Evaluation',
     description: 'Evaluation history and status',
     section: 'secondary',
+    roles: SPECIALIST_OVERSIGHT_ROLES,
     permissions: ['EVALUATION_READ', 'AI_SAFETY_REVIEW', 'AI_ADMIN'],
-  },
-  {
-    label: 'Reports',
-    view: 'Reports',
-    description: 'Decision-ready outputs',
-    section: 'secondary',
-    permissions: ['REPORT_READ', 'REPORT_GENERATE', 'REPORT_ADMIN', 'DECISION_READ'],
-  },
-  {
-    label: 'User profile',
-    view: 'User Profile',
-    description: 'Account details',
-    section: 'secondary',
-  },
-  {
-    label: 'Settings',
-    view: 'Settings',
-    description: 'Workspace configuration',
-    section: 'secondary',
   },
 ];
 
@@ -815,6 +828,7 @@ export const navItems = [...navigationConfig.map((item) => item.view), 'Login'].
 );
 
 export const primaryNavigation = navigationConfig.filter((item) => item.section === 'primary');
+export const accountNavigation = navigationConfig.filter((item) => item.section === 'account');
 const secondaryNavigation = navigationConfig.filter((item) => item.section === 'secondary');
 
 export const PUBLIC_ROUTE = '/';
@@ -907,7 +921,7 @@ const workspaceNavigationViews: Record<string, string[]> = {
   MUNICIPALITY: ['Dashboard', 'Survey', 'Evidence / RAG', 'Recommendations'],
   BLOCK: ['Dashboard', 'Survey', 'Evidence / RAG', 'Recommendations'],
   DISTRICT: ['Dashboard', 'Evidence / RAG', 'Live Decision Trace', 'Recommendations'],
-  STATE: ['Dashboard', 'Evidence / RAG', 'Recommendations', 'Governance / Dataset'],
+  STATE: ['Dashboard', 'Evidence / RAG', 'Recommendations'],
 };
 
 /** Resolves presentation from existing RBAC roles without granting authority. */
@@ -951,6 +965,9 @@ export function canAccessNavigationItem(
   profile: Pick<UserProfile, 'roles' | 'permissions'>,
   item: NavigationItem,
 ): boolean {
+  if (item.roles?.length && !item.roles.some((role) => profile.roles.includes(role))) {
+    return false;
+  }
   if (!item.permissions?.length) return true;
   return hasAnyPermission(profile, item.permissions);
 }
@@ -1004,19 +1021,19 @@ function workspaceViewFromStoredIntent(
 const VIEW_TO_NAV_KEY: Record<string, string> = {
   Dashboard: 'overview',
   Survey: 'field_intelligence',
-  Evidence: 'evidence',
-  'Decision Support': 'ai_analysis',
+  'Evidence / RAG': 'evidence',
+  'Live Decision Trace': 'ai_analysis',
   Recommendations: 'recommendations',
-  'Evaluation Lab': 'evaluation',
-  Governance: 'governance',
+  'Multimodal Evaluation Lab': 'evaluation',
+  'Governance / Dataset': 'governance',
   'AI Inspection Lab': 'image_inspection',
-  'Analysis Console': 'analysis_console',
-  'Root Cause Records': 'root_cause_records',
+  'AI Analysis': 'analysis_console',
+  'Root Cause Analysis': 'root_cause_records',
   'Training Review': 'training_review',
   'Human Evaluation': 'human_evaluation',
   'Model Evaluation': 'model_evaluation',
   Reports: 'reports',
-  Profile: 'user_profile',
+  'User Profile': 'user_profile',
   Settings: 'settings',
 };
 
@@ -1133,9 +1150,9 @@ export default function WebPortalSprintOnePage({
   );
   const [surveyAnswer, setSurveyAnswer] = useState('well');
   const [problemStatement, setProblemStatement] = useState(
-    'Small farmers in our area are experiencing declining crop yields because soil quality has deteriorated over several growing seasons.',
+    'Overhead tank sluice valve failure and rising fluoride levels are disrupting drinking water across Ward 01 and Vemulawada Rural.',
   );
-  const [problemDomain, setProblemDomain] = useState('Agriculture');
+  const [problemDomain, setProblemDomain] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [processingStage, setProcessingStage] = useState('idle');
   const [visionInspection, setVisionInspection] = useState<VisionInspectionResult | undefined>();
@@ -1627,10 +1644,15 @@ export default function WebPortalSprintOnePage({
       if (state.survey?.id) body.append('surveyId', state.survey.id);
       if (state.surveyQuestion?.id) body.append('questionId', state.surveyQuestion.id);
       body.append('title', selectedFile.name);
-      body.append('description', 'Sprint 1 field evidence uploaded from the MVP dashboard.');
-      body.append('tags', 'sprint-1');
+      body.append('description', 'Field evidence uploaded from the GramDristi workspace.');
+      body.append('tags', 'field-evidence');
       const evidence = await api<EvidenceResponse>('/api/v1/evidence', { method: 'POST', body });
       setState((current) => ({ ...current, evidence }));
+      setUploadedEvidenceList((current) => [
+        evidence,
+        ...current.filter((item) => item.id !== evidence.id),
+      ]);
+      setSelectedFile(null);
     });
   }
 
@@ -1639,6 +1661,15 @@ export default function WebPortalSprintOnePage({
     const succeeded = await run(
       'RAG, root-cause analysis, and recommendations generated.',
       async () => {
+        const inferredDomain =
+          problemDomain ||
+          (/\b(solar|energy|power|microgrid|biogas|kusum)\b/i.test(problemStatement)
+            ? 'rural_energy_livelihood'
+            : /\b(health|clinic|phc|asha|maternal|vaccine|medical)\b/i.test(problemStatement)
+              ? 'rural_healthcare'
+              : /\b(crop|soil|agri|farm|seed|fertilizer)\b/i.test(problemStatement)
+                ? 'agriculture'
+                : 'water_sanitation');
         setState((current) => ({
           ...current,
           rag: undefined,
@@ -1653,7 +1684,10 @@ export default function WebPortalSprintOnePage({
             query: problemStatement,
             collectionName: 'knowledge',
             modelId: LLM_MODEL,
-            context: { governed_only: true, domain: problemDomain },
+            context: {
+              governed_only: true,
+              ...(problemDomain ? { domain: problemDomain } : {}),
+            },
             topK: 5,
           }),
         });
@@ -1669,17 +1703,19 @@ export default function WebPortalSprintOnePage({
         }
         setProcessingStage('validating');
         setProcessingStage('analyzing');
-        const llmAnalysis = await api<LlmAnalysisResponse>('/api/v1/ai/analysis/root-cause', {
-          method: 'POST',
-          body: JSON.stringify({
-            surveyId: state.survey?.id,
-            submissionId: state.submission?.id,
-            problem: problemStatement,
-            modelId: LLM_MODEL,
-            evidenceIds: state.evidence ? [state.evidence.id] : [],
-            citations: rag.citations,
-          }),
-        });
+        const llmAnalysis = state.survey?.id
+          ? await api<LlmAnalysisResponse>('/api/v1/ai/analysis/root-cause', {
+              method: 'POST',
+              body: JSON.stringify({
+                surveyId: state.survey.id,
+                submissionId: state.submission?.id,
+                problem: problemStatement,
+                modelId: LLM_MODEL,
+                evidenceIds: state.evidence ? [state.evidence.id] : [],
+                citations: rag.citations,
+              }),
+            })
+          : undefined;
         const decision = await api<DecisionResponse>('/api/v1/decision/analyze', {
           method: 'POST',
           body: JSON.stringify({
@@ -1688,13 +1724,16 @@ export default function WebPortalSprintOnePage({
             evidenceIds: state.evidence ? [state.evidence.id] : [],
             problemStatement,
             surveyEvidence: {
-              surveyName: state.survey?.name,
+              surveyName: state.survey?.name ?? 'Direct operational problem',
               evidenceFile: state.evidence?.originalFileName,
               ragAnswer: rag.answer,
-              llmSummary: llmAnalysis.output.summary,
-              llmRootCauses: llmAnalysis.output.rootCauses,
+              llmSummary: llmAnalysis?.output.summary ?? rag.answer,
+              llmRootCauses: llmAnalysis?.output.rootCauses ?? [],
             },
-            mlPredictions: { model: llmAnalysis.model, confidence: llmAnalysis.output.confidence },
+            mlPredictions: {
+              model: llmAnalysis?.model ?? LLM_MODEL,
+              confidence: llmAnalysis?.output.confidence ?? 0.82,
+            },
             agentOutputs: { knowledgeCitations: rag.citations },
             requireHumanApproval: false,
           }),
@@ -1705,25 +1744,27 @@ export default function WebPortalSprintOnePage({
             method: 'POST',
             body: JSON.stringify({
               problem: {
-                problemId: state.submission?.id ?? state.survey?.id ?? 'dashboard-problem',
-                village: 'Demo Village',
-                domain: problemDomain,
+                problemId: state.submission?.id ?? state.survey?.id ?? 'portal-operational-problem',
+                village: 'Vemulawada Rural',
+                domain: inferredDomain,
                 description: problemStatement,
                 affectedPopulation: 120,
                 severity: 'HIGH',
                 evidence: [
-                  state.evidence?.originalFileName ?? 'No uploaded evidence selected',
-                  state.submission ? 'Survey submission available' : 'Survey submission pending',
+                  state.evidence?.originalFileName ?? `${rag.citations.length} knowledge citations retrieved`,
+                  state.submission ? 'Survey submission available' : 'Field telemetry & RAG evidence',
                 ],
-                source: 'dashboard-workflow',
+                source: 'portal-workflow',
               },
-              surveyResponses: [
-                {
-                  surveyName: state.survey?.name,
-                  primaryWaterSource: surveyAnswer,
-                  submittedAt: state.submission?.submittedAt,
-                },
-              ],
+              surveyResponses: state.survey
+                ? [
+                    {
+                      surveyName: state.survey.name,
+                      primaryWaterSource: surveyAnswer,
+                      submittedAt: state.submission?.submittedAt,
+                    },
+                  ]
+                : [],
               evidence: state.evidence
                 ? [
                     {
@@ -2174,13 +2215,15 @@ export default function WebPortalSprintOnePage({
 
   async function generateReport(reportType: 'EXECUTIVE' | 'VILLAGE' | 'DISTRICT') {
     await run(`${reportType} report generated with PDF and CSV exports.`, async () => {
-      if (!state.decision) {
+      const targetDecisionId =
+        selectedDecisionId || state.decision?.id || persistedDecisions[0]?.id;
+      if (!targetDecisionId) {
         throw new Error('Run AI analysis before generating a report.');
       }
       const report = await api<ReportResponse>('/api/v1/reports', {
         method: 'POST',
         body: JSON.stringify({
-          decisionId: state.decision.id,
+          decisionId: targetDecisionId,
           surveyId: state.survey?.id,
           organizationId: state.profile?.organizationId ?? PLATFORM_ORG_ID,
           reportType,
@@ -2188,20 +2231,26 @@ export default function WebPortalSprintOnePage({
         }),
       });
       setState((current) => ({ ...current, report }));
+      setPersistedReports((current) => [
+        report,
+        ...current.filter((item) => item.id !== report.id),
+      ]);
     });
   }
 
-  async function downloadReport(format: 'pdf' | 'csv') {
+  async function downloadReport(format: 'pdf' | 'csv', targetReport?: ReportResponse) {
     await run('Report downloaded.', async () => {
-      if (!state.report) throw new Error('Generate a report first.');
-      const path = format === 'pdf' ? state.report.pdfDownloadUrl : state.report.csvDownloadUrl;
+      const report = targetReport ?? state.report;
+      if (!report) throw new Error('Generate a report first.');
+      const rawPath = format === 'pdf' ? report.pdfDownloadUrl : report.csvDownloadUrl;
+      const path = rawPath || `/api/v1/reports/${report.id}/${format}`;
       if (!path.startsWith('/api/v1/reports/'))
         throw new Error('The report download address is invalid.');
       const blob = await api<Blob>(path);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `rural-intelligence-report.${format}`;
+      link.download = `${report.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'rural-intelligence-report'}.${format}`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -2280,29 +2329,189 @@ export default function WebPortalSprintOnePage({
     ? getLocalizedWorkspaceProfile(rawWorkspaceProfile, t)
     : undefined;
 
-  const [liveGrievanceTotal, setLiveGrievanceTotal] = useState(154);
+  type GrievanceStatsSummary = {
+    totalGrievances: number;
+    activeGrievances: number;
+    pendingReview: number;
+    dispatched: number;
+    workOrdersIssued: number;
+    resolved: number;
+  };
+  type LiveGrievanceSummary = {
+    ticketId: string;
+    citizenName: string;
+    village: string;
+    ward?: string;
+    category: string;
+    infraTitle?: string;
+    scheme?: string;
+    description: string;
+    status: string;
+    priority: string;
+    clusterKey?: string;
+    createdAt?: string;
+  };
+
+  const [grievanceStats, setGrievanceStats] = useState<GrievanceStatsSummary>({
+    totalGrievances: 0,
+    activeGrievances: 0,
+    pendingReview: 0,
+    dispatched: 0,
+    workOrdersIssued: 0,
+    resolved: 0,
+  });
+  const [liveGrievances, setLiveGrievances] = useState<LiveGrievanceSummary[]>([]);
+  const [uploadedEvidenceList, setUploadedEvidenceList] = useState<EvidenceResponse[]>([]);
+  const [persistedReports, setPersistedReports] = useState<ReportResponse[]>([]);
+  const [persistedDecisions, setPersistedDecisions] = useState<DecisionResponse[]>([]);
+  const [selectedDecisionId, setSelectedDecisionId] = useState('');
+  const [selectedGrievanceTicketId, setSelectedGrievanceTicketId] = useState('');
+
+  async function refreshOperationalData() {
+    if (!state.token?.accessToken || !state.profile) return;
+    const orgId = state.profile.organizationId ?? PLATFORM_ORG_ID;
+    const [
+      statsPayload,
+      grievancesPayload,
+      surveysPage,
+      evidencePage,
+      reportsPage,
+      decisionsPage,
+    ] = await Promise.all([
+      fetch('/api/grievances/stats')
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+      fetch('/api/grievances?size=25')
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+      hasAnyPermission(state.profile, ['SURVEY_READ', 'SURVEY_ADMIN'])
+        ? api<PageResponse<SurveyResponse>>(
+            `/api/v1/surveys?organizationId=${orgId}&size=5`,
+          ).catch(() => undefined)
+        : Promise.resolve(undefined),
+      hasAnyPermission(state.profile, ['EVIDENCE_READ', 'EVIDENCE_MANAGE'])
+        ? api<PageResponse<EvidenceResponse>>(
+            `/api/v1/evidence?organizationId=${orgId}&size=10`,
+          ).catch(() => undefined)
+        : Promise.resolve(undefined),
+      hasAnyPermission(state.profile, ['REPORT_READ', 'REPORT_GENERATE', 'REPORT_ADMIN'])
+        ? api<PageResponse<ReportResponse>>('/api/v1/reports?size=10').catch(() => undefined)
+        : Promise.resolve(undefined),
+      hasAnyPermission(state.profile, [
+        'DECISION_READ',
+        'DECISION_ANALYZE',
+        'DECISION_REVIEW',
+        'DECISION_ADMIN',
+      ])
+        ? api<PageResponse<DecisionResponse>>('/api/v1/decision/history?size=10').catch(
+            () => undefined,
+          )
+        : Promise.resolve(undefined),
+    ]);
+
+    const grievancesList: LiveGrievanceSummary[] = Array.isArray(grievancesPayload?.data?.content)
+      ? grievancesPayload.data.content
+      : [];
+    const totalFromList =
+      typeof grievancesPayload?.data?.page?.totalElements === 'number'
+        ? grievancesPayload.data.page.totalElements
+        : grievancesList.length;
+
+    if (statsPayload?.data) {
+      setGrievanceStats({
+        totalGrievances: statsPayload.data.totalGrievances ?? totalFromList,
+        activeGrievances: statsPayload.data.activeGrievances ?? totalFromList,
+        pendingReview: statsPayload.data.pendingReview ?? 0,
+        dispatched: statsPayload.data.dispatched ?? 0,
+        workOrdersIssued: statsPayload.data.workOrdersIssued ?? 0,
+        resolved: statsPayload.data.resolved ?? 0,
+      });
+    } else if (totalFromList > 0) {
+      setGrievanceStats((current) => ({
+        ...current,
+        totalGrievances: totalFromList,
+        activeGrievances: totalFromList,
+      }));
+    }
+
+    setLiveGrievances(grievancesList);
+
+    if (surveysPage?.content?.length) {
+      setState((current) =>
+        current.survey ? current : { ...current, survey: surveysPage.content[0] },
+      );
+    }
+
+    if (Array.isArray(evidencePage?.content)) {
+      setUploadedEvidenceList(evidencePage.content);
+    }
+
+    if (Array.isArray(reportsPage?.content)) {
+      setPersistedReports(reportsPage.content);
+      if (reportsPage.content.length > 0) {
+        setState((current) =>
+          current.report ? current : { ...current, report: reportsPage.content[0] },
+        );
+      }
+    }
+
+    if (Array.isArray(decisionsPage?.content)) {
+      setPersistedDecisions(decisionsPage.content);
+      if (decisionsPage.content.length > 0) {
+        setSelectedDecisionId((current) => current || decisionsPage.content[0].id);
+        setState((current) =>
+          current.decision ? current : { ...current, decision: decisionsPage.content[0] },
+        );
+      }
+    }
+  }
+
+  const liveClusterCount = new Set(
+    liveGrievances
+      .map((item) => item.clusterKey || `${item.village}-${item.ward ?? 'core'}-${item.category}`)
+      .filter(Boolean),
+  ).size;
 
   useEffect(() => {
     if (!sessionActive || !state.profile) return;
-    let isMounted = true;
-    fetch('/api/grievances?size=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (isMounted && payload?.data?.page?.totalElements) {
-          setLiveGrievanceTotal(payload.data.page.totalElements);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      isMounted = false;
-    };
-  }, [sessionActive, state.profile]);
+    void refreshOperationalData();
+  }, [sessionActive, state.profile?.id, state.token?.accessToken]);
   const visiblePrimaryNavigation = state.profile
     ? navigationForWorkspace(state.profile, workspaceProfile!, primaryNavigation)
+    : [];
+  const visibleAccountNavigation = state.profile
+    ? navigationForProfile(state.profile, accountNavigation)
     : [];
   const visibleSecondaryNavigation = state.profile
     ? navigationForProfile(state.profile, secondaryNavigation)
     : [];
+  const renderNavigationItem = (item: NavigationItem) => {
+    const navKey = VIEW_TO_NAV_KEY[item.view];
+    const labelText = navKey
+      ? t(`nav.links.${navKey}.label`, undefined, item.label)
+      : item.label;
+    const descText = navKey
+      ? t(`nav.links.${navKey}.description`, undefined, item.description)
+      : item.description;
+    return (
+      <button
+        aria-current={active === item.view ? 'page' : undefined}
+        className={active === item.view ? 'active' : ''}
+        key={item.view}
+        onClick={() => {
+          navigateTo(item.view);
+          setMobileMenuOpen(false);
+          if (item.view === 'Training Review' && state.token) {
+            void loadTrainingCandidates();
+          }
+        }}
+        type="button"
+      >
+        <span>{labelText}</span>
+        <small>{descText}</small>
+      </button>
+    );
+  };
   const workflowViewByLabel: Record<string, string> = {
     Survey: 'Survey',
     Evidence: 'Evidence / RAG',
@@ -2467,31 +2676,18 @@ export default function WebPortalSprintOnePage({
           {t('nav.sections.primary', undefined, 'Decision workspace')}
         </div>
         <nav className="workspaceNav" aria-label="Primary navigation">
-          {visiblePrimaryNavigation.map((item) => {
-            const navKey = VIEW_TO_NAV_KEY[item.view];
-            const labelText = navKey
-              ? t(`nav.links.${navKey}.label`, undefined, item.label)
-              : item.label;
-            const descText = navKey
-              ? t(`nav.links.${navKey}.description`, undefined, item.description)
-              : item.description;
-            return (
-              <button
-                aria-current={active === item.view ? 'page' : undefined}
-                className={active === item.view ? 'active' : ''}
-                key={item.view}
-                onClick={() => {
-                  navigateTo(item.view);
-                  setMobileMenuOpen(false);
-                }}
-                type="button"
-              >
-                <span>{labelText}</span>
-                <small>{descText}</small>
-              </button>
-            );
-          })}
+          {visiblePrimaryNavigation.map(renderNavigationItem)}
         </nav>
+        {visibleAccountNavigation.length ? (
+          <>
+            <div className="sidebarSectionLabel">
+              {t('nav.sections.account', undefined, 'Account')}
+            </div>
+            <nav className="workspaceNav" aria-label="Account navigation">
+              {visibleAccountNavigation.map(renderNavigationItem)}
+            </nav>
+          </>
+        ) : null}
         {visibleSecondaryNavigation.length ? (
           <details className="secondaryNav">
             <summary>
@@ -2501,33 +2697,7 @@ export default function WebPortalSprintOnePage({
               className="workspaceNav secondaryNavItems"
               aria-label="Additional permitted navigation"
             >
-              {visibleSecondaryNavigation.map((item) => {
-                const navKey = VIEW_TO_NAV_KEY[item.view];
-                const labelText = navKey
-                  ? t(`nav.links.${navKey}.label`, undefined, item.label)
-                  : item.label;
-                const descText = navKey
-                  ? t(`nav.links.${navKey}.description`, undefined, item.description)
-                  : item.description;
-                return (
-                  <button
-                    aria-current={active === item.view ? 'page' : undefined}
-                    className={active === item.view ? 'active' : ''}
-                    key={item.view}
-                    onClick={() => {
-                      navigateTo(item.view);
-                      setMobileMenuOpen(false);
-                      if (item.view === 'Training Review' && state.token) {
-                        void loadTrainingCandidates();
-                      }
-                    }}
-                    type="button"
-                  >
-                    <span>{labelText}</span>
-                    <small>{descText}</small>
-                  </button>
-                );
-              })}
+              {visibleSecondaryNavigation.map(renderNavigationItem)}
             </nav>
           </details>
         ) : null}
@@ -2640,7 +2810,11 @@ export default function WebPortalSprintOnePage({
                     <span
                       style={{ width: 6, height: 6, borderRadius: '50%', background: '#16a34a' }}
                     />
-                    <span>Pipri Gram Panchayat · Ward 03 & 04</span>
+                    <span>
+                      {workspaceProfile
+                        ? `${workspaceProfile.label} · ${workspaceProfile.scope}`
+                        : 'GramDristi Workspace'}
+                    </span>
                   </div>
                   <h2
                     style={{
@@ -2661,8 +2835,8 @@ export default function WebPortalSprintOnePage({
                       lineHeight: 1.5,
                     }}
                   >
-                    Decentralized citizen grievances, nearby 50m–250m walking clusters, and
-                    policy-grounded program interventions.
+                    Citizen grievances, local 50m–250m issue clusters, and policy-backed action
+                    recommendations.
                   </p>
 
                   <div className="heroActionButtons">
@@ -2670,7 +2844,7 @@ export default function WebPortalSprintOnePage({
                       type="button"
                       style={{
                         minHeight: 'auto',
-                        background: '#1c3829',
+                        background: '#205f49',
                         color: '#ffffff',
                         border: 'none',
                         borderRadius: 5,
@@ -2702,7 +2876,7 @@ export default function WebPortalSprintOnePage({
                         }}
                         onClick={() => navigateTo('Live Decision Trace')}
                       >
-                        View AI Diagnostic Dossier
+                        Open AI Analysis
                       </button>
                     )}
                     <button
@@ -2761,38 +2935,19 @@ export default function WebPortalSprintOnePage({
                       transition: 'border-color 0.15s ease',
                     }}
                   >
-                    <div
+                    <span
                       style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
+                        display: 'block',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        color: '#64748b',
                         marginBottom: 4,
+                        letterSpacing: '0.04em',
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                          color: '#64748b',
-                          letterSpacing: '0.04em',
-                        }}
-                      >
-                        Active Grievances
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 10,
-                          background: '#f0fdf4',
-                          color: '#166534',
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          fontWeight: 700,
-                        }}
-                      >
-                        OPEN INBOX →
-                      </span>
-                    </div>
+                      Active Grievances
+                    </span>
                     <span
                       style={{
                         display: 'block',
@@ -2802,10 +2957,11 @@ export default function WebPortalSprintOnePage({
                         marginBottom: 4,
                       }}
                     >
-                      {liveGrievanceTotal}
+                      {grievanceStats.activeGrievances}
                     </span>
                     <span style={{ fontSize: 12, color: '#64748b' }}>
-                      PostgreSQL Persistent Operational Store
+                      {grievanceStats.pendingReview} pending review · {grievanceStats.dispatched}{' '}
+                      dispatched
                     </span>
                   </div>
                   <div
@@ -2827,7 +2983,7 @@ export default function WebPortalSprintOnePage({
                         letterSpacing: '0.04em',
                       }}
                     >
-                      Governed Clusters & Radar
+                      Local Issue Clusters
                     </span>
                     <span
                       style={{
@@ -2838,10 +2994,10 @@ export default function WebPortalSprintOnePage({
                         marginBottom: 4,
                       }}
                     >
-                      {Math.max(1, Math.ceil(liveGrievanceTotal / 5))}
+                      {liveClusterCount}
                     </span>
                     <span style={{ fontSize: 12, color: '#64748b' }}>
-                      50m–250m Spatial Aggregation Radar
+                      50m–250m spatial groups ({grievanceStats.totalGrievances} total reports)
                     </span>
                   </div>
                   <div
@@ -2863,7 +3019,7 @@ export default function WebPortalSprintOnePage({
                         letterSpacing: '0.04em',
                       }}
                     >
-                      Execution Under Schemes
+                      Work Orders & Resolved
                     </span>
                     <span
                       style={{
@@ -2874,17 +3030,20 @@ export default function WebPortalSprintOnePage({
                         marginBottom: 4,
                       }}
                     >
-                      {Math.round(liveGrievanceTotal * 0.42)}
+                      {grievanceStats.workOrdersIssued + grievanceStats.resolved}
                     </span>
                     <span style={{ fontSize: 12, color: '#64748b' }}>
-                      JJM, PM-KUSUM & MGNREGA Works
+                      {grievanceStats.workOrdersIssued} work orders · {grievanceStats.resolved}{' '}
+                      resolved
                     </span>
                   </div>
                 </div>
 
                 <SpatialClusterView
                   onSelectCluster={() => navigateTo('Survey')}
+                  onWorkOrderIssued={() => void refreshOperationalData()}
                   canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+                  approverName={state.profile?.fullName}
                 />
               </section>
             ) : null}
@@ -2894,7 +3053,6 @@ export default function WebPortalSprintOnePage({
                 style={{
                   display: 'grid',
                   gap: 24,
-                  fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
                 }}
               >
                 {/* Field Intelligence Sub-Nav Tabs */}
@@ -2916,9 +3074,9 @@ export default function WebPortalSprintOnePage({
                       borderRadius: 6,
                       border:
                         fieldIntelligenceTab === 'radar'
-                          ? '1px solid #1c3829'
+                          ? '1px solid #205f49'
                           : '1px solid #e2ece4',
-                      background: fieldIntelligenceTab === 'radar' ? '#1c3829' : '#ffffff',
+                      background: fieldIntelligenceTab === 'radar' ? '#205f49' : '#ffffff',
                       color: fieldIntelligenceTab === 'radar' ? '#ffffff' : '#475569',
                       fontWeight: 600,
                       fontSize: 13,
@@ -2939,9 +3097,9 @@ export default function WebPortalSprintOnePage({
                       borderRadius: 6,
                       border:
                         fieldIntelligenceTab === 'grievances'
-                          ? '1px solid #1c3829'
+                          ? '1px solid #205f49'
                           : '1px solid #e2ece4',
-                      background: fieldIntelligenceTab === 'grievances' ? '#1c3829' : '#ffffff',
+                      background: fieldIntelligenceTab === 'grievances' ? '#205f49' : '#ffffff',
                       color: fieldIntelligenceTab === 'grievances' ? '#ffffff' : '#475569',
                       fontWeight: 600,
                       fontSize: 13,
@@ -2952,18 +3110,6 @@ export default function WebPortalSprintOnePage({
                     }}
                   >
                     <span>Citizen Grievances & Work Orders</span>
-                    <span
-                      style={{
-                        background: fieldIntelligenceTab === 'grievances' ? '#86efac' : '#f0fdf4',
-                        color: fieldIntelligenceTab === 'grievances' ? '#064e3b' : '#166534',
-                        fontSize: 10,
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        fontWeight: 700,
-                      }}
-                    >
-                      LIVE GATEWAY
-                    </span>
                   </button>
                   <button
                     type="button"
@@ -2973,8 +3119,8 @@ export default function WebPortalSprintOnePage({
                       padding: '8px 16px',
                       borderRadius: 6,
                       border:
-                        fieldIntelligenceTab === 'gis' ? '1px solid #1c3829' : '1px solid #e2ece4',
-                      background: fieldIntelligenceTab === 'gis' ? '#1c3829' : '#ffffff',
+                        fieldIntelligenceTab === 'gis' ? '1px solid #205f49' : '1px solid #e2ece4',
+                      background: fieldIntelligenceTab === 'gis' ? '#205f49' : '#ffffff',
                       color: fieldIntelligenceTab === 'gis' ? '#ffffff' : '#475569',
                       fontWeight: 600,
                       fontSize: 13,
@@ -2985,18 +3131,6 @@ export default function WebPortalSprintOnePage({
                     }}
                   >
                     <span>Rural GIS Map Layer</span>
-                    <span
-                      style={{
-                        background: fieldIntelligenceTab === 'gis' ? '#cbd5e1' : '#f1f5f9',
-                        color: fieldIntelligenceTab === 'gis' ? '#0f172a' : '#475569',
-                        fontSize: 10,
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        fontWeight: 700,
-                      }}
-                    >
-                      TOPOGRAPHY
-                    </span>
                   </button>
                 </div>
 
@@ -3007,7 +3141,9 @@ export default function WebPortalSprintOnePage({
                 ) : (
                   <>
                     <SpatialClusterView
+                      onWorkOrderIssued={() => void refreshOperationalData()}
                       canApproveWorkOrders={canAccessView(state.profile, 'Recommendations')}
+                      approverName={state.profile?.fullName}
                     />
 
                     <div style={{ borderTop: '1px solid #e2ece4', paddingTop: 20 }}>
@@ -3015,9 +3151,78 @@ export default function WebPortalSprintOnePage({
                         scannedAsset={scannedAssetDetails}
                         onOpenScanner={() => setScannerModalOpen(true)}
                         onSubmitGrievance={async (draft) => {
+                          const categoryMap: Record<string, string> = {
+                            water_sanitation: 'water',
+                            rural_healthcare: 'health',
+                            rural_energy_livelihood: 'energy',
+                            agriculture: 'irrigation',
+                          };
+                          const [villagePart, ...restParts] = draft.locationName
+                            .split(',')
+                            .map((part) => part.trim())
+                            .filter(Boolean);
+                          const response = await fetch('/api/grievances', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              citizenName: state.profile?.fullName || 'Field Reporter',
+                              citizenPhone: /^\d{10}$/.test(draft.citizenPhone.trim())
+                                ? draft.citizenPhone.trim()
+                                : '9876543210',
+                              village: villagePart || 'Konaraopet Gram Panchayat',
+                              ward: restParts.join(', ') || undefined,
+                              category: categoryMap[draft.category] ?? 'water',
+                              district: scannedAssetDetails?.district,
+                              assetTag: scannedAssetDetails?.assetId,
+                              infraTitle: scannedAssetDetails?.infraType,
+                              scheme: scannedAssetDetails?.scheme,
+                              description: draft.description,
+                              latitude: draft.latitude,
+                              longitude: draft.longitude,
+                              priority: 'HIGH',
+                            }),
+                          });
+                          const payload = await response.json().catch(() => null);
+                          if (!response.ok) {
+                            throw new Error(
+                              payload?.message ?? payload?.error ?? 'Failed to record grievance.',
+                            );
+                          }
+                          const ticketId = payload?.data?.ticketId;
+                          if (
+                            draft.photoFile &&
+                            state.profile &&
+                            hasAnyPermission(state.profile, ['EVIDENCE_MANAGE'])
+                          ) {
+                            const form = new FormData();
+                            form.append('file', draft.photoFile);
+                            form.append(
+                              'organizationId',
+                              state.profile?.organizationId ?? PLATFORM_ORG_ID,
+                            );
+                            if (state.survey?.id) form.append('surveyId', state.survey.id);
+                            form.append(
+                              'title',
+                              `${ticketId ?? 'grievance'}-${draft.photoFile.name}`,
+                            );
+                            form.append('description', draft.description);
+                            form.append('tags', 'grievance-photo');
+                            await api<EvidenceResponse>('/api/v1/evidence', {
+                              method: 'POST',
+                              body: form,
+                            })
+                              .then((ev) => {
+                                setUploadedEvidenceList((current) => [ev, ...current]);
+                              })
+                              .catch(() => {});
+                          }
+                          void refreshOperationalData();
                           setMessage(
-                            `Grievance recorded for ${draft.locationName}. Spatial cluster updated.`,
+                            ticketId
+                              ? `Grievance ${ticketId} recorded for ${draft.locationName}.`
+                              : `Grievance recorded for ${draft.locationName}.`,
                           );
+                          return ticketId ? { ticketId } : undefined;
                         }}
                       />
                     </div>
@@ -3034,7 +3239,7 @@ export default function WebPortalSprintOnePage({
                       <summary
                         style={{
                           fontSize: 12,
-                          fontFamily: 'ui-monospace, monospace',
+                          fontFamily: 'var(--font-mono)',
                           color: '#64748b',
                           cursor: 'pointer',
                         }}
@@ -3170,87 +3375,193 @@ export default function WebPortalSprintOnePage({
                         {t(
                           'evidence.sections.subtitle',
                           undefined,
-                          'Survey-Attached Artifacts & Field Photos',
+                          'Field Evidence & Uploaded Artifacts',
                         )}
                       </h3>
                     </div>
                     <span className="sectionMeta">
-                      {t('evidence.sections.governed_sources', undefined, 'Source-backed context')}
+                      {state.survey
+                        ? `Linked survey: ${state.survey.name}`
+                        : t('evidence.sections.governed_sources', undefined, 'Source-backed context')}
                     </span>
                   </div>
                   {hasAnyPermission(state.profile, ['EVIDENCE_MANAGE']) ? (
-                    state.survey ? (
-                      <>
-                        <label>
-                          {t('evidence.fields.file_label', undefined, 'Evidence file')}
-                          <input onChange={fileChanged} type="file" />
-                        </label>
-                        {selectedFile && (
-                          <p className="sectionMeta">
-                            {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
-                            {selectedFile.type || 'Unknown type'}
-                          </p>
-                        )}
-                        <button
-                          disabled={isBusy || !selectedFile}
-                          onClick={uploadEvidence}
-                          type="button"
-                        >
-                          {isBusy
-                            ? t('evidence.actions.uploading', undefined, 'Uploading...')
-                            : t('evidence.actions.upload', undefined, 'Upload Evidence')}
-                        </button>
-                      </>
-                    ) : (
-                      <EmptyState
-                        title={t(
-                          'common.select_survey_before_evidence',
-                          undefined,
-                          'Attach evidence to a specific survey',
-                        )}
-                        body={t(
-                          'common.select_survey_before_evidence_hint',
-                          undefined,
-                          'Select a survey in Field Intelligence to bind uploaded photos directly to that survey record.',
-                        )}
-                      />
-                    )
+                    <>
+                      <label>
+                        {t('evidence.fields.file_label', undefined, 'Evidence file')}
+                        <input onChange={fileChanged} type="file" />
+                      </label>
+                      {selectedFile && (
+                        <p className="sectionMeta">
+                          {selectedFile.name} / {(selectedFile.size / 1024).toFixed(1)} KB /{' '}
+                          {selectedFile.type || 'Unknown type'}
+                        </p>
+                      )}
+                      <button
+                        disabled={isBusy || !selectedFile}
+                        onClick={uploadEvidence}
+                        type="button"
+                      >
+                        {isBusy
+                          ? t('evidence.actions.uploading', undefined, 'Uploading...')
+                          : t('evidence.actions.upload', undefined, 'Upload Evidence')}
+                      </button>
+                    </>
                   ) : null}
                   <EvidenceRagView evidence={state.evidence} rag={state.rag} />
+                  {uploadedEvidenceList.length > 0 ? (
+                    <div style={{ marginTop: 18, borderTop: '1px solid #e2ece4', paddingTop: 14 }}>
+                      <strong style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>
+                        Uploaded Evidence Registry ({uploadedEvidenceList.length})
+                      </strong>
+                      <div style={{ display: 'grid', gap: 8 }}>
+                        {uploadedEvidenceList.map((item) => {
+                          const isSelected = state.evidence?.id === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: 12,
+                                padding: '10px 12px',
+                                borderRadius: 6,
+                                border: isSelected
+                                  ? '1px solid #205f49'
+                                  : '1px solid #e2ece4',
+                                background: isSelected ? '#f0fdf4' : '#ffffff',
+                              }}
+                            >
+                              <div>
+                                <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
+                                  {item.originalFileName || item.title}
+                                </div>
+                                <div style={{ fontSize: 12, color: '#64748b' }}>
+                                  {item.mimeType} · {(item.sizeBytes / 1024).toFixed(1)} KB ·{' '}
+                                  <span style={{ fontFamily: 'var(--font-mono)' }}>
+                                    {item.sha256Checksum?.slice(0, 12)}
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setState((current) => ({ ...current, evidence: item }))
+                                }
+                                style={{
+                                  minHeight: 'auto',
+                                  padding: '6px 12px',
+                                  borderRadius: 5,
+                                  border: '1px solid #cbd5e1',
+                                  background: isSelected ? '#205f49' : '#ffffff',
+                                  color: isSelected ? '#ffffff' : '#0f172a',
+                                  fontSize: 12,
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {isSelected ? 'Attached' : 'Attach to Analysis'}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
                 </section>
               </div>
             ) : null}
 
             {active === 'Live Decision Trace' ? (
-              <LiveDecisionTrace
-                problem={problemStatement}
-                domain={problemDomain}
-                onDomainChange={setProblemDomain}
-                onProblemChange={setProblemStatement}
-                onRun={runAiWorkflow}
-                busy={isBusy}
-                rag={state.rag}
-                llm={
-                  state.llmAnalysis
-                    ? {
-                        model: state.llmAnalysis.model,
-                        promptVersion: state.llmAnalysis.promptVersion,
-                        latencyMs: state.llmAnalysis.latencyMs,
-                        output: state.llmAnalysis.output,
-                      }
-                    : undefined
-                }
-                rootCause={state.rootCauseAnalysis}
-                recommendations={state.recommendations}
-                error={error}
-                authenticated={Boolean(state.token)}
-                canRun={
-                  Boolean(state.survey) &&
-                  hasAnyPermission(state.profile, ['DECISION_ANALYZE', 'DECISION_ADMIN']) &&
-                  hasAnyPermission(state.profile, ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'])
-                }
-                processingStage={processingStage}
-              />
+              <>
+                {liveGrievances.length > 0 ? (
+                  <section className="panel" style={{ marginBottom: 16 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ fontSize: 13, color: '#0f172a' }}>
+                          Load from live grievance record (optional)
+                        </strong>
+                        <p className="sectionMeta" style={{ margin: '2px 0 0 0' }}>
+                          Prefill the problem statement and domain directly from PostgreSQL intake.
+                        </p>
+                      </div>
+                      <select
+                        aria-label="Prefill problem from live grievance"
+                        value={selectedGrievanceTicketId}
+                        onChange={(event) => {
+                          const ticketId = event.target.value;
+                          setSelectedGrievanceTicketId(ticketId);
+                          const chosen = liveGrievances.find((g) => g.ticketId === ticketId);
+                          if (!chosen) return;
+                          const catMap: Record<string, string> = {
+                            water: 'water_sanitation',
+                            health: 'rural_healthcare',
+                            energy: 'rural_energy_livelihood',
+                            irrigation: 'agriculture',
+                          };
+                          setProblemDomain(catMap[chosen.category] ?? '');
+                          setProblemStatement(
+                            `${chosen.village}${chosen.ward ? ` (${chosen.ward})` : ''}: ${chosen.description}`,
+                          );
+                        }}
+                        style={{
+                          minWidth: 280,
+                          maxWidth: '100%',
+                          padding: '8px 10px',
+                          borderRadius: 6,
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          fontSize: 13,
+                        }}
+                      >
+                        <option value="">Use custom problem statement below</option>
+                        {liveGrievances.map((g) => (
+                          <option key={g.ticketId} value={g.ticketId}>
+                            {g.ticketId} — {g.village} ({g.category})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </section>
+                ) : null}
+                <LiveDecisionTrace
+                  problem={problemStatement}
+                  domain={problemDomain}
+                  onDomainChange={setProblemDomain}
+                  onProblemChange={setProblemStatement}
+                  onRun={runAiWorkflow}
+                  busy={isBusy}
+                  rag={state.rag}
+                  llm={
+                    state.llmAnalysis
+                      ? {
+                          model: state.llmAnalysis.model,
+                          promptVersion: state.llmAnalysis.promptVersion,
+                          latencyMs: state.llmAnalysis.latencyMs,
+                          output: state.llmAnalysis.output,
+                        }
+                      : undefined
+                  }
+                  rootCause={state.rootCauseAnalysis}
+                  recommendations={state.recommendations}
+                  error={error}
+                  authenticated={Boolean(state.token)}
+                  canRun={
+                    hasAnyPermission(state.profile, ['DECISION_ANALYZE', 'DECISION_ADMIN']) &&
+                    hasAnyPermission(state.profile, ['SERVING_INFER', 'AI_OPERATOR', 'AI_ADMIN'])
+                  }
+                  processingStage={processingStage}
+                />
+              </>
             ) : null}
 
             {active === 'AI Inspection Lab' ? (
@@ -3307,7 +3618,7 @@ export default function WebPortalSprintOnePage({
                   />
                 </label>
                 <button
-                  disabled={isBusy || !state.token || !state.survey}
+                  disabled={isBusy || !state.token}
                   onClick={runAiWorkflow}
                   type="button"
                 >
@@ -3393,6 +3704,79 @@ export default function WebPortalSprintOnePage({
                     ) : undefined
                   }
                 />
+                {!state.recommendations && persistedDecisions.length > 0 ? (
+                  <div style={{ marginTop: 20, borderTop: '1px solid #e2ece4', paddingTop: 16 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 10,
+                        marginBottom: 12,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ fontSize: 14, color: '#0f172a' }}>
+                          Saved Decision Recommendations ({persistedDecisions[0].recommendations?.length ?? 0})
+                        </strong>
+                        <p className="sectionMeta" style={{ margin: '2px 0 0 0' }}>
+                          Latest decision from PostgreSQL: {persistedDecisions[0].finalDecision} (Confidence{' '}
+                          {Math.round((persistedDecisions[0].confidence ?? 0) * 100)}%)
+                        </p>
+                      </div>
+                      {canAccessView(state.profile, 'Live Decision Trace') ? (
+                        <button
+                          type="button"
+                          onClick={() => navigateTo('Live Decision Trace')}
+                          style={{
+                            minHeight: 'auto',
+                            padding: '8px 14px',
+                            borderRadius: 6,
+                            border: 'none',
+                            background: '#205f49',
+                            color: '#ffffff',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Run New AI Analysis
+                        </button>
+                      ) : null}
+                    </div>
+                    <div style={{ display: 'grid', gap: 10 }}>
+                      {(persistedDecisions[0].recommendations ?? []).map((item, idx) => (
+                        <div
+                          key={`${item.title}-${idx}`}
+                          style={{
+                            padding: '12px 14px',
+                            borderRadius: 6,
+                            border: '1px solid #e2ece4',
+                            background: '#ffffff',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                              marginBottom: 4,
+                            }}
+                          >
+                            <strong style={{ fontSize: 13, color: '#0f172a' }}>{item.title}</strong>
+                            <span style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>
+                              Priority {item.priority} · {Math.round(item.confidence * 100)}%
+                            </span>
+                          </div>
+                          <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>
+                            {item.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </section>
             ) : null}
 
@@ -3899,7 +4283,46 @@ export default function WebPortalSprintOnePage({
             ) : null}
 
             {active === 'Reports' ? (
-              <section className="panel form">
+              <section className="panel form wide">
+                {persistedDecisions.length > 0 ? (
+                  <div style={{ marginBottom: 14 }}>
+                    <label
+                      htmlFor="report-decision-select"
+                      style={{ display: 'block', marginBottom: 6 }}
+                    >
+                      Source analysis decision
+                    </label>
+                    <select
+                      id="report-decision-select"
+                      value={
+                        selectedDecisionId || state.decision?.id || persistedDecisions[0].id
+                      }
+                      onChange={(event) => {
+                        const id = event.target.value;
+                        setSelectedDecisionId(id);
+                        const match = persistedDecisions.find((item) => item.id === id);
+                        if (match) {
+                          setState((current) => ({ ...current, decision: match }));
+                        }
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: 6,
+                        border: '1px solid #cbd5e1',
+                        background: '#ffffff',
+                        fontSize: 13,
+                      }}
+                    >
+                      {persistedDecisions.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.finalDecision} (Confidence{' '}
+                          {Math.round((item.confidence ?? 0) * 100)}%)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
                 {hasAnyPermission(state.profile, [
                   'REPORT_GENERATE',
                   'REPORT_ADMIN',
@@ -3907,21 +4330,30 @@ export default function WebPortalSprintOnePage({
                 ]) ? (
                   <div className="actions">
                     <button
-                      disabled={isBusy || !state.decision}
+                      disabled={
+                        isBusy ||
+                        !(selectedDecisionId || state.decision?.id || persistedDecisions[0]?.id)
+                      }
                       onClick={() => generateReport('EXECUTIVE')}
                       type="button"
                     >
                       Executive Report
                     </button>
                     <button
-                      disabled={isBusy || !state.decision}
+                      disabled={
+                        isBusy ||
+                        !(selectedDecisionId || state.decision?.id || persistedDecisions[0]?.id)
+                      }
                       onClick={() => generateReport('VILLAGE')}
                       type="button"
                     >
                       Village Report
                     </button>
                     <button
-                      disabled={isBusy || !state.decision}
+                      disabled={
+                        isBusy ||
+                        !(selectedDecisionId || state.decision?.id || persistedDecisions[0]?.id)
+                      }
                       onClick={() => generateReport('DISTRICT')}
                       type="button"
                     >
@@ -3937,14 +4369,14 @@ export default function WebPortalSprintOnePage({
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void downloadReport('pdf')}
+                        onClick={() => void downloadReport('pdf', state.report)}
                       >
                         Download PDF
                       </button>
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void downloadReport('csv')}
+                        onClick={() => void downloadReport('csv', state.report)}
                       >
                         Download CSV
                       </button>
@@ -3952,8 +4384,132 @@ export default function WebPortalSprintOnePage({
                     <pre>{state.report.contentMarkdown}</pre>
                   </article>
                 ) : (
-                  <p>Run AI analysis before generating reports.</p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: 12,
+                      marginTop: 12,
+                    }}
+                  >
+                    <p style={{ margin: 0 }}>
+                      {persistedDecisions.length > 0
+                        ? 'Select a report button above to generate a formatted report.'
+                        : 'Run AI analysis first to generate structured executive, village, or district reports.'}
+                    </p>
+                    {persistedDecisions.length === 0 &&
+                    canAccessView(state.profile, 'Live Decision Trace') ? (
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('Live Decision Trace')}
+                        style={{
+                          minHeight: 'auto',
+                          padding: '8px 14px',
+                          borderRadius: 6,
+                          border: 'none',
+                          background: '#205f49',
+                          color: '#ffffff',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Open AI Analysis
+                      </button>
+                    ) : null}
+                  </div>
                 )}
+                {persistedReports.length > 0 ? (
+                  <div style={{ marginTop: 20, borderTop: '1px solid #e2ece4', paddingTop: 14 }}>
+                    <strong style={{ display: 'block', marginBottom: 10, fontSize: 13 }}>
+                      Saved Reports ({persistedReports.length})
+                    </strong>
+                    <div style={{ display: 'grid', gap: 8 }}>
+                      {persistedReports.map((item) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 10,
+                            padding: '10px 12px',
+                            borderRadius: 6,
+                            border:
+                              state.report?.id === item.id
+                                ? '1px solid #205f49'
+                                : '1px solid #e2ece4',
+                            background: state.report?.id === item.id ? '#f0fdf4' : '#ffffff',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
+                              {item.title}
+                            </div>
+                            <div style={{ fontSize: 12, color: '#64748b' }}>{item.reportType}</div>
+                          </div>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button
+                              type="button"
+                              onClick={() => setState((current) => ({ ...current, report: item }))}
+                              style={{
+                                minHeight: 'auto',
+                                padding: '6px 10px',
+                                borderRadius: 5,
+                                border: '1px solid #cbd5e1',
+                                background: '#ffffff',
+                                color: '#0f172a',
+                                fontSize: 12,
+                                fontWeight: 500,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Preview
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void downloadReport('pdf', item)}
+                              style={{
+                                minHeight: 'auto',
+                                padding: '6px 10px',
+                                borderRadius: 5,
+                                border: '1px solid #cbd5e1',
+                                background: '#ffffff',
+                                color: '#0f172a',
+                                fontSize: 12,
+                                fontWeight: 500,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              PDF
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void downloadReport('csv', item)}
+                              style={{
+                                minHeight: 'auto',
+                                padding: '6px 10px',
+                                borderRadius: 5,
+                                border: '1px solid #cbd5e1',
+                                background: '#ffffff',
+                                color: '#0f172a',
+                                fontSize: 12,
+                                fontWeight: 500,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              CSV
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </section>
             ) : null}
 
@@ -4279,80 +4835,86 @@ export default function WebPortalSprintOnePage({
           <span>Overview</span>
         </button>
 
-        <button
-          type="button"
-          className={`mobileBottomTab ${active === 'Survey' ? 'active' : ''}`}
-          onClick={() => {
-            navigateTo('Survey');
-            setMobileMenuOpen(false);
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {canAccessView(state.profile, 'Survey') ? (
+          <button
+            type="button"
+            className={`mobileBottomTab ${active === 'Survey' ? 'active' : ''}`}
+            onClick={() => {
+              navigateTo('Survey');
+              setMobileMenuOpen(false);
+            }}
           >
-            <circle cx="12" cy="12" r="10" />
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-          </svg>
-          <span>Field Intel</span>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+            <span>Field Intel</span>
+          </button>
+        ) : null}
 
-        <button
-          type="button"
-          className={`mobileBottomTab ${active === 'Evidence Retrieval' ? 'active' : ''}`}
-          onClick={() => {
-            navigateTo('Evidence Retrieval');
-            setMobileMenuOpen(false);
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {canAccessView(state.profile, 'Evidence / RAG') ? (
+          <button
+            type="button"
+            className={`mobileBottomTab ${active === 'Evidence / RAG' ? 'active' : ''}`}
+            onClick={() => {
+              navigateTo('Evidence / RAG');
+              setMobileMenuOpen(false);
+            }}
           >
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-            <path d="M6 6h10" />
-            <path d="M6 10h10" />
-          </svg>
-          <span>Evidence</span>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+              <path d="M6 6h10" />
+              <path d="M6 10h10" />
+            </svg>
+            <span>Evidence</span>
+          </button>
+        ) : null}
 
-        <button
-          type="button"
-          className={`mobileBottomTab ${active === 'AI Analysis' ? 'active' : ''}`}
-          onClick={() => {
-            navigateTo('AI Analysis');
-            setMobileMenuOpen(false);
-          }}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {canAccessView(state.profile, 'Live Decision Trace') ? (
+          <button
+            type="button"
+            className={`mobileBottomTab ${active === 'Live Decision Trace' ? 'active' : ''}`}
+            onClick={() => {
+              navigateTo('Live Decision Trace');
+              setMobileMenuOpen(false);
+            }}
           >
-            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-          </svg>
-          <span>AI Trace</span>
-        </button>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            </svg>
+            <span>AI Trace</span>
+          </button>
+        ) : null}
 
         <button
           type="button"

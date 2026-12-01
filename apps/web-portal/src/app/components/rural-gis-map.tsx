@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface GisAssetPin {
   id: string;
   name: string;
-  type: 'water' | 'energy' | 'irrigation' | 'health';
+  type: 'water' | 'energy' | 'irrigation' | 'health' | 'roads';
   status: 'operational' | 'warning' | 'outage';
   scheme: string;
   village: string;
@@ -18,30 +18,54 @@ export interface GisAssetPin {
 
 const DEFAULT_PINS: GisAssetPin[] = [
   {
-    id: 'BW-704',
-    name: 'Dual-Pump Borewell Standpost',
+    id: 'OHT-03',
+    name: 'Overhead Tank Valve #3',
     type: 'water',
-    status: 'warning',
+    status: 'outage',
     scheme: 'Jal Jeevan Mission (JJM)',
-    village: 'Pipri Gram Panchayat, Ward 03',
+    village: 'Vemulawada Rural, Ward 01',
     district: 'Rajanna Sircilla',
-    lat: 18.52043,
-    lng: 73.85674,
+    lat: 18.4691,
+    lng: 78.8672,
     activeTicketId: 'GD-CIV-22535',
     reportedDaysAgo: 1,
   },
   {
-    id: 'TX-102',
+    id: 'TX-112',
     name: '25 kVA Distribution Transformer',
     type: 'energy',
-    status: 'outage',
-    scheme: 'PM-KUSUM Solar Feeder',
-    village: 'Vemulawada Rural',
+    status: 'warning',
+    scheme: 'PM-KUSUM Feeder Solarization',
+    village: 'Mustabad, Ward 02',
     district: 'Rajanna Sircilla',
-    lat: 18.46821,
-    lng: 78.86812,
+    lat: 18.3951,
+    lng: 78.7902,
     activeTicketId: 'GD-CIV-58291',
-    reportedDaysAgo: 3,
+    reportedDaysAgo: 2,
+  },
+  {
+    id: 'BW-704',
+    name: 'Dual-Pump Borewell Standpost',
+    type: 'water',
+    status: 'outage',
+    scheme: 'Jal Jeevan Mission (JJM)',
+    village: 'Konaraopet, Ward 03',
+    district: 'Rajanna Sircilla',
+    lat: 18.4865,
+    lng: 78.7652,
+    reportedDaysAgo: 1,
+  },
+  {
+    id: 'PHC-601',
+    name: 'Gollapalli Sub-Center ILR Cold Chain',
+    type: 'health',
+    status: 'warning',
+    scheme: 'National Health Mission (NHM)',
+    village: 'Gollapalli, Ward 06',
+    district: 'Rajanna Sircilla',
+    lat: 18.4921,
+    lng: 78.9022,
+    reportedDaysAgo: 1,
   },
   {
     id: 'SG-405',
@@ -49,34 +73,32 @@ const DEFAULT_PINS: GisAssetPin[] = [
     type: 'irrigation',
     status: 'operational',
     scheme: 'State Irrigation Ayacut Fund',
-    village: 'Rampur Panchayat',
+    village: 'Rampur Panchayat, Ward 04',
     district: 'Jagtial',
     lat: 18.61452,
     lng: 78.79123,
   },
-  {
-    id: 'HP-012',
-    name: 'Deep Aquifer Community Handpump',
-    type: 'water',
-    status: 'operational',
-    scheme: 'Rural Water Supply Grant',
-    village: 'Koremula Hamlet',
-    district: 'Medchal',
-    lat: 17.38504,
-    lng: 78.48671,
-  },
-  {
-    id: 'FU-890',
-    name: 'Solar Fluoride Water Treatment Unit',
-    type: 'water',
-    status: 'operational',
-    scheme: 'National Water Quality Sub-Mission',
-    village: 'Pipri Ward 01',
-    district: 'Rajanna Sircilla',
-    lat: 18.5221,
-    lng: 73.8591,
-  },
 ];
+
+function mapGrievanceCategory(raw?: string): GisAssetPin['type'] {
+  const value = (raw || '').toLowerCase();
+  if (value.includes('energy') || value.includes('power') || value.includes('solar')) return 'energy';
+  if (value.includes('irrig')) return 'irrigation';
+  if (value.includes('health') || value.includes('phc')) return 'health';
+  if (value.includes('road')) return 'roads';
+  return 'water';
+}
+
+function mapGrievanceStatus(raw?: string): GisAssetPin['status'] {
+  const value = (raw || '').toLowerCase();
+  if (value === 'resolved') return 'operational';
+  if (value === 'dispatched' || value === 'work_order_issued') return 'warning';
+  return 'outage';
+}
+
+function isValidIndiaCoordinate(lat: number, lng: number): boolean {
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 6 && lat <= 37 && lng >= 68 && lng <= 98;
+}
 
 interface RuralGisMapProps {
   onSelectAsset?: (asset: GisAssetPin) => void;
@@ -87,9 +109,13 @@ interface RuralGisMapProps {
 export function RuralGisMap({
   onSelectAsset,
   selectedAssetId,
-  height = 360,
+  height = 420,
 }: RuralGisMapProps) {
-  const [sectorFilter, setSectorFilter] = useState<'all' | 'water' | 'energy' | 'irrigation'>('all');
+  const [sectorFilter, setSectorFilter] = useState<'all' | 'water' | 'energy' | 'irrigation' | 'health' | 'roads'>('all');
+  const [pins, setPins] = useState<GisAssetPin[]>(DEFAULT_PINS);
+  const [isLiveSynced, setIsLiveSynced] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activePin, setActivePin] = useState<GisAssetPin | null>(() => {
     if (selectedAssetId) {
       return DEFAULT_PINS.find((p) => p.id === selectedAssetId) || null;
@@ -97,27 +123,180 @@ export function RuralGisMap({
     return null;
   });
 
-  React.useEffect(() => {
-    if (selectedAssetId) {
-      const pin = DEFAULT_PINS.find((p) => p.id === selectedAssetId);
-      if (pin) setActivePin(pin);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<import('leaflet').Map | null>(null);
+  const markersLayerRef = useRef<import('leaflet').LayerGroup | null>(null);
+
+  const loadLivePins = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch('/api/grievances?size=100');
+      if (!res.ok) return;
+      const json = await res.json();
+      const items = json?.data?.content || [];
+      if (!Array.isArray(items) || items.length === 0) return;
+
+      const mapped: GisAssetPin[] = items
+        .filter((item: Record<string, unknown>) =>
+          isValidIndiaCoordinate(Number(item.latitude), Number(item.longitude)),
+        )
+        .map((item: Record<string, unknown>, idx: number) => {
+          const lat = Number(item.latitude);
+          const lng = Number(item.longitude);
+          return {
+            id: String(item.assetTag || item.ticketId || `AST-${idx + 1}`),
+            name: String(item.infraTitle || item.category || 'Rural Asset'),
+            type: mapGrievanceCategory(String(item.category || '')),
+            status: mapGrievanceStatus(String(item.status || '')),
+            scheme: String(item.scheme || 'Jal Jeevan Mission (JJM)'),
+            village: item.ward ? `${String(item.village || '')}, ${String(item.ward)}` : String(item.village || 'Vemulawada Rural'),
+            district: String(item.district || 'Rajanna Sircilla'),
+            lat,
+            lng,
+            activeTicketId: item.ticketId ? String(item.ticketId) : undefined,
+            reportedDaysAgo: item.createdAt
+              ? Math.max(0, Math.floor((Date.now() - new Date(String(item.createdAt)).getTime()) / 86400000))
+              : undefined,
+          };
+        });
+
+      if (mapped.length > 0) {
+        setPins(mapped);
+        setIsLiveSynced(true);
+        setLastSyncedAt(
+          new Date().toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }),
+        );
+        setActivePin((current) => {
+          if (selectedAssetId) {
+            return mapped.find((p) => p.id === selectedAssetId) || current || mapped[0];
+          }
+          return current ? mapped.find((p) => p.activeTicketId === current.activeTicketId || p.id === current.id) || mapped[0] : mapped[0];
+        });
+      }
+    } catch {
+      // Keep current pins if polling transiently fails
+    } finally {
+      setIsRefreshing(false);
     }
   }, [selectedAssetId]);
 
-  const filteredPins = sectorFilter === 'all'
-    ? DEFAULT_PINS
-    : DEFAULT_PINS.filter((p) => p.type === sectorFilter);
+  useEffect(() => {
+    void loadLivePins();
+    const timer = window.setInterval(() => {
+      void loadLivePins();
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [loadLivePins]);
 
-  const handlePinClick = (pin: GisAssetPin) => {
-    setActivePin(pin);
-    if (onSelectAsset) onSelectAsset(pin);
-  };
+  useEffect(() => {
+    if (selectedAssetId) {
+      const pin = pins.find((p) => p.id === selectedAssetId);
+      if (pin) setActivePin(pin);
+    }
+  }, [selectedAssetId, pins]);
+
+  const filteredPins =
+    sectorFilter === 'all' ? pins : pins.filter((p) => p.type === sectorFilter);
+
+  const handlePinClick = useCallback(
+    (pin: GisAssetPin) => {
+      setActivePin(pin);
+      if (onSelectAsset) onSelectAsset(pin);
+    },
+    [onSelectAsset],
+  );
+
+  // Initialize real OpenStreetMap India Leaflet canvas
+  useEffect(() => {
+    let cancelled = false;
+    async function initMap() {
+      if (!mapContainerRef.current || leafletMapRef.current) return;
+      try {
+        const L = await import('leaflet');
+        if (cancelled || !mapContainerRef.current) return;
+        const map = L.map(mapContainerRef.current, {
+          center: [18.472, 78.83],
+          zoom: 11,
+          zoomControl: true,
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 18,
+        }).addTo(map);
+        const layerGroup = L.layerGroup().addTo(map);
+        leafletMapRef.current = map;
+        markersLayerRef.current = layerGroup;
+      } catch {
+        // Non-browser test environments (Node/jsdom without canvas) skip Leaflet mount safely
+      }
+    }
+    void initMap();
+    return () => {
+      cancelled = true;
+      if (leafletMapRef.current) {
+        leafletMapRef.current.remove();
+        leafletMapRef.current = null;
+        markersLayerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Plot and sync real-time pins onto the India OpenStreetMap layer
+  useEffect(() => {
+    let cancelled = false;
+    async function syncMarkers() {
+      const map = leafletMapRef.current;
+      const layer = markersLayerRef.current;
+      if (!map || !layer) return;
+      try {
+        const L = await import('leaflet');
+        if (cancelled) return;
+        layer.clearLayers();
+        const bounds: Array<[number, number]> = [];
+        for (const pin of filteredPins) {
+          const isSelected = selectedAssetId === pin.id || activePin?.id === pin.id;
+          const pinColor =
+            pin.status === 'operational'
+              ? '#16a34a'
+              : pin.status === 'warning'
+                ? '#d97706'
+                : '#dc2626';
+          const marker = L.circleMarker([pin.lat, pin.lng], {
+            radius: isSelected ? 10 : 8,
+            color: '#ffffff',
+            weight: isSelected ? 3 : 2,
+            fillColor: pinColor,
+            fillOpacity: 0.95,
+          });
+          marker.bindTooltip(`${pin.id} · ${pin.village}`, { direction: 'top', offset: [0, -8] });
+          marker.on('click', () => handlePinClick(pin));
+          marker.addTo(layer);
+          bounds.push([pin.lat, pin.lng]);
+        }
+        if (bounds.length === 1) {
+          map.setView(bounds[0], 13);
+        } else if (bounds.length > 1) {
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+        }
+      } catch {
+        // ignore
+      }
+    }
+    void syncMarkers();
+    return () => {
+      cancelled = true;
+    };
+  }, [filteredPins, activePin?.id, selectedAssetId, handlePinClick]);
 
   return (
     <div
       style={{
         background: '#173D32',
-        borderRadius: 14,
+        borderRadius: 12,
         overflow: 'hidden',
         border: '1px solid #235446',
         color: '#ffffff',
@@ -128,7 +307,7 @@ export function RuralGisMap({
       {/* Top Controls Bar */}
       <div
         style={{
-          background: 'rgba(15, 38, 31, 0.95)',
+          background: 'rgba(15, 38, 31, 0.96)',
           padding: '10px 16px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -138,23 +317,45 @@ export function RuralGisMap({
           borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <strong style={{ fontSize: 13, color: '#e8e5d9', letterSpacing: '0.03em' }}>
-            RURAL INFRASTRUCTURE GIS TELEMETRY
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: 13, color: '#f8fafc', letterSpacing: '0.02em' }}>
+            India Live Infrastructure GIS Map · Rajanna Sircilla & Jagtial, Telangana
           </strong>
-          <span style={{ fontSize: 11, background: '#235446', color: '#b7a16a', padding: '2px 8px', borderRadius: 10, fontWeight: 700 }}>
+          <span
+            style={{
+              fontSize: 11,
+              background: '#235446',
+              color: '#fde68a',
+              padding: '2px 8px',
+              borderRadius: 10,
+              fontWeight: 700,
+            }}
+          >
             {filteredPins.length} Monitored Assets
+          </span>
+          <span
+            style={{
+              fontSize: 11,
+              background: isLiveSynced ? '#14532d' : '#1e293b',
+              color: isLiveSynced ? '#bbf7d0' : '#cbd5e1',
+              padding: '2px 8px',
+              borderRadius: 10,
+              fontWeight: 600,
+            }}
+          >
+            {isLiveSynced ? `Live Sync (15s)${lastSyncedAt ? ` · ${lastSyncedAt}` : ''}` : 'Baseline Telemetry'}
           </span>
         </div>
 
-        {/* Sector Filter Chips */}
-        <div style={{ display: 'flex', gap: 6 }}>
-          {(['all', 'water', 'energy', 'irrigation'] as const).map((filter) => (
+        {/* Sector Filter Chips & Refresh */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          {(['all', 'water', 'energy', 'irrigation', 'health', 'roads'] as const).map((filter) => (
             <button
               key={filter}
               type="button"
               onClick={() => setSectorFilter(filter)}
               style={{
+                minHeight: 'auto',
                 background: sectorFilter === filter ? '#b7a16a' : 'transparent',
                 color: sectorFilter === filter ? '#173D32' : '#e8e5d9',
                 border: '1px solid rgba(183, 161, 106, 0.4)',
@@ -169,146 +370,34 @@ export function RuralGisMap({
               {filter}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => void loadLivePins()}
+            disabled={isRefreshing}
+            style={{
+              minHeight: 'auto',
+              background: '#205f49',
+              color: '#ffffff',
+              border: '1px solid #2e7d61',
+              borderRadius: 12,
+              padding: '3px 10px',
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: isRefreshing ? 'wait' : 'pointer',
+            }}
+          >
+            {isRefreshing ? 'Syncing...' : 'Refresh Map'}
+          </button>
         </div>
       </div>
 
-      {/* SVG Interactive Map Area */}
-      <div style={{ position: 'relative', width: '100%', height, background: '#112b23' }}>
-        <svg
-          viewBox="0 0 800 400"
-          style={{ width: '100%', height: '100%', display: 'block' }}
-          preserveAspectRatio="xMidYMid slice"
-        >
-          {/* Subtle Topographic Contours */}
-          <path
-            d="M-50,220 Q200,160 400,260 T850,200 L850,450 L-50,450 Z"
-            fill="#16382e"
-            opacity="0.6"
-          />
-          <path
-            d="M-50,140 Q300,90 550,180 T850,120 L850,450 L-50,450 Z"
-            fill="#133027"
-            opacity="0.8"
-          />
-
-          {/* Rural Canal / Water Body */}
-          <path
-            d="M 50,420 C 180,310 240,240 380,210 C 520,180 620,100 750,-20"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.45"
-          />
-          <text x="320" y="240" fill="#60a5fa" fontSize="10" fontWeight="700" letterSpacing="0.1em" opacity="0.6">
-            NORTH GRAM DISTRIBUTARY CANAL
-          </text>
-
-          {/* Gram Panchayat Road Network */}
-          <path
-            d="M 120,-20 L 260,180 L 480,210 L 780,360"
-            fill="none"
-            stroke="#78716c"
-            strokeWidth="3.5"
-            strokeDasharray="6,4"
-            opacity="0.5"
-          />
-          <path
-            d="M 260,180 L 150,380"
-            fill="none"
-            stroke="#78716c"
-            strokeWidth="3"
-            strokeDasharray="6,4"
-            opacity="0.4"
-          />
-          <path
-            d="M 480,210 L 590,-20"
-            fill="none"
-            stroke="#78716c"
-            strokeWidth="3"
-            strokeDasharray="6,4"
-            opacity="0.4"
-          />
-
-          {/* Village Revenue Boundaries */}
-          <circle cx="260" cy="180" r="70" fill="none" stroke="#b7a16a" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
-          <text x="220" y="120" fill="#e8e5d9" fontSize="10" fontWeight="700" opacity="0.5">
-            PIPRI GRAM PANCHAYAT
-          </text>
-
-          <circle cx="560" cy="270" r="90" fill="none" stroke="#b7a16a" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
-          <text x="520" y="200" fill="#e8e5d9" fontSize="10" fontWeight="700" opacity="0.5">
-            VEMULAWADA SECTOR
-          </text>
-
-          {/* Asset Markers */}
-          {filteredPins.map((pin, i) => {
-            const xCoords = [260, 560, 420, 160, 310];
-            const yCoords = [180, 270, 150, 310, 210];
-            const cx = xCoords[i % xCoords.length];
-            const cy = yCoords[i % yCoords.length];
-
-            const isSelected = selectedAssetId === pin.id || activePin?.id === pin.id;
-            const pinColor =
-              pin.status === 'operational'
-                ? '#22c55e'
-                : pin.status === 'warning'
-                ? '#f59e0b'
-                : '#ef4444';
-
-            return (
-              <g
-                key={pin.id}
-                onClick={() => handlePinClick(pin)}
-                style={{ cursor: 'pointer' }}
-              >
-                {/* Ping wave for active outages */}
-                {pin.status !== 'operational' && (
-                  <circle cx={cx} cy={cy} r="18" fill="none" stroke={pinColor} strokeWidth="1.5" opacity="0.7">
-                    <animate attributeName="r" values="8;24;8" dur="2.4s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.8;0;0.8" dur="2.4s" repeatCount="indefinite" />
-                  </circle>
-                )}
-
-                {/* Outer halo */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isSelected ? 14 : 10}
-                  fill={pinColor}
-                  stroke="#ffffff"
-                  strokeWidth={isSelected ? 3 : 2}
-                  opacity="0.95"
-                />
-
-                {/* Inner dot */}
-                <circle cx={cx} cy={cy} r={isSelected ? 5 : 3.5} fill="#ffffff" />
-
-                {/* Label Tag */}
-                <rect
-                  x={cx + 12}
-                  y={cy - 12}
-                  width={pin.id.length * 8 + 14}
-                  height="20"
-                  rx="4"
-                  fill="rgba(15, 23, 42, 0.85)"
-                  stroke={pinColor}
-                  strokeWidth="1"
-                />
-                <text
-                  x={cx + 18}
-                  y={cy + 2}
-                  fill="#ffffff"
-                  fontSize="10"
-                  fontWeight="700"
-                  fontFamily="monospace"
-                >
-                  {pin.id}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+      {/* Real India OpenStreetMap Area */}
+      <div style={{ position: 'relative', width: '100%', height, background: '#e2ece4' }}>
+        <div
+          ref={mapContainerRef}
+          aria-label="Live Indian Rural GIS Map"
+          style={{ width: '100%', height: '100%', zIndex: 1 }}
+        />
 
         {/* Selected Asset Floating Detail Card */}
         {activePin && (
@@ -318,11 +407,12 @@ export function RuralGisMap({
               bottom: 12,
               left: 12,
               right: 12,
-              background: 'rgba(255, 255, 255, 0.98)',
+              zIndex: 1000,
+              background: 'rgba(255, 255, 255, 0.97)',
               borderRadius: 10,
               padding: '12px 16px',
               color: '#0f172a',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -338,14 +428,14 @@ export function RuralGisMap({
                       activePin.status === 'operational'
                         ? '#dcfce7'
                         : activePin.status === 'warning'
-                        ? '#fef3c7'
-                        : '#fee2e2',
+                          ? '#fef3c7'
+                          : '#fee2e2',
                     color:
                       activePin.status === 'operational'
                         ? '#166534'
                         : activePin.status === 'warning'
-                        ? '#b45309'
-                        : '#991b1b',
+                          ? '#b45309'
+                          : '#991b1b',
                     fontSize: 10,
                     fontWeight: 800,
                     padding: '2px 8px',
@@ -356,15 +446,15 @@ export function RuralGisMap({
                   {activePin.status === 'operational'
                     ? 'Operational'
                     : activePin.status === 'warning'
-                    ? 'Inspection Dispatched'
-                    : 'Active Outage'}
+                      ? 'Inspection Dispatched'
+                      : 'Active Outage'}
                 </span>
                 <strong style={{ fontSize: 13, color: '#173D32' }}>
                   {activePin.id} &bull; {activePin.name}
                 </strong>
               </div>
               <span style={{ fontSize: 11, color: '#64748b', display: 'block', marginTop: 2 }}>
-                {activePin.village} &bull; Scheme: <strong>{activePin.scheme}</strong> &bull; GPS: ({activePin.lat}&deg; N, {activePin.lng}&deg; E)
+                {activePin.village}, {activePin.district} &bull; Scheme: <strong>{activePin.scheme}</strong> &bull; GPS: ({activePin.lat.toFixed(5)}&deg; N, {activePin.lng.toFixed(5)}&deg; E)
               </span>
             </div>
 
@@ -373,7 +463,7 @@ export function RuralGisMap({
                 <a
                   href={`/report?ticket=${activePin.activeTicketId}`}
                   style={{
-                    background: '#173D32',
+                    background: '#205f49',
                     color: '#ffffff',
                     padding: '6px 12px',
                     borderRadius: 6,
@@ -408,7 +498,7 @@ export function RuralGisMap({
       {/* Map Legend Footer */}
       <div
         style={{
-          background: 'rgba(15, 38, 31, 0.95)',
+          background: 'rgba(15, 38, 31, 0.96)',
           padding: '8px 16px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -416,23 +506,25 @@ export function RuralGisMap({
           fontSize: 11,
           color: '#e8e5d9',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          flexWrap: 'wrap',
+          gap: 8,
         }}
       >
         <div style={{ display: 'flex', gap: 16 }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e' }}></span>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e' }} />
             Operational (Healthy)
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }}></span>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} />
             Inspection Scheduled
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }}></span>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }} />
             Active Breakdown
           </span>
         </div>
-        <span style={{ color: '#b7a16a', fontWeight: 600 }}>Click any pin to inspect</span>
+        <span style={{ color: '#b7a16a', fontWeight: 600 }}>OpenStreetMap India · Real-time GPS telemetry</span>
       </div>
     </div>
   );

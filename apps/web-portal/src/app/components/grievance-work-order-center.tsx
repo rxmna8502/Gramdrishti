@@ -97,9 +97,9 @@ export function GrievanceWorkOrderCenter() {
     } catch {
       // Fallback predefined certified technicians
       setAvailableLinemen([
-        { id: '1', name: 'Mahesh Goud', role: 'Certified Field Electrician', phone: '+91 94401 99887', village: 'Pipri', activeTickets: 2 },
-        { id: '2', name: 'Srikanth Reddy', role: 'Hydraulic Pipe Fitter', phone: '+91 94401 23456', village: 'Pipri', activeTickets: 1 },
-        { id: '3', name: 'Ramesh Naik', role: 'Junior Civil Technician', phone: '+91 94401 55667', village: 'Pipri', activeTickets: 0 },
+        { id: '1', name: 'Mahesh Goud', role: 'Certified Field Electrician', phone: '+91 94401 99887', village: 'Vemulawada Rural', activeTickets: 2 },
+        { id: '2', name: 'Srikanth Reddy', role: 'Hydraulic Pipe Fitter', phone: '+91 94401 23456', village: 'Konaraopet', activeTickets: 1 },
+        { id: '3', name: 'Ramesh Naik', role: 'Junior Civil Technician', phone: '+91 94401 55667', village: 'Mustabad', activeTickets: 0 },
       ]);
     }
   };
@@ -168,7 +168,7 @@ export function GrievanceWorkOrderCenter() {
           scheme: wo.scheme || item.scheme,
           location: wo.location || `${item.village}, ${item.ward}`,
           district: wo.district || item.district,
-          coordinates: wo.coordinates || '18.52043° N, 73.85674° E',
+          coordinates: wo.coordinates || '18.48650° N, 78.76520° E',
           complainantName: wo.complainantName || item.citizenName,
           complainantPhone: wo.complainantPhone || item.citizenPhone,
           aiRootCause: wo.aiRootCause || item.aiRootCause,
@@ -205,7 +205,7 @@ export function GrievanceWorkOrderCenter() {
       scheme: item.scheme,
       location: `${item.village}, ${item.ward}`,
       district: item.district,
-      coordinates: '18.52043° N, 73.85674° E',
+      coordinates: '18.48650° N, 78.76520° E',
       complainantName: item.citizenName,
       complainantPhone: item.citizenPhone,
       aiRootCause: item.aiRootCause,
@@ -243,19 +243,11 @@ export function GrievanceWorkOrderCenter() {
       {/* Header Banner */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#173D32' }}>
-              Citizen Grievances & Work Orders Control Center
-            </h3>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: '#DCFCE7', color: '#15803D' }}>
-              POSTGRESQL LIVE
-            </span>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: '#E0F2FE', color: '#0369A1' }}>
-              KAFKA STREAMING
-            </span>
-          </div>
+          <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#18231f' }}>
+            Citizen Grievances & Work Orders
+          </h3>
           <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.82rem', color: '#64748B' }}>
-            Frontline village complaints, automated AI defect triage, field technician dispatch, and authorized public tenders.
+            Frontline village complaints, technician dispatch, and official work orders.
           </p>
         </div>
 
@@ -274,7 +266,7 @@ export function GrievanceWorkOrderCenter() {
             cursor: 'pointer',
           }}
         >
-          {loading ? 'Refreshing...' : 'Refresh Live Database'}
+          {loading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
@@ -364,7 +356,7 @@ export function GrievanceWorkOrderCenter() {
                 return (
                   <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '0.65rem 0.85rem', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#173D32' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#173D32' }}>
                         #{item.ticketId}
                       </span>
                       <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 2 }}>

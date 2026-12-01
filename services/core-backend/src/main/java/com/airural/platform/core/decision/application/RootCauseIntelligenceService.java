@@ -190,6 +190,13 @@ public class RootCauseIntelligenceService {
             throw new DecisionException("PROBLEM_REQUIRED", "Problem representation is required", HttpStatus.BAD_REQUEST);
         }
         String domain = value(input.domain(), "OTHER").toUpperCase(Locale.ROOT);
+        if (domain.equals("WATER_SANITATION")) {
+            domain = "WATER";
+        } else if (domain.equals("RURAL_HEALTHCARE") || domain.equals("HEALTH")) {
+            domain = "HEALTHCARE";
+        } else if (domain.equals("RURAL_ENERGY_LIVELIHOOD")) {
+            domain = "ENERGY";
+        }
         if (!DOMAINS.contains(domain)) {
             domain = "OTHER";
         }
@@ -266,7 +273,12 @@ public class RootCauseIntelligenceService {
                     .map(FactResponse::factId)
                     .limit(6)
                     .toList();
-            List<String> contradict = facts.stream().filter(fact -> isContradiction(fact.statement(), factor)).map(FactResponse::factId).limit(4).toList();
+            List<String> contradict = facts.stream()
+                    .filter(fact -> !"RETRIEVED_DOCUMENT".equals(fact.sourceType()) && !"rag-service".equals(fact.sourceType()))
+                    .filter(fact -> isContradiction(fact.statement(), factor))
+                    .map(FactResponse::factId)
+                    .limit(4)
+                    .toList();
             double evidenceBoost = support.isEmpty() ? 0.18 : support.size() / 8.0;
             double confidence = round(Math.min(0.86, 0.32 + evidenceBoost - (contradict.size() * 0.12)));
             if (!support.isEmpty()) {
@@ -406,8 +418,8 @@ public class RootCauseIntelligenceService {
         if (lower.contains("school") || domain.equals("EDUCATION")) return List.of("household economic pressure", "school access barrier", "teacher availability gap", "health or nutrition issue", "seasonal migration");
         if (lower.contains("employment") || domain.equals("EMPLOYMENT")) return List.of("limited local job availability", "skill mismatch", "market access limitation", "seasonal work dependency", "credit access constraint");
         if (domain.equals("SANITATION")) return List.of("sanitation containment capacity", "facility maintenance responsibility", "rainwater ingress", "safe sanitation access");
-        if (domain.equals("HEALTHCARE")) return List.of("health-center staffing coverage", "service scheduling capacity", "workload and coverage mismatch", "health-service accountability");
-        if (domain.equals("ENERGY")) return List.of("transformer or grid fault", "load or capacity constraint", "repair response delay", "energy maintenance accountability");
+        if (domain.equals("HEALTHCARE")) return List.of("cold-chain ILR drug excursion", "PHC essential drug stockout", "DVDMS indenting supplier delay", "maternal anemia hemoglobin iron gap", "waterborne IDSP disease outbreak", "health-center staffing coverage", "service scheduling capacity", "workload and coverage mismatch", "health-service accountability");
+        if (domain.equals("ENERGY")) return List.of("solar microgrid inverter DC fault", "battery sulfation LiFePO4 BMS imbalance", "MGNREGA wage FTO banking delay", "transformer or grid fault", "load or capacity constraint", "repair response delay", "energy maintenance accountability");
         if (domain.equals("LIVELIHOOD")) return List.of("seasonal demand constraint", "credit or finance access", "local job availability", "market access constraint");
         if (domain.equals("CLIMATE") || domain.equals("MULTI_DOMAIN")) return List.of("water or storage preparedness", "warning communication gap", "local response capacity", "contingency planning gap");
         if (domain.equals("INFRASTRUCTURE")) return List.of("building envelope damage", "drainage or surface condition", "facility maintenance responsibility", "inspection or material gap");

@@ -236,7 +236,6 @@ export function FirstLoadSplash({
           letterSpacing: 2,
           color: 'rgba(232, 229, 217, 0.38)',
           textTransform: 'uppercase',
-          fontFamily: "'Manrope', 'Poppins', -apple-system, sans-serif",
         }}
       >
         Click anywhere to continue

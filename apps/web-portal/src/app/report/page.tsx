@@ -21,7 +21,7 @@ export default function PublicReportPage() {
   const [assetId, setAssetId] = useState('');
   const [infraType, setInfraType] = useState('');
   const [scheme, setScheme] = useState('');
-  const [villageName, setVillageName] = useState('Pipri Gram Panchayat, Ward 03');
+  const [villageName, setVillageName] = useState('Konaraopet Gram Panchayat, Ward 03');
   const [district, setDistrict] = useState('Rajanna Sircilla');
 
   // Scanner modal state
@@ -143,8 +143,8 @@ export default function PublicReportPage() {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       setGpsStatus('unavailable');
       setGpsErrorDetail('Geolocation is not supported by your browser or device.');
-      setLatitude(18.52043);
-      setLongitude(73.85674);
+      setLatitude(18.4865);
+      setLongitude(78.7652);
       return;
     }
 
@@ -186,8 +186,8 @@ export default function PublicReportPage() {
         }
 
         // Keep fallback location so the submission is never blocked
-        setLatitude((prev) => (prev !== null ? prev : 18.52043));
-        setLongitude((prev) => (prev !== null ? prev : 73.85674));
+        setLatitude((prev) => (prev !== null ? prev : 18.4865));
+        setLongitude((prev) => (prev !== null ? prev : 78.7652));
       },
       {
         enableHighAccuracy: highAccuracy,
@@ -467,7 +467,7 @@ export default function PublicReportPage() {
           body: JSON.stringify({
             citizenName: citizenName.trim(),
             citizenPhone: cleanPhone,
-            village: villageName || 'Pipri Gram Panchayat',
+            village: villageName || 'Konaraopet Gram Panchayat',
             ward: 'Ward 03',
             district: district || 'Rajanna Sircilla',
             category,
@@ -475,8 +475,8 @@ export default function PublicReportPage() {
             infraTitle: categoryConfigs[category].label,
             scheme: scheme || 'Jal Jeevan Mission (JJM)',
             description: description.trim() || selectedIssueTags.join(', ') || 'Frontline infrastructure defect reported by rural resident.',
-            latitude: latitude || 18.52043,
-            longitude: longitude || 73.85674,
+            latitude: latitude || 18.4865,
+            longitude: longitude || 78.7652,
             gpsAccuracy: gpsAccuracy || 10,
             priority: 'High',
           }),
@@ -500,7 +500,7 @@ export default function PublicReportPage() {
           ticketId,
           citizenName: citizenName.trim(),
           citizenPhone: cleanPhone,
-          village: villageName || 'Pipri Gram Panchayat',
+          village: villageName || 'Konaraopet Gram Panchayat',
           ward: 'Ward 03',
           district: district || 'Rajanna Sircilla',
           category,
@@ -508,8 +508,8 @@ export default function PublicReportPage() {
           infraTitle: categoryConfigs[category].label,
           scheme: scheme || 'Jal Jeevan Mission (JJM)',
           description: description.trim() || selectedIssueTags.join(', ') || 'Frontline infrastructure defect reported by rural resident.',
-          latitude: latitude || 18.52043,
-          longitude: longitude || 73.85674,
+          latitude: latitude || 18.4865,
+          longitude: longitude || 78.7652,
           gpsAccuracy: gpsAccuracy || 10,
           priority: 'High',
         });
@@ -566,7 +566,6 @@ export default function PublicReportPage() {
         minHeight: '100vh',
         background: '#fcfbf8',
         color: '#173D32',
-        fontFamily: 'Manrope, Poppins, system-ui, -apple-system, sans-serif',
         display: 'flex',
         flexDirection: 'column',
         overflowX: 'hidden',
@@ -777,7 +776,7 @@ export default function PublicReportPage() {
                     border: '1px solid #bbf7d0',
                     borderRadius: 6,
                     padding: 10,
-                    fontFamily: 'ui-monospace, monospace',
+                    fontFamily: 'var(--font-mono)',
                     lineHeight: 1.5,
                   }}
                 >
@@ -861,7 +860,7 @@ export default function PublicReportPage() {
                 textAlign: 'left',
                 display: 'grid',
                 gap: 10,
-                fontFamily: 'ui-monospace, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: 13,
                 marginBottom: 24,
               }}
@@ -1552,7 +1551,7 @@ export default function PublicReportPage() {
                   <span style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', display: 'block' }}>
                     Active GPS Coordinates
                   </span>
-                  <strong style={{ fontSize: 15, color: '#0f172a', fontFamily: 'monospace' }}>
+                  <strong style={{ fontSize: 15, color: '#0f172a', fontFamily: 'var(--font-mono)' }}>
                     {latitude !== null && longitude !== null
                       ? `${latitude}° N, ${longitude}° E`
                       : 'No coordinates set'}
@@ -1671,7 +1670,7 @@ export default function PublicReportPage() {
                         border: '1px solid #cbd5e1',
                         fontSize: 13,
                         boxSizing: 'border-box',
-                        fontFamily: 'monospace',
+                        fontFamily: 'var(--font-mono)',
                       }}
                     />
                   </div>
@@ -1694,7 +1693,7 @@ export default function PublicReportPage() {
                         border: '1px solid #cbd5e1',
                         fontSize: 13,
                         boxSizing: 'border-box',
-                        fontFamily: 'monospace',
+                        fontFamily: 'var(--font-mono)',
                       }}
                     />
                   </div>
@@ -1711,7 +1710,7 @@ export default function PublicReportPage() {
                     type="text"
                     value={villageName}
                     onChange={(e) => setVillageName(e.target.value)}
-                    placeholder="e.g. Pipri Gram Panchayat, Ward 03"
+                    placeholder="e.g. Konaraopet Gram Panchayat, Ward 03"
                     style={{
                       width: '100%',
                       padding: 8,
@@ -1750,10 +1749,10 @@ export default function PublicReportPage() {
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {[
-                    { name: 'Pipri Ward 03', lat: 18.52043, lng: 73.85674, dist: 'Pune Rural' },
+                    { name: 'Konaraopet Ward 03', lat: 18.4865, lng: 78.7652, dist: 'Rajanna Sircilla' },
                     { name: 'Vemulawada Rural', lat: 18.46821, lng: 78.86812, dist: 'Rajanna Sircilla' },
+                    { name: 'Mustabad, Ward 02', lat: 18.3951, lng: 78.7902, dist: 'Rajanna Sircilla' },
                     { name: 'Rampur Panchayat', lat: 18.61452, lng: 78.79123, dist: 'Jagtial' },
-                    { name: 'Koremula Hamlet', lat: 17.38504, lng: 78.48671, dist: 'Medchal' },
                   ].map((preset) => (
                     <button
                       key={preset.name}
@@ -1895,7 +1894,7 @@ export default function PublicReportPage() {
                         fontSize: 13,
                         boxSizing: 'border-box',
                         background: '#ffffff',
-                        fontFamily: 'monospace',
+                        fontFamily: 'var(--font-mono)',
                         fontWeight: 600,
                       }}
                     />

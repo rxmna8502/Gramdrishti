@@ -95,7 +95,7 @@ const INITIAL_AGENTS: SimulatedAgent[] = [
     handle: '@sarpanch_devidas',
     role: 'Gram Panchayat Sarpanch',
     avatar: 'DS',
-    demographics: '48 yrs · Elected council head · Pipri Gram Panchayat',
+    demographics: '48 yrs · Elected council head · Konaraopet Gram Panchayat',
     stance: 'Proposes ₹3.8L MGNREGA check-dam desilting + JJM recharge shaft',
     skepticism: 4,
     sentiment: 'positive',
@@ -471,7 +471,7 @@ export function MiroFishSwarmSimulation() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 24, fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+    <div style={{ display: 'grid', gap: 24 }}>
       {/* Header Banner */}
       <div
         style={{
@@ -743,7 +743,7 @@ export function MiroFishSwarmSimulation() {
                 <span>Likes: {post.likes}</span>
                 <span>Shares: {post.shares}</span>
                 <span>Replies: {post.replies}</span>
-                <span style={{ marginLeft: 'auto', fontFamily: 'ui-monospace, monospace' }}>Round {post.round}</span>
+                <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)' }}>Round {post.round}</span>
               </div>
             </div>
           ))}

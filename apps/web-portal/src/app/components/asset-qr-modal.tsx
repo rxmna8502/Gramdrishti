@@ -32,7 +32,7 @@ export function AssetQrModal({
     assetId: initialSpec?.assetId || 'JJM-TS-0492',
     infraType: initialSpec?.infraType || 'Solar Dual-Pump Borewell',
     scheme: initialSpec?.scheme || 'Jal Jeevan Mission (JJM)',
-    gramPanchayat: initialSpec?.gramPanchayat || 'Pipri Gram Panchayat, Ward 03',
+    gramPanchayat: initialSpec?.gramPanchayat || 'Konaraopet Gram Panchayat, Ward 03',
     block: initialSpec?.block || 'Vemulawada',
     district: initialSpec?.district || 'Rajanna Sircilla',
     state: initialSpec?.state || 'Telangana',
@@ -91,7 +91,6 @@ export function AssetQrModal({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
-        fontFamily: 'Manrope, Poppins, system-ui, -apple-system, sans-serif',
       }}
     >
       <div
@@ -226,7 +225,7 @@ export function AssetQrModal({
               <div style={{ display: 'grid', gap: 4, marginTop: 4, fontSize: 12 }}>
                 <div>
                   <span style={{ color: '#64748b', fontSize: 10, textTransform: 'uppercase' }}>Asset ID:</span>{' '}
-                  <strong style={{ color: '#0f172a', fontFamily: 'monospace' }}>{spec.assetId}</strong>
+                  <strong style={{ color: '#0f172a', fontFamily: 'var(--font-mono)' }}>{spec.assetId}</strong>
                 </div>
                 <div>
                   <span style={{ color: '#64748b', fontSize: 10, textTransform: 'uppercase' }}>Type:</span>{' '}

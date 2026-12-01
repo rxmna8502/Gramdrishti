@@ -53,7 +53,7 @@ describe('web portal foundation', () => {
     );
   });
 
-  it('exposes the evaluation lab in the primary navigation', () => {
+  it('exposes only the five core workflow destinations in primary navigation and restricts specialist labs', () => {
     expect(navItems).toContain('Multimodal Evaluation Lab');
     expect(primaryNavigation.map((item) => item.label)).toEqual([
       'Overview',
@@ -61,8 +61,6 @@ describe('web portal foundation', () => {
       'Evidence',
       'AI Analysis',
       'Recommendations',
-      'Evaluation',
-      'Governance',
     ]);
     expect(MULTIMODAL_TRACE_API_PATH).toBe('/api/v1/evaluation/multimodal/traces');
     expect(MULTIMODAL_REVIEW_API_PATH).toBe('/api/v1/evaluation/multimodal/reviews');
@@ -251,6 +249,10 @@ describe('web portal foundation', () => {
       'Recommendations',
     ]);
     expect(canAccessView(profile, 'Multimodal Evaluation Lab')).toBe(false);
+    expect(canAccessView(profile, 'Governance / Dataset')).toBe(false);
+    expect(canAccessView(profile, 'AI Inspection Lab')).toBe(false);
+    expect(canAccessView(profile, 'AI Analysis')).toBe(false);
+    expect(canAccessView(profile, 'Root Cause Analysis')).toBe(false);
     expect(canAccessView(profile, 'Reports')).toBe(true);
   });
 

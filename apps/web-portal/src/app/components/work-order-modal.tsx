@@ -78,7 +78,6 @@ export function WorkOrderModal({ isOpen, onClose, order }: WorkOrderModalProps) 
           padding: 32,
           boxSizing: 'border-box',
           color: '#0f172a',
-          fontFamily: 'Manrope, Poppins, system-ui, sans-serif',
         }}
       >
         {/* Printable Sheet Container */}
@@ -148,7 +147,7 @@ export function WorkOrderModal({ isOpen, onClose, order }: WorkOrderModalProps) 
               </div>
               <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: 6 }}>
                 <span style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>GEO COORDINATES</span>
-                <div style={{ fontFamily: 'monospace' }}>{order.coordinates}</div>
+                <div style={{ fontFamily: 'var(--font-mono)' }}>{order.coordinates}</div>
               </div>
             </div>
 

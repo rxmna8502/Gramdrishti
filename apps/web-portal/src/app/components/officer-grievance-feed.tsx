@@ -41,7 +41,7 @@ const INITIAL_GRIEVANCES: OfficerGrievance[] = [
     id: 'GD-CIV-22535',
     citizenName: 'Ramana',
     citizenPhone: '9182586145',
-    village: 'Pipri Gram Panchayat',
+    village: 'Konaraopet Gram Panchayat',
     ward: 'Ward 03',
     category: 'water',
     assetTag: 'BW-704',
@@ -121,7 +121,7 @@ const INITIAL_GRIEVANCES: OfficerGrievance[] = [
     id: 'GD-CIV-88312',
     citizenName: 'B. Mallaiah',
     citizenPhone: '9440212345',
-    village: 'Pipri Gram Panchayat',
+    village: 'Konaraopet Gram Panchayat',
     ward: 'Ward 01',
     category: 'roads',
     assetTag: 'RD-209',
@@ -319,7 +319,7 @@ export function OfficerGrievanceFeed() {
       scheme: grievance.scheme,
       village: `${grievance.village}, ${grievance.ward}`,
       district: 'Rajanna Sircilla',
-      coordinates: '18.52043 N, 73.85674 E',
+      coordinates: '18.48650 N, 78.76520 E',
       complainantName: grievance.citizenName,
       complainantPhone: `+91 ${grievance.citizenPhone}`,
       rootCause: grievance.aiRootCause,
@@ -540,7 +540,7 @@ export function OfficerGrievanceFeed() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <strong style={{ fontSize: 13, color: '#173D32', fontFamily: 'ui-monospace, monospace' }}>
+                    <strong style={{ fontSize: 13, color: '#173D32', fontFamily: 'var(--font-mono)' }}>
                       {item.id}
                     </strong>
                     <span
@@ -600,7 +600,7 @@ export function OfficerGrievanceFeed() {
             {/* Top Details */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontSize: 12, fontFamily: 'ui-monospace, monospace', color: '#173D32', fontWeight: 800 }}>
+                <span style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: '#173D32', fontWeight: 800 }}>
                   {selectedGrievance.id}
                 </span>
                 <span
