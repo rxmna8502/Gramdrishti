@@ -18,7 +18,7 @@ interface SimulateRoundRequest {
 export async function POST(req: NextRequest) {
   try {
     const body: SimulateRoundRequest = await req.json();
-    const { round, injectedVariables = [], agents = [] } = body;
+    const { round, injectedVariables = [] } = body;
 
     const aiInferenceUrl =
       process.env.AI_INFERENCE_SERVICE_URL ||

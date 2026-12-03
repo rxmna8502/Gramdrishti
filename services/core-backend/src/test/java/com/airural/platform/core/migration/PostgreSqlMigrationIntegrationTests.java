@@ -53,7 +53,7 @@ class PostgreSqlMigrationIntegrationTests {
                 .sorted(Comparator.comparingInt(Integer::parseInt))
                 .toList();
 
-        assertThat(expectedVersions).hasSize(35);
+        assertThat(expectedVersions).hasSize(38);
         assertThat(appliedVersions).containsExactlyElementsOf(expectedVersions);
         assertThat(flyway.info().pending()).isEmpty();
         assertThat(flyway.info().current().getVersion().toString())
@@ -62,6 +62,29 @@ class PostgreSqlMigrationIntegrationTests {
         assertThat(tableExists("identity", "email_challenges")).isTrue();
         assertThat(tableExists("survey", "survey_submissions")).isTrue();
         assertThat(tableExists("evaluation", "multimodal_human_reviews")).isTrue();
+        assertThat(tableExists("civic", "citizen_grievances")).isTrue();
+        assertThat(tableExists("civic", "panchayat_work_orders")).isTrue();
+        assertGdCiv22535CoordinatesTelangana();
+    }
+
+    private void assertGdCiv22535CoordinatesTelangana() throws SQLException {
+        try (Connection connection = DriverManager.getConnection(
+                        POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+                Statement statement = connection.createStatement();
+                ResultSet grievance = statement.executeQuery(
+                        "SELECT latitude, longitude FROM civic.citizen_grievances WHERE ticket_id = 'GD-CIV-22535'")) {
+            assertThat(grievance.next()).isTrue();
+            assertThat(grievance.getBigDecimal("latitude")).isEqualByComparingTo("18.4865");
+            assertThat(grievance.getBigDecimal("longitude")).isEqualByComparingTo("78.7652");
+        }
+        try (Connection connection = DriverManager.getConnection(
+                        POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+                Statement statement = connection.createStatement();
+                ResultSet workOrder = statement.executeQuery(
+                        "SELECT coordinates FROM civic.panchayat_work_orders WHERE order_id = 'GP-PIP-2026-089'")) {
+            assertThat(workOrder.next()).isTrue();
+            assertThat(workOrder.getString("coordinates")).isEqualTo("18.48650 N, 78.76520 E");
+        }
     }
 
     private List<String> expectedMigrationVersions() throws Exception {

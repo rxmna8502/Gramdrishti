@@ -5,17 +5,15 @@
 // Architecture fit: Feeds frontline observations directly into the GramDristi Root-Cause AI ingestion engine.
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { BrandLogo, PRODUCT_BRAND } from '../components/brand';
+import { BrandLogo } from '../components/brand';
 import { QrScannerModal, ScannedAssetData } from '../components/qr-scanner-modal';
 import { MobileGatewayModal } from '../components/mobile-gateway-modal';
 import { OfflineIndicator } from '../components/offline-indicator';
 import { LanguageSelector } from '../components/language-selector';
 import { GrievanceTracker } from '../components/grievance-tracker';
-import { useTranslation } from '../i18n/context';
 import { enqueueGrievance } from '../lib/offline-storage';
 
 export default function PublicReportPage() {
-  const { t } = useTranslation();
 
   // URL / Scanned Asset parameters
   const [assetId, setAssetId] = useState('');
@@ -41,7 +39,7 @@ export default function PublicReportPage() {
   const [manualCoordsMode, setManualCoordsMode] = useState(false);
 
   // Media: Photo
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isAnalyzingPhoto, setIsAnalyzingPhoto] = useState(false);
   const [photoAnalysis, setPhotoAnalysis] = useState<{
@@ -55,7 +53,7 @@ export default function PublicReportPage() {
   // Media: Voice Note
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isTranscribingVoice, setIsTranscribingVoice] = useState(false);
   const [voiceTranscription, setVoiceTranscription] = useState<{

@@ -10,20 +10,15 @@ import {
   getPendingSurveys,
   getAllSurveys,
   getAllEvidence,
-  updateSurveyStatus,
   enqueueEvidence,
   getPendingEvidence,
   getQueueCounts,
   clearSyncedRecords,
-  cacheSurveyDefinition,
   setIDBFactory,
-  StorageQuotaError,
 } from '../src/app/lib/offline-storage';
 import {
   flushOfflineQueue,
-  generateIdempotencyKey,
   syncMutex,
-  SyncMutex,
 } from '../src/app/lib/sync-manager';
 
 const STATE_FILE = path.resolve(__dirname, '../.pwa_bridge_idb_state.json');
@@ -135,7 +130,7 @@ class MemoryIDBDatabase {
     this.stores.set(name, s);
     return s;
   }
-  transaction(names: any, mode: any) {
+  transaction(names: any, _mode: any) {
     const storeName = typeof names === 'string' ? names : names[0];
     let store = this.stores.get(storeName);
     if (!store) {

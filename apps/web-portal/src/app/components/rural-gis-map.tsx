@@ -250,7 +250,11 @@ export function RuralGisMap({
       cancelled = true;
       setMapReady(false);
       if (leafletMapRef.current) {
-        leafletMapRef.current.remove();
+        try {
+          leafletMapRef.current.remove();
+        } catch {
+          // Ignore Leaflet cleanup errors when detached in headless/jsdom environments
+        }
         leafletMapRef.current = null;
         markersLayerRef.current = null;
       }

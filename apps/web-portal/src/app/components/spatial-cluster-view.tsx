@@ -82,7 +82,7 @@ export function SpatialClusterView({
           groups[key].push(item);
         }
 
-        const generated: IncidentCluster[] = Object.entries(groups).slice(0, 5).map(([key, groupItems], index) => {
+        const generated: IncidentCluster[] = Object.entries(groups).slice(0, 5).map(([_key, groupItems], index) => {
           const lead = groupItems[0];
           const sectorName = (lead.category || 'Infrastructure').charAt(0).toUpperCase() + (lead.category || 'Infrastructure').slice(1);
           const timeAgo = lead.createdAt ? `${Math.max(1, Math.round((Date.now() - new Date(lead.createdAt).getTime()) / 3600000))} hours ago` : 'Recent';

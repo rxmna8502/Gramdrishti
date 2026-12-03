@@ -872,7 +872,6 @@ export function MultimodalEvaluationLab({
   onLoadServerTraces: () => Promise<void>;
   onSubmitServerReview: (payload: MultimodalReviewPayload) => Promise<void>;
 }>) {
-  const { t } = useTranslation();
   const [artifacts, setArtifacts] = useState<MultimodalEvaluationArtifact[]>([]);
   const [scores, setScores] = useState(emptyMultimodalScores);
   const [failureClass, setFailureClass] = useState('NONE');
@@ -1439,7 +1438,6 @@ export function LiveDecisionTrace({
   canRun: boolean;
   processingStage?: string;
 }>) {
-  const { t } = useTranslation();
   const hasCitations = Boolean(rag?.citations.length);
   const citationFieldsValid = Boolean(
     rag?.citations.length &&

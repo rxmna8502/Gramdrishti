@@ -148,11 +148,19 @@ public class AiFoundationService {
         }
         long retrievalLatency = Duration.between(retrievalStarted, Instant.now()).toMillis();
         Instant inferenceStarted = Instant.now();
-        String supportStatus = value(retrieved.supportStatus(), citations.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "SUPPORTED");
-        String validationStatus = value(retrieved.citationValidationStatus(), citations.isEmpty() ? "NOT_APPLICABLE" : "VALIDATED");
+        String supportStatus = retrieved.unavailable()
+                ? (citations.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "SUPPORTED")
+                : value(retrieved.supportStatus(), citations.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "SUPPORTED");
+        String validationStatus = retrieved.unavailable()
+                ? (citations.isEmpty() ? "NOT_APPLICABLE" : "VALIDATED")
+                : value(retrieved.citationValidationStatus(), citations.isEmpty() ? "NOT_APPLICABLE" : "VALIDATED");
         String answer = citations.isEmpty()
-                ? value(retrieved.answer(), "Insufficient trusted evidence was retrieved to answer this question.")
-                : value(retrieved.answer(), "RAG answer grounded in " + citations.size() + " citation(s): " + safeQuery);
+                ? (retrieved.unavailable()
+                        ? "Insufficient trusted evidence was retrieved to answer this question."
+                        : value(retrieved.answer(), "Insufficient trusted evidence was retrieved to answer this question."))
+                : (retrieved.unavailable()
+                        ? "RAG answer grounded in " + citations.size() + " citation(s): " + safeQuery
+                        : value(retrieved.answer(), "RAG answer grounded in " + citations.size() + " citation(s): " + safeQuery));
         long inferenceLatency = Duration.between(inferenceStarted, Instant.now()).toMillis();
         String modelId = value(request.modelId(), "gramdrishti-sovereign:0.5b");
         gatewayService.recordRagInference(userId, modelId, safeQuery, answer, inferenceLatency);

@@ -1,8 +1,6 @@
-import { NextRequest } from 'next/server';
-
 const CORE_BACKEND_URL = process.env.CORE_BACKEND_URL || 'http://core-backend:8080';
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const backendRes = await fetch(`${CORE_BACKEND_URL}/api/v1/telemetry/stream`, {
       headers: {

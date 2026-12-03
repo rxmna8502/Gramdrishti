@@ -19,7 +19,6 @@ import { UniversalCivicIntake } from './components/universal-civic-intake';
 import { SpatialClusterView } from './components/spatial-cluster-view';
 import {
   QrScannerModal,
-  parseAssetQrPayload,
   type ScannedAssetData,
 } from './components/qr-scanner-modal';
 import { AssetQrModal } from './components/asset-qr-modal';
@@ -2276,46 +2275,6 @@ export default function WebPortalSprintOnePage({
   function fileChanged(event: ChangeEvent<HTMLInputElement>) {
     setSelectedFile(event.target.files?.[0] ?? null);
   }
-
-  const workflowItems = [
-    {
-      label: 'Survey',
-      detail: state.survey?.status ?? 'Not started',
-      complete: Boolean(state.survey),
-    },
-    {
-      label: 'Evidence',
-      detail: state.evidence ? 'Uploaded' : 'Awaiting file',
-      complete: Boolean(state.evidence),
-    },
-    {
-      label: 'RAG',
-      detail: state.rag ? `${state.rag.citations.length} citations` : 'Not run',
-      complete: Boolean(state.rag),
-    },
-    {
-      label: 'AI analysis',
-      detail: state.llmAnalysis ? 'Qwen complete' : 'Not run',
-      complete: Boolean(state.llmAnalysis),
-    },
-    {
-      label: 'Root cause',
-      detail: state.rootCauseAnalysis ? 'Structured' : 'Not run',
-      complete: Boolean(state.rootCauseAnalysis),
-    },
-    {
-      label: 'Recommendations',
-      detail: state.recommendations ? `${state.recommendations.options.length} options` : 'Not run',
-      complete: Boolean(state.recommendations),
-    },
-    {
-      label: 'Review',
-      detail: state.trainingCandidates?.length
-        ? `${state.trainingCandidates.length} candidates`
-        : 'Human gate',
-      complete: false,
-    },
-  ];
   const selectedHumanEvaluationExample = state.humanEvaluation?.examples.find(
     (example) => example.exampleId === humanEvaluationExampleId,
   );
@@ -2512,35 +2471,6 @@ export default function WebPortalSprintOnePage({
       </button>
     );
   };
-  const workflowViewByLabel: Record<string, string> = {
-    Survey: 'Survey',
-    Evidence: 'Evidence / RAG',
-    RAG: 'Evidence / RAG',
-    'AI analysis': 'Live Decision Trace',
-    'Root cause': 'Root Cause Analysis',
-    Recommendations: 'Recommendations',
-    Review: 'Training Review',
-  };
-  const visibleWorkflowItems = state.profile
-    ? workflowItems.filter((item) => canAccessView(state.profile!, workflowViewByLabel[item.label]))
-    : [];
-  const nextAction =
-    state.profile && !state.survey && canAccessView(state.profile, 'Survey')
-      ? { view: 'Survey', title: 'Open field intelligence', label: 'Open field intelligence' }
-      : state.profile && !state.evidence && canAccessView(state.profile, 'Evidence / RAG')
-        ? { view: 'Evidence / RAG', title: 'Review the evidence workspace', label: 'Open evidence' }
-        : state.profile && canAccessView(state.profile, 'Live Decision Trace')
-          ? {
-              view: 'Live Decision Trace',
-              title: 'Continue the intelligence workflow',
-              label: 'Open AI analysis',
-            }
-          : {
-              view: 'User Profile',
-              title: 'Review your account scope',
-              label: 'View access profile',
-            };
-
   function openWorkspace(view?: string) {
     if (!view) {
       window.sessionStorage.removeItem(WORKSPACE_INTENT_STORAGE_KEY);
@@ -5593,22 +5523,4 @@ function formatFieldValue(value: unknown) {
   if (value === null || value === undefined || value === '') return 'Not recorded';
   if (typeof value === 'object') return Object.values(value as Record<string, unknown>).join(', ');
   return String(value);
-}
-
-function ActivityItem({
-  label,
-  value,
-  complete,
-}: Readonly<{ label: string; value: string; complete: boolean }>) {
-  return (
-    <li className="activityItem">
-      <span className={`activityMarker ${complete ? 'complete' : ''}`} aria-hidden="true">
-        {complete ? 'OK' : '-'}
-      </span>
-      <span>
-        <strong>{label}</strong>
-        <small>{value}</small>
-      </span>
-    </li>
-  );
 }
