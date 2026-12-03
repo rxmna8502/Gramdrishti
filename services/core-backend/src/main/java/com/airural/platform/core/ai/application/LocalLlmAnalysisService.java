@@ -53,7 +53,7 @@ public class LocalLlmAnalysisService {
             ObjectMapper objectMapper,
             RestTemplateBuilder restTemplateBuilder,
             @Value("${airural.ai.gateway.inference-service-url:http://localhost:8101}") String inferenceServiceUrl,
-            @Value("${airural.ai.gateway.default-model:qwen2.5:0.5b}") String configuredModel,
+            @Value("${airural.ai.gateway.default-model:gramdrishti-sovereign:0.5b}") String configuredModel,
             @Value("${airural.ai.gateway.timeout-seconds:130}") int timeoutSeconds) {
         this.surveys = surveys;
         this.submissions = submissions;

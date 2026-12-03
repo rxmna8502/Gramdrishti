@@ -21,8 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Generates and governs recommendation options for human decision support. */
 @Service
 public class RecommendationIntelligenceService {
-    private static final String MODEL_ID = "qwen2.5-local";
-    private static final String MODEL_VERSION = "qwen2.5:0.5b";
+    private static final String MODEL_ID = "gramdrishti-sovereign:0.5b";
+    private static final String MODEL_VERSION = "gramdrishti-sovereign:0.5b";
     private static final String PROMPT_VERSION = "RECOMMENDATION_GENERATION@1.0.0";
 
     private final JdbcOperations jdbcTemplate;

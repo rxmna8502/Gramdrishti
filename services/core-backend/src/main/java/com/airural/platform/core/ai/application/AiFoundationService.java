@@ -125,19 +125,40 @@ public class AiFoundationService {
         RagServiceResult retrieved = callRagService(request, safeQuery, request.topK() == null ? 5 : request.topK());
         List<CitationResponse> citations = retrieved.citations();
         boolean insufficientEvidence = "INSUFFICIENT_EVIDENCE".equalsIgnoreCase(retrieved.supportStatus());
+        if (governedEvidence && retrieved.unavailable()) {
+            long retrievalLatency = Duration.between(retrievalStarted, Instant.now()).toMillis();
+            String modelId = value(request.modelId(), "gramdrishti-sovereign:0.5b");
+            String answer = "Trusted RAG retrieval service is currently unavailable. No grounded answer can be generated.";
+            RAGRequestEntity rag = ragRequestRepository.save(new RAGRequestEntity(
+                    userId, safeQuery, value(request.collectionName(), "knowledge"), modelId, "FAILED", answer, retrievalLatency, 0L));
+            return new RagQueryResponse(
+                    rag.id(),
+                    answer,
+                    List.of(),
+                    retrievalLatency,
+                    0L,
+                    "RAG_SERVICE_UNAVAILABLE",
+                    "FAILED",
+                    "Governed RAG retrieval failed closed because rag-service was unreachable.",
+                    retrieved.promptVersion(),
+                    modelId);
+        }
         if (citations.isEmpty() && !insufficientEvidence && !governedEvidence) {
             citations = vectorSearchService.hybridSearch(value(request.collectionName(), "knowledge"), safeQuery, request.topK() == null ? 5 : request.topK());
         }
-        if (citations.isEmpty() && !insufficientEvidence && !governedEvidence) {
-            citations = List.of(new CitationResponse("RAG_PIPELINE", "NO_VECTOR_MATCH", "No vector or service match was available; answer is limited to the query context.", 0.1));
-        }
         long retrievalLatency = Duration.between(retrievalStarted, Instant.now()).toMillis();
         Instant inferenceStarted = Instant.now();
-        String answer = value(retrieved.answer(), "RAG answer grounded in " + citations.size() + " citation(s): " + safeQuery);
+        String supportStatus = value(retrieved.supportStatus(), citations.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "SUPPORTED");
+        String validationStatus = value(retrieved.citationValidationStatus(), citations.isEmpty() ? "NOT_APPLICABLE" : "VALIDATED");
+        String answer = citations.isEmpty()
+                ? value(retrieved.answer(), "Insufficient trusted evidence was retrieved to answer this question.")
+                : value(retrieved.answer(), "RAG answer grounded in " + citations.size() + " citation(s): " + safeQuery);
         long inferenceLatency = Duration.between(inferenceStarted, Instant.now()).toMillis();
-        String modelId = value(request.modelId(), "qwen2.5-local");
+        String modelId = value(request.modelId(), "gramdrishti-sovereign:0.5b");
         gatewayService.recordRagInference(userId, modelId, safeQuery, answer, inferenceLatency);
-        RAGRequestEntity rag = ragRequestRepository.save(new RAGRequestEntity(userId, safeQuery, value(request.collectionName(), "knowledge"), modelId, "SUCCEEDED", answer, retrievalLatency, inferenceLatency));
+        RAGRequestEntity rag = ragRequestRepository.save(new RAGRequestEntity(
+                userId, safeQuery, value(request.collectionName(), "knowledge"), modelId,
+                citations.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "SUCCEEDED", answer, retrievalLatency, inferenceLatency));
         for (CitationResponse citation : citations) {
             citationRepository.save(new RAGCitationEntity(rag, citation.sourceType(), citation.sourceId(), citation.excerpt(), citation.score()));
         }
@@ -147,11 +168,11 @@ public class AiFoundationService {
                 citations,
                 retrievalLatency,
                 inferenceLatency,
-                retrieved.supportStatus(),
-                retrieved.citationValidationStatus(),
+                supportStatus,
+                validationStatus,
                 retrieved.reasoningSummary(),
                 retrieved.promptVersion(),
-                retrieved.modelId());
+                value(retrieved.modelId(), modelId));
     }
 
     public Page<UsageResponse> usage(Pageable pageable) {
@@ -223,10 +244,10 @@ public class AiFoundationService {
                     Objects.toString(body.get("citation_validation_status"), ""),
                     Objects.toString(body.get("reasoning_summary"), ""),
                     Objects.toString(body.get("prompt_version"), ""),
-                    Objects.toString(body.get("model_id"), ""));
+                    Objects.toString(body.get("model_id"), ""),
+                    false);
         } catch (RestClientException ex) {
-            // VectorSearchService fallback keeps backend tests and offline development deterministic.
-            return RagServiceResult.empty();
+            return RagServiceResult.unavailableResult();
         }
     }
 
@@ -246,7 +267,13 @@ public class AiFoundationService {
     }
 
     private boolean isGovernedEvidenceRequest(Map<String, Object> context) {
-        return context != null && Boolean.parseBoolean(String.valueOf(context.getOrDefault("governed_evaluation", false)))
+        if (context == null) {
+            return false;
+        }
+        if (Boolean.parseBoolean(String.valueOf(context.getOrDefault("governed_only", false)))) {
+            return true;
+        }
+        return Boolean.parseBoolean(String.valueOf(context.getOrDefault("governed_evaluation", false)))
                 && context.get("allowed_source_ids") instanceof List<?> sources && !sources.isEmpty();
     }
 
@@ -279,9 +306,14 @@ public class AiFoundationService {
             String citationValidationStatus,
             String reasoningSummary,
             String promptVersion,
-            String modelId) {
+            String modelId,
+            boolean unavailable) {
         private static RagServiceResult empty() {
-            return new RagServiceResult("", List.of(), "", "", "", "", "");
+            return new RagServiceResult("", List.of(), "", "", "", "", "", false);
+        }
+
+        private static RagServiceResult unavailableResult() {
+            return new RagServiceResult("", List.of(), "RAG_SERVICE_UNAVAILABLE", "FAILED", "", "", "", true);
         }
     }
 

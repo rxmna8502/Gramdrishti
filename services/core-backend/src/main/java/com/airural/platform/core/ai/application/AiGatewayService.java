@@ -36,7 +36,7 @@ public class AiGatewayService {
             AIModelRepository modelRepository,
             InferenceLogRepository inferenceLogRepository,
             TokenUsageRepository usageRepository,
-            @Value("${airural.ai.gateway.default-model:qwen2.5-local}") String defaultModel,
+            @Value("${airural.ai.gateway.default-model:gramdrishti-sovereign:0.5b}") String defaultModel,
             @Value("${airural.ai.gateway.inference-service-url:http://localhost:8101}") String inferenceServiceUrl,
             @Value("${airural.ai.gateway.timeout-seconds:130}") int timeoutSeconds,
             RestTemplateBuilder restTemplateBuilder) {

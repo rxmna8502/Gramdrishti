@@ -65,9 +65,12 @@ export function KnowledgeRagCenter() {
   const [ingestResult, setIngestResult] = useState<{ success: boolean; message: string; details?: any } | null>(null);
 
   // Query console state
-  const [queryString, setQueryString] = useState('What is the recommended recharge strategy for Deccan basalt unconfined aquifers?');
+  const [queryString, setQueryString] = useState(
+    'How do you differentiate physical pipeline leaks from air-lock and what is the BIS fluoride limit?',
+  );
   const [isQuerying, setIsQuerying] = useState(false);
   const [queryResult, setQueryResult] = useState<RagQueryResult | null>(null);
+  const [queryError, setQueryError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -215,6 +218,7 @@ export function KnowledgeRagCenter() {
 
     setIsQuerying(true);
     setQueryResult(null);
+    setQueryError(null);
 
     try {
       const res = await fetch('/api/knowledge/query', {
@@ -223,6 +227,7 @@ export function KnowledgeRagCenter() {
         body: JSON.stringify({
           query: queryString.trim(),
           domain: domainFilter,
+          governed_only: true,
           top_k: 5,
         }),
       });
@@ -232,10 +237,10 @@ export function KnowledgeRagCenter() {
         setQueryResult(data);
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Failed to execute query against RAG service.');
+        setQueryError(err.error || 'Failed to execute query against RAG service.');
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to communicate with RAG endpoint.');
+      setQueryError(err.message || 'Failed to communicate with RAG endpoint.');
     } finally {
       setIsQuerying(false);
     }
@@ -288,12 +293,28 @@ Field linemen must balance single-phase household loads across all three feeder 
     }
   };
 
+  const DOMAIN_ALIAS_GROUPS: Record<string, string[]> = {
+    water: ['water', 'water_sanitation', 'sanitation'],
+    water_sanitation: ['water', 'water_sanitation', 'sanitation'],
+    sanitation: ['sanitation', 'water', 'water_sanitation'],
+    health: ['health', 'healthcare', 'rural_healthcare'],
+    healthcare: ['health', 'healthcare', 'rural_healthcare'],
+    rural_healthcare: ['health', 'healthcare', 'rural_healthcare'],
+    energy: ['energy', 'rural_energy_livelihood', 'livelihood'],
+    rural_energy_livelihood: ['energy', 'rural_energy_livelihood', 'livelihood'],
+    livelihood: ['livelihood', 'energy', 'rural_energy_livelihood'],
+  };
+
   const filteredDocs = documents.filter((doc) => {
     const matchesSearch =
       doc.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
       doc.source.toLowerCase().includes(searchFilter.toLowerCase()) ||
       doc.publisher.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesDomain = domainFilter === 'all' || doc.domain === domainFilter;
+    if (domainFilter === 'all') return matchesSearch;
+    const normalizedFilter = domainFilter.toLowerCase();
+    const normalizedDocDomain = (doc.domain || '').toLowerCase();
+    const accepted = DOMAIN_ALIAS_GROUPS[normalizedFilter] || [normalizedFilter];
+    const matchesDomain = accepted.includes(normalizedDocDomain);
     return matchesSearch && matchesDomain;
   });
 
@@ -850,14 +871,29 @@ Field linemen must balance single-phase household loads across all three feeder 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>SAMPLE QUERIES:</span>
             {[
-              'What is the recommended recharge strategy for Deccan basalt unconfined aquifers?',
-              'What are the mandatory prohibitions for borehole drilling in unconfined basalt?',
-              'How can MGNREGA funds be converged for check-dam desilting in Vemulawada Rural?',
-            ].map((q, idx) => (
+              {
+                label: 'DOC-JJM-001: Leaks vs Air-Lock & Fluoride',
+                domain: 'water',
+                query: 'How do you differentiate physical pipeline leaks from air-lock and what is the BIS fluoride limit?',
+              },
+              {
+                label: 'DOC-HEALTH-001: PHC Stockouts & Cold-Chain',
+                domain: 'health',
+                query: 'How do you diagnose PHC essential drug stockouts vs ILR cold-chain failure above 8°C for oxytocin?',
+              },
+              {
+                label: 'DOC-ENERGY-001: Solar F01/F02 & MGNREGA ERR',
+                domain: 'energy',
+                query: 'What are solar microgrid inverter fault codes F01 F02 and MGNREGA wage delay ERR-01 through ERR-04?',
+              },
+            ].map((sample, idx) => (
               <button
                 key={idx}
                 type="button"
-                onClick={() => setQueryString(q)}
+                onClick={() => {
+                  setDomainFilter(sample.domain);
+                  setQueryString(sample.query);
+                }}
                 style={{
                   padding: '4px 10px',
                   background: '#f8fafc',
@@ -868,12 +904,31 @@ Field linemen must balance single-phase household loads across all three feeder 
                   cursor: 'pointer',
                 }}
               >
-                {q}
+                {sample.label}
               </button>
             ))}
           </div>
 
-          <form onSubmit={handleRunQuery} style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+          <form onSubmit={handleRunQuery} style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
+            <select
+              aria-label="Query domain filter"
+              value={domainFilter}
+              onChange={(e) => setDomainFilter(e.target.value)}
+              style={{
+                padding: '10px 12px',
+                border: '1px solid #cbd5e1',
+                borderRadius: 6,
+                fontSize: 13,
+                background: '#ffffff',
+              }}
+            >
+              <option value="all">All Domains</option>
+              <option value="water">Water &amp; Sanitation</option>
+              <option value="health">Rural Healthcare</option>
+              <option value="energy">Energy &amp; Livelihood</option>
+              <option value="irrigation">Irrigation</option>
+              <option value="schemes">Schemes</option>
+            </select>
             <input
               type="text"
               value={queryString}
@@ -881,6 +936,7 @@ Field linemen must balance single-phase household loads across all three feeder 
               placeholder="Ask an institutional or technical question..."
               style={{
                 flex: 1,
+                minWidth: 240,
                 padding: '10px 14px',
                 border: '1px solid #cbd5e1',
                 borderRadius: 6,
@@ -905,6 +961,23 @@ Field linemen must balance single-phase household loads across all three feeder 
               {isQuerying ? 'Retrieving & Verifying...' : 'Run RAG Query'}
             </button>
           </form>
+
+          {queryError && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: 16,
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                color: '#991b1b',
+                padding: '12px 16px',
+                borderRadius: 6,
+                fontSize: 13,
+              }}
+            >
+              {queryError}
+            </div>
+          )}
 
           {/* Query Results */}
           {queryResult && (

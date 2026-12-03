@@ -22,8 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Root-cause engine that transforms rural data, evidence, and RAG knowledge into reviewable causal analysis. */
 @Service
 public class RootCauseIntelligenceService {
-    private static final String MODEL_ID = "qwen2.5-local";
-    private static final String MODEL_VERSION = "qwen2.5:0.5b";
+    private static final String MODEL_ID = "gramdrishti-sovereign:0.5b";
+    private static final String MODEL_VERSION = "gramdrishti-sovereign:0.5b";
     private static final String PROMPT_VERSION = "ROOT_CAUSE_INTELLIGENCE@1.0.0";
     private static final List<String> DOMAINS = List.of("AGRICULTURE", "WATER", "HEALTHCARE", "EDUCATION", "EMPLOYMENT", "INFRASTRUCTURE", "NUTRITION", "LIVELIHOOD", "CLIMATE", "GOVERNANCE", "SANITATION", "ENERGY", "OTHER");
 

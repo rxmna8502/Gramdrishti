@@ -50,7 +50,7 @@ export {
 } from './components/decision-support';
 
 const API_BASE = process.env.NEXT_PUBLIC_CORE_BACKEND_URL ?? 'http://localhost:8080';
-const LLM_MODEL = process.env.NEXT_PUBLIC_LLM_MODEL ?? 'qwen2.5:0.5b';
+const LLM_MODEL = process.env.NEXT_PUBLIC_LLM_MODEL ?? 'gramdrishti-sovereign:0.5b';
 const PLATFORM_ORG_ID = '00000000-0000-0000-0000-000000000001';
 const SESSION_STORAGE_KEY = 'rural-intelligence.web-session';
 const WORKSPACE_INTENT_STORAGE_KEY = 'rural-intelligence.workspace-intent';
