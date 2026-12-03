@@ -43,6 +43,12 @@ public class GrievanceDtos {
             String smsMessage
     ) {}
 
+    public record ResolveGrievanceRequest(
+            String resolutionNotes,
+            String smsMessage,
+            Boolean verifiedByCitizen
+    ) {}
+
     public record CreateWorkOrderRequest(
             @NotBlank String ticketId,
             @NotBlank String approvedBy,

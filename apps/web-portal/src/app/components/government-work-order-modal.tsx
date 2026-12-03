@@ -35,7 +35,8 @@ export function GovernmentWorkOrderModal({
   if (!workOrder) return null;
 
   const verificationHash = `GD-VERIFY-SHA256-${workOrder.orderId}-${workOrder.ticketId}-APPROVED-GOV-IN`;
-  const trackingUrl = `http://localhost:3000/report?ticket=${workOrder.ticketId}`;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const trackingUrl = `${origin}/report?ticket=${workOrder.ticketId}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(
     trackingUrl
   )}`;

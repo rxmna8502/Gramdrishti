@@ -54,9 +54,11 @@ public class GrievanceController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String searchTerm,
+            @RequestParam(required = false) String search,
             Pageable pageable,
             HttpServletRequest http) {
-        Page<GrievanceResponse> page = service.searchGrievances(status, category, searchTerm, pageable);
+        String effectiveSearch = (searchTerm != null && !searchTerm.isBlank()) ? searchTerm : search;
+        Page<GrievanceResponse> page = service.searchGrievances(status, category, effectiveSearch, pageable);
         return ResponseEntity.ok(ApiResponse.success(page, RequestIds.from(http)));
     }
 
@@ -67,6 +69,16 @@ public class GrievanceController {
             @RequestBody DispatchLinemanRequest request,
             HttpServletRequest http) {
         GrievanceResponse response = service.dispatchLineman(ticketId, request);
+        return ResponseEntity.ok(ApiResponse.success(response, RequestIds.from(http)));
+    }
+
+    @Operation(summary = "Resolve citizen grievance", description = "Transitions a work-order-issued grievance to Stage 5 resolved and records citizen notification.")
+    @PatchMapping("/{ticketId}/resolve")
+    public ResponseEntity<ApiResponse<GrievanceResponse>> resolveGrievance(
+            @PathVariable String ticketId,
+            @RequestBody(required = false) ResolveGrievanceRequest request,
+            HttpServletRequest http) {
+        GrievanceResponse response = service.resolveGrievance(ticketId, request);
         return ResponseEntity.ok(ApiResponse.success(response, RequestIds.from(http)));
     }
 

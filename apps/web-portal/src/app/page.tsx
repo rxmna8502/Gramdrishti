@@ -3135,7 +3135,7 @@ export default function WebPortalSprintOnePage({
                 </div>
 
                 {fieldIntelligenceTab === 'grievances' ? (
-                  <GrievanceWorkOrderCenter />
+                  <GrievanceWorkOrderCenter onUpdated={() => void refreshOperationalData()} />
                 ) : fieldIntelligenceTab === 'gis' ? (
                   <RuralGisMap height={540} />
                 ) : (
@@ -3179,7 +3179,7 @@ export default function WebPortalSprintOnePage({
                               description: draft.description,
                               latitude: draft.latitude,
                               longitude: draft.longitude,
-                              priority: 'HIGH',
+                              priority: 'High',
                             }),
                           });
                           const payload = await response.json().catch(() => null);

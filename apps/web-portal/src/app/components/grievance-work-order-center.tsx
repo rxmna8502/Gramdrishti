@@ -16,11 +16,19 @@ interface GrievanceItem {
   infraTitle: string;
   scheme: string;
   description: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  stage?: number;
   priority: string;
   status: string;
   aiRootCause: string;
   affectedPopulation: number;
   recommendedScheme: string;
+  assignedLineman?: {
+    name: string;
+    role: string;
+    phone: string;
+  };
   assignedLinemanName?: string;
   assignedLinemanPhone?: string;
   linemanEtaHours?: number;
@@ -37,7 +45,26 @@ interface LinemanSummary {
   activeTickets: number;
 }
 
-export function GrievanceWorkOrderCenter() {
+function parseBudgetBreakdown(rawJson?: string | null): Array<{ item: string; cost: number }> {
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((row: { item?: string; cost?: number }) => ({
+          item: String(row.item || 'Engineering Component'),
+          cost: Number(row.cost || 0),
+        }));
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return [];
+}
+
+export function GrievanceWorkOrderCenter({
+  onUpdated,
+}: Readonly<{ onUpdated?: () => void }> = {}) {
   const [grievances, setGrievances] = useState<GrievanceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,8 +75,9 @@ export function GrievanceWorkOrderCenter() {
   // Lineman Dispatch Modal State
   const [dispatchModalTicket, setDispatchModalTicket] = useState<GrievanceItem | null>(null);
   const [availableLinemen, setAvailableLinemen] = useState<LinemanSummary[]>([]);
-  const [selectedLinemanName, setSelectedLinemanName] = useState('Mahesh Goud');
-  const [selectedLinemanPhone, setSelectedLinemanPhone] = useState('+91 94401 99887');
+  const [linemenError, setLinemenError] = useState<string | null>(null);
+  const [selectedLinemanName, setSelectedLinemanName] = useState('');
+  const [selectedLinemanPhone, setSelectedLinemanPhone] = useState('');
   const [etaHours, setEtaHours] = useState(2);
   const [isDispatching, setIsDispatching] = useState(false);
   const [dispatchNotice, setDispatchNotice] = useState<string | null>(null);
@@ -57,9 +85,9 @@ export function GrievanceWorkOrderCenter() {
   // Work Order Tender Modal State
   const [activeWorkOrderDoc, setActiveWorkOrderDoc] = useState<WorkOrderDetails | null>(null);
 
-  // Quick Issue Work Order State
-  const [issuingTicket, setIssuingTicket] = useState<GrievanceItem | null>(null);
+  // Work Order & Resolution Action State
   const [isIssuingWo, setIsIssuingWo] = useState(false);
+  const [resolvingTicketId, setResolvingTicketId] = useState<string | null>(null);
 
   const fetchGrievances = useCallback(async () => {
     setLoading(true);
@@ -68,7 +96,7 @@ export function GrievanceWorkOrderCenter() {
       const params = new URLSearchParams();
       if (sectorFilter !== 'all') params.set('category', sectorFilter);
       if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (searchTerm.trim()) params.set('searchTerm', searchTerm.trim());
 
       const res = await fetch(`/api/grievances?${params.toString()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -86,21 +114,24 @@ export function GrievanceWorkOrderCenter() {
     void fetchGrievances();
   }, [fetchGrievances]);
 
-  // Load Linemen for Dispatch Modal
+  // Load Linemen for Dispatch Modal via Next.js proxy
   const loadLinemen = async () => {
+    setLinemenError(null);
     try {
-      const res = await fetch('http://localhost:8080/api/v1/grievances/linemen');
-      if (res.ok) {
-        const data = await res.json();
-        setAvailableLinemen(data.data || []);
+      const res = await fetch('/api/grievances/linemen');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const list: LinemanSummary[] = Array.isArray(data.data) ? data.data : [];
+      setAvailableLinemen(list);
+      if (list.length > 0) {
+        setSelectedLinemanName((prev) => prev || list[0].name);
+        setSelectedLinemanPhone((prev) => prev || list[0].phone);
+      } else {
+        setLinemenError('No certified linemen found in database.');
       }
     } catch {
-      // Fallback predefined certified technicians
-      setAvailableLinemen([
-        { id: '1', name: 'Mahesh Goud', role: 'Certified Field Electrician', phone: '+91 94401 99887', village: 'Vemulawada Rural', activeTickets: 2 },
-        { id: '2', name: 'Srikanth Reddy', role: 'Hydraulic Pipe Fitter', phone: '+91 94401 23456', village: 'Konaraopet', activeTickets: 1 },
-        { id: '3', name: 'Ramesh Naik', role: 'Junior Civil Technician', phone: '+91 94401 55667', village: 'Mustabad', activeTickets: 0 },
-      ]);
+      setAvailableLinemen([]);
+      setLinemenError('Could not load certified linemen from backend.');
     }
   };
 
@@ -111,31 +142,36 @@ export function GrievanceWorkOrderCenter() {
   };
 
   const handleDispatch = async () => {
-    if (!dispatchModalTicket) return;
+    if (!dispatchModalTicket || !selectedLinemanName) return;
     setIsDispatching(true);
     setDispatchNotice(null);
 
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     try {
-      const res = await fetch(`/api/grievances/${dispatchModalTicket.ticketId}/dispatch`, {
+      const res = await fetch(`/api/grievances/${encodeURIComponent(dispatchModalTicket.ticketId)}/dispatch`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           linemanName: selectedLinemanName,
           linemanPhone: selectedLinemanPhone,
           etaHours: etaHours,
-          smsMessage: `GramDristi Alert: Lineman ${selectedLinemanName} dispatched for ticket #${dispatchModalTicket.ticketId}. ETA: ${etaHours} hours. Tracking: http://localhost:3000/report?ticket=${dispatchModalTicket.ticketId}`,
+          smsMessage: `GramDristi Alert: Lineman ${selectedLinemanName} dispatched for ticket #${dispatchModalTicket.ticketId}. ETA: ${etaHours} hours. Tracking: ${origin}/report?ticket=${dispatchModalTicket.ticketId}`,
         }),
       });
 
-      if (!res.ok) throw new Error('Dispatch failed');
-      const updated = await res.json();
-      setDispatchNotice(`Lineman ${selectedLinemanName} dispatched! Kafka outbox event published and citizen SMS queued.`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.error || 'Dispatch failed');
+      }
+      await res.json();
+      setDispatchNotice(`Lineman ${selectedLinemanName} dispatched! Citizen SMS queued.`);
+      onUpdated?.();
       setTimeout(() => {
         setDispatchModalTicket(null);
         void fetchGrievances();
-      }, 1800);
-    } catch {
-      setDispatchNotice('Failed to dispatch lineman. Please check backend connection.');
+      }, 1200);
+    } catch (err: unknown) {
+      setDispatchNotice(err instanceof Error ? err.message : 'Failed to dispatch lineman.');
     } finally {
       setIsDispatching(false);
     }
@@ -143,86 +179,135 @@ export function GrievanceWorkOrderCenter() {
 
   const handleCreateWorkOrder = async (item: GrievanceItem) => {
     setIsIssuingWo(true);
+    setError(null);
     try {
+      const linemanName = item.assignedLineman?.name || item.assignedLinemanName || 'Gram Panchayat Engineering Cell';
+      const linemanPhone = item.assignedLineman?.phone || item.assignedLinemanPhone || '+91 94401 23456';
       const res = await fetch('/api/work-orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ticketId: item.ticketId,
-          assignedContractor: item.assignedLinemanName || 'Gram Panchayat Engineering Cell',
-          contractorPhone: item.assignedLinemanPhone || '+91 94401 23456',
+          assignedContractor: linemanName,
+          contractorPhone: linemanPhone,
           slaHours: 48,
           approvedBy: 'District Collector & Panchayat Officer',
           totalBudget: 14200.0,
         }),
       });
 
-      if (res.ok) {
-        const orderData = await res.json();
-        const wo = orderData.data;
-        const details: WorkOrderDetails = {
-          orderId: wo.orderId,
-          ticketId: wo.ticketId,
-          assetTag: wo.assetTag || item.assetTag,
-          infraTitle: wo.infraTitle || item.infraTitle,
-          scheme: wo.scheme || item.scheme,
-          location: wo.location || `${item.village}, ${item.ward}`,
-          district: wo.district || item.district,
-          coordinates: wo.coordinates || '18.48650° N, 78.76520° E',
-          complainantName: wo.complainantName || item.citizenName,
-          complainantPhone: wo.complainantPhone || item.citizenPhone,
-          aiRootCause: wo.aiRootCause || item.aiRootCause,
-          assignedContractor: wo.assignedContractor,
-          contractorPhone: wo.contractorPhone,
-          slaHours: wo.slaHours,
-          approvedBy: wo.approvedBy,
-          totalBudget: Number(wo.totalBudget),
-          budgetBreakdown: [
-            { item: 'Component Overhaul / Rewinding', cost: 7500 },
-            { item: 'Field Materials & Consumables', cost: 3200 },
-            { item: 'Certified Lineman Skilled Labor', cost: 2500 },
-            { item: 'Safety & Quality Certification', cost: 1000 },
-          ],
-          issuedDate: wo.dateIssued ? wo.dateIssued.split('T')[0] : new Date().toISOString().split('T')[0],
-        };
-        setActiveWorkOrderDoc(details);
-        void fetchGrievances();
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.error || `Failed to issue work order (${res.status})`);
       }
-    } catch (err) {
-      console.warn('Failed to issue work order:', err);
+
+      const orderData = await res.json();
+      const wo = orderData.data;
+      const details: WorkOrderDetails = {
+        orderId: wo.orderId,
+        ticketId: wo.ticketId,
+        assetTag: wo.assetId || item.assetTag,
+        infraTitle: wo.infraType || item.infraTitle,
+        scheme: wo.scheme || item.scheme,
+        location: wo.village || `${item.village}, ${item.ward}`,
+        district: wo.district || item.district,
+        coordinates:
+          wo.coordinates ||
+          (item.latitude != null && item.longitude != null
+            ? `${Number(item.latitude).toFixed(5)} N, ${Number(item.longitude).toFixed(5)} E`
+            : 'Coordinates not recorded'),
+        complainantName: wo.complainantName || item.citizenName,
+        complainantPhone: wo.complainantPhone || item.citizenPhone,
+        aiRootCause: wo.rootCause || item.aiRootCause,
+        assignedContractor: wo.assignedContractor,
+        contractorPhone: wo.contractorPhone,
+        slaHours: wo.slaHours,
+        approvedBy: wo.approvedBy,
+        totalBudget: Number(wo.totalBudget),
+        budgetBreakdown: parseBudgetBreakdown(wo.budgetBreakdownJson),
+        issuedDate: wo.dateIssued ? String(wo.dateIssued).split('T')[0] : new Date().toISOString().split('T')[0],
+      };
+      setActiveWorkOrderDoc(details);
+      await fetchGrievances();
+      onUpdated?.();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to issue work order.');
     } finally {
       setIsIssuingWo(false);
-      setIssuingTicket(null);
     }
   };
 
-  const openWorkOrderDoc = (item: GrievanceItem) => {
-    const details: WorkOrderDetails = {
-      orderId: `GP-PIP-2026-${item.ticketId.slice(-3)}`,
-      ticketId: item.ticketId,
-      assetTag: item.assetTag,
-      infraTitle: item.infraTitle,
-      scheme: item.scheme,
-      location: `${item.village}, ${item.ward}`,
-      district: item.district,
-      coordinates: '18.48650° N, 78.76520° E',
-      complainantName: item.citizenName,
-      complainantPhone: item.citizenPhone,
-      aiRootCause: item.aiRootCause,
-      assignedContractor: item.assignedLinemanName || 'Gram Panchayat Engineering Cell',
-      contractorPhone: item.assignedLinemanPhone || '+91 94401 23456',
-      slaHours: 48,
-      approvedBy: 'District Collector & Panchayat Officer',
-      totalBudget: 14200,
-      budgetBreakdown: [
-        { item: 'Component Overhaul / Rewinding', cost: 7500 },
-        { item: 'Field Materials & Consumables', cost: 3200 },
-        { item: 'Certified Lineman Skilled Labor', cost: 2500 },
-        { item: 'Safety & Quality Certification', cost: 1000 },
-      ],
-      issuedDate: item.createdAt ? item.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
-    };
-    setActiveWorkOrderDoc(details);
+  const handleResolveGrievance = async (item: GrievanceItem) => {
+    setResolvingTicketId(item.ticketId);
+    setError(null);
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    try {
+      const res = await fetch(`/api/grievances/${encodeURIComponent(item.ticketId)}/resolve`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resolutionNotes: 'Field repair verified and work order closed.',
+          verifiedByCitizen: true,
+          smsMessage: `GramDristi Update: Grievance #${item.ticketId} at ${item.village} has been resolved. Details: ${origin}/report?ticket=${item.ticketId}`,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.error || `Failed to mark grievance resolved (${res.status})`);
+      }
+      await fetchGrievances();
+      onUpdated?.();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to resolve grievance.');
+    } finally {
+      setResolvingTicketId(null);
+    }
+  };
+
+  const openWorkOrderDoc = async (item: GrievanceItem) => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/work-orders/ticket/${encodeURIComponent(item.ticketId)}`);
+      if (!res.ok) {
+        throw new Error(
+          res.status === 404
+            ? `No persisted work order exists for ticket #${item.ticketId}. Issue a work order first.`
+            : `Failed to retrieve work order (${res.status}).`,
+        );
+      }
+      const orderData = await res.json();
+      const wo = orderData.data;
+      if (!wo) {
+        throw new Error(`No persisted work order exists for ticket #${item.ticketId}.`);
+      }
+      const details: WorkOrderDetails = {
+        orderId: wo.orderId,
+        ticketId: wo.ticketId,
+        assetTag: wo.assetId || item.assetTag,
+        infraTitle: wo.infraType || item.infraTitle,
+        scheme: wo.scheme || item.scheme,
+        location: wo.village || `${item.village}, ${item.ward}`,
+        district: wo.district || item.district,
+        coordinates:
+          wo.coordinates ||
+          (item.latitude != null && item.longitude != null
+            ? `${Number(item.latitude).toFixed(5)} N, ${Number(item.longitude).toFixed(5)} E`
+            : 'Coordinates not recorded'),
+        complainantName: wo.complainantName || item.citizenName,
+        complainantPhone: wo.complainantPhone || item.citizenPhone,
+        aiRootCause: wo.rootCause || item.aiRootCause,
+        assignedContractor: wo.assignedContractor,
+        contractorPhone: wo.contractorPhone,
+        slaHours: wo.slaHours,
+        approvedBy: wo.approvedBy,
+        totalBudget: Number(wo.totalBudget),
+        budgetBreakdown: parseBudgetBreakdown(wo.budgetBreakdownJson),
+        issuedDate: wo.dateIssued ? String(wo.dateIssued).split('T')[0] : '',
+      };
+      setActiveWorkOrderDoc(details);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not load persisted work order.');
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -302,6 +387,7 @@ export function GrievanceWorkOrderCenter() {
           <option value="water">Drinking Water (JJM)</option>
           <option value="energy">Rural Energy (PM-KUSUM)</option>
           <option value="irrigation">Irrigation & Sluice</option>
+          <option value="health">Rural Healthcare (NHM)</option>
           <option value="roads">Roads & Culverts</option>
         </select>
 
@@ -393,9 +479,9 @@ export function GrievanceWorkOrderCenter() {
                       >
                         {badge.label}
                       </span>
-                      {item.assignedLinemanName && (
+                      {(item.assignedLineman?.name || item.assignedLinemanName) && (
                         <div style={{ fontSize: '0.72rem', color: '#0369A1', marginTop: 3 }}>
-                          Assigned: {item.assignedLinemanName}
+                          Assigned: {item.assignedLineman?.name || item.assignedLinemanName}
                         </div>
                       )}
                     </td>
@@ -423,7 +509,7 @@ export function GrievanceWorkOrderCenter() {
                         {item.status.toLowerCase() === 'dispatched' && (
                           <button
                             type="button"
-                            onClick={() => handleCreateWorkOrder(item)}
+                            onClick={() => void handleCreateWorkOrder(item)}
                             disabled={isIssuingWo}
                             style={{
                               padding: '0.35rem 0.65rem',
@@ -440,22 +526,45 @@ export function GrievanceWorkOrderCenter() {
                           </button>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => openWorkOrderDoc(item)}
-                          style={{
-                            padding: '0.35rem 0.65rem',
-                            fontSize: '0.75rem',
-                            fontWeight: 600,
-                            background: '#F1F5F9',
-                            color: '#1E293B',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '4px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Official PDF
-                        </button>
+                        {item.status.toLowerCase() === 'work_order_issued' && (
+                          <button
+                            type="button"
+                            onClick={() => void handleResolveGrievance(item)}
+                            disabled={resolvingTicketId === item.ticketId}
+                            style={{
+                              padding: '0.35rem 0.65rem',
+                              fontSize: '0.75rem',
+                              fontWeight: 600,
+                              background: '#15803D',
+                              color: '#FFFFFF',
+                              border: 'none',
+                              borderRadius: '4px',
+                              cursor: resolvingTicketId === item.ticketId ? 'wait' : 'pointer',
+                            }}
+                          >
+                            {resolvingTicketId === item.ticketId ? 'Resolving...' : 'Mark Resolved'}
+                          </button>
+                        )}
+
+                        {(item.status.toLowerCase() === 'work_order_issued' ||
+                          item.status.toLowerCase() === 'resolved') && (
+                          <button
+                            type="button"
+                            onClick={() => void openWorkOrderDoc(item)}
+                            style={{
+                              padding: '0.35rem 0.65rem',
+                              fontSize: '0.75rem',
+                              fontWeight: 600,
+                              background: '#F1F5F9',
+                              color: '#1E293B',
+                              border: '1px solid #CBD5E1',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Official PDF
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -534,6 +643,12 @@ export function GrievanceWorkOrderCenter() {
                 style={{ width: '100%', padding: '0.5rem', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }}
               />
             </div>
+
+            {linemenError && (
+              <div style={{ padding: '0.55rem 0.75rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '6px', color: '#991B1B', fontSize: '0.78rem', marginBottom: '0.85rem' }}>
+                {linemenError}
+              </div>
+            )}
 
             {dispatchNotice && (
               <div style={{ padding: '0.65rem 0.85rem', background: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: '6px', color: '#166534', fontSize: '0.8rem', marginBottom: '1rem' }}>

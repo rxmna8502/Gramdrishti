@@ -513,13 +513,18 @@ export default function PublicReportPage() {
             ticketId = payload.data.ticketId;
           }
           successfullySynced = true;
+        } else if (backendRes.status >= 400 && backendRes.status < 500) {
+          const errPayload = await backendRes.json().catch(() => null);
+          alert(errPayload?.message || errPayload?.error || 'Please check the submitted grievance fields and try again.');
+          setIsSubmitting(false);
+          return;
         }
       } catch (err) {
         console.warn('Network issue during online submission, falling back to local storage:', err);
       }
     }
 
-    // Save locally to IndexedDB queue if offline or network failed
+    // Save locally to IndexedDB queue if offline or network/5xx failed
     if (!successfullySynced) {
       try {
         await enqueueGrievance({
@@ -545,7 +550,8 @@ export default function PublicReportPage() {
     }
 
     const nowIso = new Date().toISOString();
-    const smsMessage = `GramDristi Alert: Dear ${citizenName.trim()}, your grievance #${ticketId} regarding ${categoryConfigs[category].label} in ${villageName || 'your Gram Panchayat'} has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=${ticketId}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const smsMessage = `GramDristi Alert: Dear ${citizenName.trim()}, your grievance #${ticketId} regarding ${categoryConfigs[category].label} in ${villageName || 'your Gram Panchayat'} has been recorded. Track status: ${origin}/report?ticket=${ticketId}`;
 
     const intentUri = `sms:+91${cleanPhone}?body=${encodeURIComponent(smsMessage)}`;
     setSmsIntentUri(intentUri);

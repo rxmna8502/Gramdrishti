@@ -39,6 +39,11 @@ export interface GrievanceRecord {
     budget: number;
     approvedBy: string;
     approvedAt: string;
+    coordinates?: string;
+    assignedContractor?: string;
+    contractorPhone?: string;
+    slaHours?: number;
+    budgetBreakdown?: Array<{ item: string; cost: number }>;
   };
   resolution?: {
     completedAt: string;
@@ -51,124 +56,114 @@ export interface GrievanceRecord {
   };
 }
 
-const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
-  'GD-CIV-22535': {
-    ticketId: 'GD-CIV-22535',
-    assetId: 'BW-704',
-    category: 'water',
-    categoryLabel: 'Drinking Water & Sanitation',
-    village: 'Konaraopet Gram Panchayat, Ward 03',
-    district: 'Rajanna Sircilla',
-    complainantName: 'Ramana',
-    complainantPhone: '9182586145',
-    lodgedAt: '03 Nov 2026, 20:13 IST',
-    stage: 3,
-    statusLabel: 'Lineman Dispatched to Site',
-    issueDescription: 'Borewell pump motor burned out after high voltage fluctuation. Ward 03 has been without water supply for 2 days.',
+interface QuickExampleItem {
+  ticketId: string;
+  categoryLabel: string;
+}
+
+function mapStatusLabel(status?: string): string {
+  switch ((status || '').toLowerCase()) {
+    case 'dispatched':
+      return 'Lineman Dispatched to Site';
+    case 'work_order_issued':
+      return 'Work Order Approved & Materials Dispatched';
+    case 'resolved':
+      return 'Work Complete & Citizen Verified';
+    default:
+      return 'Grievance Registered & Under Review';
+  }
+}
+
+function mapBackendGrievance(d: Record<string, unknown>, wo?: Record<string, unknown> | null): GrievanceRecord {
+  const lineman = d.assignedLineman as Record<string, unknown> | undefined;
+  const rawCategory = String(d.category || 'water').toLowerCase();
+  const category = (['water', 'energy', 'irrigation', 'roads', 'health'].includes(rawCategory)
+    ? rawCategory
+    : 'water') as GrievanceRecord['category'];
+  const stage = (Number(d.stage) || 1) as 1 | 2 | 3 | 4 | 5;
+  const lat = Number(d.latitude);
+  const lng = Number(d.longitude);
+
+  let parsedBreakdown: Array<{ item: string; cost: number }> | undefined;
+  if (wo?.budgetBreakdownJson) {
+    try {
+      const parsed = JSON.parse(String(wo.budgetBreakdownJson));
+      if (Array.isArray(parsed)) {
+        parsedBreakdown = parsed.map((row: { item?: string; cost?: number }) => ({
+          item: String(row.item || 'Engineering Component'),
+          cost: Number(row.cost || 0),
+        }));
+      }
+    } catch {
+      parsedBreakdown = undefined;
+    }
+  }
+
+  return {
+    ticketId: String(d.ticketId || ''),
+    assetId: String(d.assetTag || ''),
+    category,
+    categoryLabel: String(d.infraTitle || 'Infrastructure Asset'),
+    village: String(d.village || ''),
+    district: String(d.district || 'Rajanna Sircilla'),
+    complainantName: String(d.citizenName || ''),
+    complainantPhone: String(d.citizenPhone || ''),
+    lodgedAt: d.createdAt
+      ? new Date(String(d.createdAt)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      : 'Recorded recently',
+    stage,
+    statusLabel: mapStatusLabel(String(d.status || '')),
+    issueDescription: String(d.description || ''),
     aiDiagnosis: {
-      rootCause: 'Phase voltage unbalance on rural 11kV agricultural feeder causing thermal overload relay trip and winding breakdown.',
-      affectedPopulation: 420,
-      recommendedScheme: 'Jal Jeevan Mission (JJM) - Emergency Infrastructure Repair Fund',
-      priority: 'High',
+      rootCause: String(d.aiRootCause || 'Root-cause triage pending verification.'),
+      affectedPopulation: Number(d.affectedPopulation) || 0,
+      recommendedScheme: String(d.recommendedScheme || d.scheme || 'Gram Panchayat Maintenance Fund'),
+      priority: (['Normal', 'High', 'Emergency'].includes(String(d.priority || ''))
+        ? String(d.priority)
+        : 'Normal') as 'Normal' | 'High' | 'Emergency',
     },
-    fieldCrew: {
-      name: 'Ramesh Naik',
-      role: 'Junior Field Electrical Engineer',
-      phone: '+91 94401 23456',
-      dispatchedAt: '04 Nov 2026, 09:30 IST',
-      etaHours: 3,
-    },
-    workOrder: {
-      orderId: 'GP-KNP-2026-089',
-      budget: 14200,
-      approvedBy: 'K. Venkateshwar Rao (Panchayat Secretary)',
-      approvedAt: '04 Nov 2026, 11:15 IST',
-    },
+    fieldCrew: lineman
+      ? {
+          name: String(lineman.name || ''),
+          role: String(lineman.role || 'Field Technician'),
+          phone: String(lineman.phone || ''),
+          dispatchedAt: d.linemanAssignedAt
+            ? new Date(String(d.linemanAssignedAt)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+            : 'Dispatched',
+          etaHours: Number(d.linemanEtaHours) || 3,
+        }
+      : undefined,
+    workOrder: wo
+      ? {
+          orderId: String(wo.orderId || ''),
+          budget: Number(wo.totalBudget) || 0,
+          approvedBy: String(wo.approvedBy || ''),
+          approvedAt: wo.dateIssued
+            ? new Date(String(wo.dateIssued)).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })
+            : '',
+          coordinates: wo.coordinates ? String(wo.coordinates) : undefined,
+          assignedContractor: wo.assignedContractor ? String(wo.assignedContractor) : undefined,
+          contractorPhone: wo.contractorPhone ? String(wo.contractorPhone) : undefined,
+          slaHours: Number(wo.slaHours) || 48,
+          budgetBreakdown: parsedBreakdown,
+        }
+      : undefined,
+    resolution:
+      stage >= 5 || String(d.status || '').toLowerCase() === 'resolved'
+        ? {
+            completedAt: d.updatedAt
+              ? new Date(String(d.updatedAt)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+              : 'Resolved',
+            verifiedByCitizen: true,
+            satisfactionRating: 5,
+          }
+        : undefined,
     coordinates: {
-      lat: 18.4865,
-      lng: 78.7652,
+      lat: Number.isFinite(lat) && lat !== 0 ? lat : 18.4865,
+      lng: Number.isFinite(lng) && lng !== 0 ? lng : 78.7652,
     },
-  },
-  'GD-CIV-58291': {
-    ticketId: 'GD-CIV-58291',
-    assetId: 'TX-102',
-    category: 'energy',
-    categoryLabel: 'Energy & Rural Electrification',
-    village: 'Vemulawada Rural',
-    district: 'Rajanna Sircilla',
-    complainantName: 'Suresh Reddy',
-    complainantPhone: '9876543210',
-    lodgedAt: '02 Nov 2026, 14:45 IST',
-    stage: 4,
-    statusLabel: 'Work Order Approved & Materials Dispatched',
-    issueDescription: '25 kVA Transformer smoking during peak irrigation hours. Entire feeder tripped.',
-    aiDiagnosis: {
-      rootCause: 'Transformer oil degradation and overload from concurrent 5HP submersible pump startup spikes.',
-      affectedPopulation: 680,
-      recommendedScheme: 'PM-KUSUM Feeder Solarization & TSNPDCL O&M Fund',
-      priority: 'Emergency',
-    },
-    fieldCrew: {
-      name: 'Mohan Krishna',
-      role: 'Substation Assistant Engineer',
-      phone: '+91 98480 11223',
-      dispatchedAt: '03 Nov 2026, 08:00 IST',
-      etaHours: 1,
-    },
-    workOrder: {
-      orderId: 'GP-VEM-2026-042',
-      budget: 28500,
-      approvedBy: 'Smt. B. Sumalatha (Gram Sarpanch)',
-      approvedAt: '03 Nov 2026, 16:30 IST',
-    },
-    coordinates: {
-      lat: 18.46821,
-      lng: 78.86812,
-    },
-  },
-  'GD-CIV-10943': {
-    ticketId: 'GD-CIV-10943',
-    assetId: 'SG-405',
-    category: 'irrigation',
-    categoryLabel: 'Irrigation & Agriculture',
-    village: 'Rampur Panchayat',
-    district: 'Jagtial',
-    complainantName: 'Lakshmi Bai',
-    complainantPhone: '9988776655',
-    lodgedAt: '30 Oct 2026, 11:00 IST',
-    stage: 5,
-    statusLabel: 'Work Complete & Citizen Verified',
-    issueDescription: 'Sluice gate jammed with debris; water not reaching tail-end paddy fields in Block 4.',
-    aiDiagnosis: {
-      rootCause: 'Heavy monsoon silt accumulation around spindle shaft gears.',
-      affectedPopulation: 290,
-      recommendedScheme: 'MGNREGS Minor Irrigation Desiltation Window',
-      priority: 'Normal',
-    },
-    fieldCrew: {
-      name: 'Anil Kumar',
-      role: 'Irrigation Section Officer',
-      phone: '+91 99490 88776',
-      dispatchedAt: '31 Oct 2026, 10:00 IST',
-      etaHours: 0,
-    },
-    workOrder: {
-      orderId: 'GP-RAM-2026-015',
-      budget: 8400,
-      approvedBy: 'E. Chandrashekhar (Executive Officer)',
-      approvedAt: '31 Oct 2026, 14:00 IST',
-    },
-    resolution: {
-      completedAt: '02 Nov 2026, 17:00 IST',
-      verifiedByCitizen: true,
-      satisfactionRating: 5,
-    },
-    coordinates: {
-      lat: 18.61452,
-      lng: 78.79123,
-    },
-  },
-};
+  };
+}
 
 interface GrievanceTrackerProps {
   initialTicketId?: string;
@@ -178,171 +173,130 @@ interface GrievanceTrackerProps {
 export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceTrackerProps) {
   const [searchInput, setSearchInput] = useState(initialTicketId || 'GD-CIV-22535');
   const [activeTicket, setActiveTicket] = useState<GrievanceRecord | null>(null);
+  const [quickExamples, setQuickExamples] = useState<QuickExampleItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [workOrderModalOpen, setWorkOrderModalOpen] = useState(false);
   const [showGisMap, setShowGisMap] = useState(true);
 
-  // Load ticket on mount or change
-  useEffect(() => {
-    const query = (initialTicketId || 'GD-CIV-22535').trim().toUpperCase();
-    lookupTicket(query);
-  }, [initialTicketId]);
-
   const lookupTicket = async (term: string) => {
     setSearchError(null);
     const clean = term.trim().toUpperCase();
-    if (!clean) return;
+    if (!clean) {
+      setActiveTicket(null);
+      setSearchError('Enter a Ticket ID or 10-digit mobile number to track status.');
+      return;
+    }
 
-    // Check live Spring Boot backend first
-    const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
+    setIsLoading(true);
     try {
-      const res = await fetch(`${backendUrl}/api/v1/grievances/${clean}`);
+      let record: Record<string, unknown> | null = null;
+      const res = await fetch(`/api/grievances/${encodeURIComponent(clean)}`);
       if (res.ok) {
         const payload = await res.json();
-        if (payload?.data) {
-          const d = payload.data;
-          const mapped: GrievanceRecord = {
-            ticketId: d.ticketId,
-            assetId: d.assetTag,
-            category: d.category || 'water',
-            categoryLabel: d.infraTitle || 'Infrastructure Asset',
-            village: d.village,
-            district: d.district,
-            complainantName: d.citizenName,
-            complainantPhone: d.citizenPhone,
-            lodgedAt: d.createdAt ? new Date(d.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recorded recently',
-            stage: (d.stage as 1 | 2 | 3 | 4 | 5) || 1,
-            statusLabel: d.status === 'dispatched'
-              ? 'Lineman Dispatched to Site'
-              : d.status === 'work_order_issued'
-              ? 'Work Order Approved & Materials Dispatched'
-              : d.status === 'resolved'
-              ? 'Work Complete & Citizen Verified'
-              : 'Grievance Registered & Under Review',
-            issueDescription: d.description,
-            aiDiagnosis: {
-              rootCause: d.aiRootCause || 'Phase unbalance on agricultural feeder.',
-              affectedPopulation: d.affectedPopulation || 200,
-              recommendedScheme: d.recommendedScheme || d.scheme,
-              priority: (d.priority as 'Normal' | 'High' | 'Emergency') || 'Normal',
-            },
-            fieldCrew: d.assignedLineman ? {
-              name: d.assignedLineman.name,
-              role: d.assignedLineman.role,
-              phone: d.assignedLineman.phone,
-              dispatchedAt: d.linemanAssignedAt ? new Date(d.linemanAssignedAt).toLocaleTimeString() : 'In Progress',
-              etaHours: d.linemanEtaHours || 3,
-            } : undefined,
-            workOrder: d.stage >= 4 ? {
-              orderId: `GP-PIP-2026-${d.ticketId.slice(-3)}`,
-              budget: 14200,
-              approvedBy: 'Panchayat Secretary',
-              approvedAt: 'Today',
-            } : undefined,
-            coordinates: {
-              lat: Number(d.latitude) || 18.4865,
-              lng: Number(d.longitude) || 78.7652,
-            },
-          };
-          setActiveTicket(mapped);
-          return;
+        record = payload?.data ?? null;
+      } else if (res.status === 404) {
+        const searchRes = await fetch(`/api/grievances?searchTerm=${encodeURIComponent(term.trim())}&size=1`);
+        if (searchRes.ok) {
+          const searchPayload = await searchRes.json();
+          const content = searchPayload?.data?.content;
+          if (Array.isArray(content) && content.length > 0) {
+            record = content[0] as Record<string, unknown>;
+          }
+        }
+      } else {
+        const errPayload = await res.json().catch(() => null);
+        throw new Error(errPayload?.error || `Failed to retrieve grievance (${res.status}).`);
+      }
+
+      if (!record) {
+        setActiveTicket(null);
+        setSearchError(`No grievance record found for "${term.trim()}". Please verify the Ticket ID or mobile number.`);
+        return;
+      }
+
+      let workOrderPayload: Record<string, unknown> | null = null;
+      const stageNum = Number(record.stage) || 1;
+      const statusStr = String(record.status || '').toLowerCase();
+      if (stageNum >= 4 || statusStr === 'work_order_issued' || statusStr === 'resolved') {
+        const woRes = await fetch(`/api/work-orders/ticket/${encodeURIComponent(String(record.ticketId))}`);
+        if (woRes.ok) {
+          const woJson = await woRes.json().catch(() => null);
+          workOrderPayload = woJson?.data ?? null;
         }
       }
-    } catch {
-      // Backend offline fallback
-    }
 
-    // Check direct ticket ID in sample cache
-    if (SAMPLE_GRIEVANCES[clean]) {
-      setActiveTicket(SAMPLE_GRIEVANCES[clean]);
-      return;
+      setActiveTicket(mapBackendGrievance(record, workOrderPayload));
+    } catch (err: unknown) {
+      setActiveTicket(null);
+      setSearchError(
+        err instanceof Error
+          ? err.message
+          : 'Could not reach the grievance service. Please try again once the backend is available.',
+      );
+    } finally {
+      setIsLoading(false);
     }
-
-    // Check by mobile number
-    const byPhone = Object.values(SAMPLE_GRIEVANCES).find(
-      (g) => g.complainantPhone.includes(clean) || clean.includes(g.complainantPhone)
-    );
-    if (byPhone) {
-      setActiveTicket(byPhone);
-      return;
-    }
-
-    // Dynamic fallback generation for user-submitted tickets
-    if (clean.startsWith('GD-CIV-')) {
-      const dynamicTicket: GrievanceRecord = {
-        ticketId: clean,
-        assetId: 'BW-704',
-        category: 'water',
-        categoryLabel: 'Drinking Water & Sanitation',
-        village: 'Konaraopet Gram Panchayat, Ward 03',
-        district: 'Rajanna Sircilla',
-        complainantName: 'Ramana',
-        complainantPhone: '9182586145',
-        lodgedAt: 'Recorded recently via GramDristi SMS Gateway',
-        stage: 3,
-        statusLabel: 'Lineman Dispatched & Work Order Initiated',
-        issueDescription: 'Frontline civic complaint recorded. Diagnostic AI cross-referenced to rural feeder telemetry.',
-        aiDiagnosis: {
-          rootCause: 'Power quality surge detected on feeder line; dual-pump motor protection activated.',
-          affectedPopulation: 350,
-          recommendedScheme: 'Jal Jeevan Mission (JJM) - Emergency Repair Window',
-          priority: 'High',
-        },
-        fieldCrew: {
-          name: 'Ramesh Naik',
-          role: 'Field Lineman & Electrical Tech',
-          phone: '+91 94401 23456',
-          dispatchedAt: 'In Progress',
-          etaHours: 3,
-        },
-        workOrder: {
-          orderId: `GP-KNP-2026-${clean.slice(-3)}`,
-          budget: 14200,
-          approvedBy: 'Panchayat Secretary (Auto-Validated)',
-          approvedAt: 'Today',
-        },
-        coordinates: {
-          lat: 18.4865,
-          lng: 78.7652,
-        },
-      };
-      setActiveTicket(dynamicTicket);
-      return;
-    }
-
-    setSearchError(`No grievance record found for "${term}". Please check the Ticket ID or 10-digit mobile number.`);
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadInitial() {
+      if (initialTicketId) {
+        void lookupTicket(initialTicketId);
+      } else {
+        void lookupTicket('GD-CIV-22535');
+      }
+      try {
+        const listRes = await fetch('/api/grievances?size=3');
+        if (!listRes.ok || cancelled) return;
+        const listJson = await listRes.json();
+        const content = listJson?.data?.content;
+        if (Array.isArray(content) && !cancelled) {
+          setQuickExamples(
+            content.map((item: Record<string, unknown>) => ({
+              ticketId: String(item.ticketId || ''),
+              categoryLabel: String(item.infraTitle || item.category || 'Civic'),
+            })),
+          );
+        }
+      } catch {
+        // Optional quick example chips
+      }
+    }
+    void loadInitial();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialTicketId]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    lookupTicket(searchInput);
+    void lookupTicket(searchInput);
   };
 
-  // Convert ticket to WorkOrderData format for modal
+  // Convert ticket to WorkOrderData format for modal using real persisted work-order data
   const getWorkOrderData = (ticket: GrievanceRecord): WorkOrderData => {
+    const wo = ticket.workOrder;
     return {
-      orderId: ticket.workOrder?.orderId || `WO-${ticket.ticketId}`,
+      orderId: wo?.orderId || `PENDING-${ticket.ticketId}`,
       ticketId: ticket.ticketId,
       assetId: ticket.assetId,
       infraType: ticket.categoryLabel,
       scheme: ticket.aiDiagnosis.recommendedScheme,
       village: ticket.village,
       district: ticket.district,
-      coordinates: `${ticket.coordinates.lat.toFixed(5)} N, ${ticket.coordinates.lng.toFixed(5)} E`,
+      coordinates:
+        wo?.coordinates || `${ticket.coordinates.lat.toFixed(5)} N, ${ticket.coordinates.lng.toFixed(5)} E`,
       complainantName: ticket.complainantName,
       complainantPhone: `+91 ${ticket.complainantPhone}`,
       rootCause: ticket.aiDiagnosis.rootCause,
-      assignedContractor: ticket.fieldCrew?.name || 'Gram Panchayat Engineering Cell',
-      contractorPhone: ticket.fieldCrew?.phone || '+91 94401 23456',
-      slaHours: ticket.aiDiagnosis.priority === 'Emergency' ? 24 : 48,
-      dateIssued: ticket.workOrder?.approvedAt || '04 Nov 2026',
-      budgetBreakdown: [
-        { item: 'Submersible Motor Rewinding / Replacement', cost: 7500 },
-        { item: 'Phase Starter Control Panel Relays & Capacitors', cost: 3200 },
-        { item: 'Certified Electrical Lineman Labor (2 technicians)', cost: 2500 },
-        { item: 'Water Quality Chlorination Test & Disinfection', cost: 1000 },
-      ],
-      totalBudget: ticket.workOrder?.budget || 14200,
+      assignedContractor: wo?.assignedContractor || ticket.fieldCrew?.name || 'Gram Panchayat Engineering Cell',
+      contractorPhone: wo?.contractorPhone || ticket.fieldCrew?.phone || 'Not assigned',
+      slaHours: wo?.slaHours || (ticket.aiDiagnosis.priority === 'Emergency' ? 24 : 48),
+      dateIssued: wo?.approvedAt || ticket.lodgedAt,
+      budgetBreakdown: wo?.budgetBreakdown || [],
+      totalBudget: wo?.budget || 0,
     };
   };
 
@@ -414,6 +368,7 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
           />
           <button
             type="submit"
+            disabled={isLoading}
             style={{
               background: '#173D32',
               color: '#ffffff',
@@ -422,40 +377,42 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
               padding: '10px 20px',
               fontSize: 14,
               fontWeight: 700,
-              cursor: 'pointer',
+              cursor: isLoading ? 'wait' : 'pointer',
             }}
           >
-            Track Status
+            {isLoading ? 'Checking...' : 'Track Status'}
           </button>
         </form>
 
-        {/* Quick Sample Selector */}
-        <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Quick Examples:</span>
-          {Object.keys(SAMPLE_GRIEVANCES).map((tId) => (
-            <button
-              key={tId}
-              type="button"
-              onClick={() => {
-                setSearchInput(tId);
-                lookupTicket(tId);
-              }}
-              style={{
-                background: activeTicket?.ticketId === tId ? '#173D32' : '#f1f5f9',
-                color: activeTicket?.ticketId === tId ? '#ffffff' : '#334155',
-                border: '1px solid #e2e8f0',
-                borderRadius: 4,
-                padding: '3px 8px',
-                fontSize: 11,
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {tId} ({SAMPLE_GRIEVANCES[tId].categoryLabel.split(' ')[0]})
-            </button>
-          ))}
-        </div>
+        {/* Live Quick Selector */}
+        {quickExamples.length > 0 && (
+          <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Recent Tickets:</span>
+            {quickExamples.map((ex) => (
+              <button
+                key={ex.ticketId}
+                type="button"
+                onClick={() => {
+                  setSearchInput(ex.ticketId);
+                  void lookupTicket(ex.ticketId);
+                }}
+                style={{
+                  background: activeTicket?.ticketId === ex.ticketId ? '#173D32' : '#f1f5f9',
+                  color: activeTicket?.ticketId === ex.ticketId ? '#ffffff' : '#334155',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 4,
+                  padding: '3px 8px',
+                  fontSize: 11,
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {ex.ticketId} ({ex.categoryLabel.split(' ')[0]})
+              </button>
+            ))}
+          </div>
+        )}
 
         {searchError && (
           <div
@@ -539,25 +496,27 @@ export function GrievanceTracker({ initialTicketId, onBackToReport }: GrievanceT
 
               {/* Action Buttons */}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => setWorkOrderModalOpen(true)}
-                  style={{
-                    background: '#173D32',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: 6,
-                    padding: '8px 14px',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  View Official Work Order
-                </button>
+                {activeTicket.workOrder && (
+                  <button
+                    type="button"
+                    onClick={() => setWorkOrderModalOpen(true)}
+                    style={{
+                      background: '#173D32',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: 6,
+                      padding: '8px 14px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    View Official Work Order
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowGisMap(!showGisMap)}

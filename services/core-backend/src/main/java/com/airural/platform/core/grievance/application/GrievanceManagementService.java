@@ -18,11 +18,14 @@ import com.airural.platform.shared.events.EventTopic;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +37,7 @@ public class GrievanceManagementService {
     private final OutboxService outboxService;
     private final SseBroadcaster sseBroadcaster;
     private final SecureRandom random = new SecureRandom();
+    private String portalPublicUrl = "http://localhost:3000";
 
     public GrievanceManagementService(
             GrievanceRepository grievanceRepository,
@@ -48,16 +52,26 @@ public class GrievanceManagementService {
         this.sseBroadcaster = sseBroadcaster;
     }
 
+    @Value("${airural.portal.public-url:http://localhost:3000}")
+    public void setPortalPublicUrl(String portalPublicUrl) {
+        if (portalPublicUrl != null && !portalPublicUrl.isBlank()) {
+            this.portalPublicUrl = portalPublicUrl.replaceAll("/+$", "");
+        }
+    }
+
     @Transactional
     public GrievanceResponse createGrievance(CreateGrievanceRequest req) {
         String ticketId = generateUniqueTicketId();
+        String category = normalizeCategory(req.category());
+        String priority = normalizePriority(req.priority());
 
         String infraTitle = req.infraTitle();
         if (infraTitle == null || infraTitle.isBlank()) {
-            infraTitle = switch (req.category().toLowerCase()) {
+            infraTitle = switch (category) {
                 case "water" -> "Community Dual-Pump Borewell Standpost";
                 case "energy" -> "Rural Distribution Feeder Transformer";
                 case "irrigation" -> "Canal Distributary Sluice Gate";
+                case "health" -> "Primary Health Sub-Center / Clinic Facility";
                 case "roads" -> "Gram Panchayat Approach Road Culvert";
                 default -> "Gram Panchayat Civic Infrastructure Asset";
             };
@@ -65,27 +79,30 @@ public class GrievanceManagementService {
 
         String scheme = req.scheme();
         if (scheme == null || scheme.isBlank()) {
-            scheme = switch (req.category().toLowerCase()) {
+            scheme = switch (category) {
                 case "water" -> "Jal Jeevan Mission (JJM)";
                 case "energy" -> "PM-KUSUM Feeder Solarization";
                 case "irrigation" -> "State Irrigation Ayacut Fund";
+                case "health" -> "National Health Mission (NHM)";
                 case "roads" -> "PMGSY Rural Connectivity";
                 default -> "Gram Panchayat Maintenance Fund";
             };
         }
 
-        String aiRootCause = switch (req.category().toLowerCase()) {
+        String aiRootCause = switch (category) {
             case "water" -> "Phase unbalance on 11kV agricultural feeder detected; motor thermal overload protection activated.";
             case "energy" -> "Concurrent inductive motor startup surges during agricultural hours exceeded transformer thermal dissipation.";
             case "irrigation" -> "Monsoon silt and vegetative obstruction in spindle gear mechanism restricting distributary discharge.";
+            case "health" -> "Cold-chain ILR thermal excursion, essential drug indenting delay, or sub-center sanitation disruption requiring medical officer verification.";
             case "roads" -> "Subgrade soil scouring underneath reinforced culvert foundation following flash run-off.";
             default -> "Operational wear-and-tear requiring physical field inspection and preventative maintenance.";
         };
 
-        int affectedPop = switch (req.category().toLowerCase()) {
+        int affectedPop = switch (category) {
             case "water" -> 420;
             case "energy" -> 680;
             case "irrigation" -> 290;
+            case "health" -> 350;
             default -> 250;
         };
 
@@ -99,7 +116,7 @@ public class GrievanceManagementService {
                 req.village().trim(),
                 req.ward() != null ? req.ward().trim() : "Ward 01",
                 req.district() != null ? req.district().trim() : "Rajanna Sircilla",
-                req.category().trim().toLowerCase(),
+                category,
                 req.assetTag(),
                 infraTitle,
                 scheme,
@@ -109,7 +126,7 @@ public class GrievanceManagementService {
                 req.gpsAccuracy(),
                 req.photoUrl(),
                 req.voiceUrl(),
-                req.priority() != null ? req.priority() : "Normal",
+                priority,
                 aiRootCause,
                 affectedPop,
                 recommendedScheme
@@ -126,7 +143,7 @@ public class GrievanceManagementService {
                 "category", saved.getCategory(),
                 "infraTitle", saved.getInfraTitle(),
                 "status", saved.getStatus(),
-                "smsMessage", "GramDristi Alert: Dear " + saved.getCitizenName() + ", your grievance #" + saved.getTicketId() + " regarding " + saved.getInfraTitle() + " in " + saved.getVillage() + " has been recorded. Field engineers have been dispatched. Track status: http://localhost:3000/report?ticket=" + saved.getTicketId()
+                "smsMessage", "GramDristi Alert: Dear " + saved.getCitizenName() + ", your grievance #" + saved.getTicketId() + " regarding " + saved.getInfraTitle() + " in " + saved.getVillage() + " has been recorded. Track status: " + portalPublicUrl + "/report?ticket=" + saved.getTicketId()
         );
         outboxService.enqueue(
                 EventTopic.NOTIFICATION_CREATED,
@@ -164,7 +181,10 @@ public class GrievanceManagementService {
     @Transactional
     public GrievanceResponse dispatchLineman(String ticketId, DispatchLinemanRequest req) {
         GrievanceEntity grievance = grievanceRepository.findByTicketId(ticketId.trim().toUpperCase())
-                .orElseThrow(() -> new IllegalArgumentException("Grievance ticket not found: " + ticketId));
+                .orElseThrow(() -> new GrievanceException("GRIEVANCE_NOT_FOUND", "Grievance ticket not found: " + ticketId, HttpStatus.NOT_FOUND));
+        if ("resolved".equalsIgnoreCase(grievance.getStatus())) {
+            throw new GrievanceException("GRIEVANCE_ALREADY_RESOLVED", "Cannot dispatch lineman to an already resolved ticket: " + ticketId, HttpStatus.CONFLICT);
+        }
 
         LinemanEntity lineman = null;
         if (req.linemanId() != null) {
@@ -229,7 +249,19 @@ public class GrievanceManagementService {
     @Transactional
     public WorkOrderResponse createWorkOrder(CreateWorkOrderRequest req) {
         GrievanceEntity grievance = grievanceRepository.findByTicketId(req.ticketId().trim().toUpperCase())
-                .orElseThrow(() -> new IllegalArgumentException("Grievance ticket not found: " + req.ticketId()));
+                .orElseThrow(() -> new GrievanceException("GRIEVANCE_NOT_FOUND", "Grievance ticket not found: " + req.ticketId(), HttpStatus.NOT_FOUND));
+        if ("resolved".equalsIgnoreCase(grievance.getStatus())) {
+            throw new GrievanceException("GRIEVANCE_ALREADY_RESOLVED", "Cannot issue work order for an already resolved ticket: " + req.ticketId(), HttpStatus.CONFLICT);
+        }
+
+        Optional<WorkOrderEntity> existingOrder = workOrderRepository.findByTicketId(grievance.getTicketId());
+        if (existingOrder.isPresent()) {
+            if (grievance.getStage() < 4) {
+                grievance.advanceToWorkOrder();
+                grievanceRepository.save(grievance);
+            }
+            return WorkOrderResponse.fromEntity(existingOrder.get());
+        }
 
         String suffix = grievance.getTicketId().length() >= 5
                 ? grievance.getTicketId().substring(grievance.getTicketId().length() - 3)
@@ -341,6 +373,82 @@ public class GrievanceManagementService {
         long resolved = grievanceRepository.findByStatus("resolved").size();
 
         return new GrievanceStatsResponse(total, active, pending, dispatched, woIssued, resolved);
+    }
+
+    @Transactional
+    public GrievanceResponse resolveGrievance(String ticketId, ResolveGrievanceRequest req) {
+        GrievanceEntity grievance = grievanceRepository.findByTicketId(ticketId.trim().toUpperCase())
+                .orElseThrow(() -> new GrievanceException("GRIEVANCE_NOT_FOUND", "Grievance ticket not found: " + ticketId, HttpStatus.NOT_FOUND));
+
+        String currentStatus = grievance.getStatus() == null ? "" : grievance.getStatus().trim().toLowerCase(Locale.ROOT);
+        if ("resolved".equals(currentStatus)) {
+            throw new GrievanceException("GRIEVANCE_ALREADY_RESOLVED", "Grievance ticket is already resolved: " + grievance.getTicketId(), HttpStatus.CONFLICT);
+        }
+        if (!"work_order_issued".equals(currentStatus) && grievance.getStage() < 4) {
+            throw new GrievanceException(
+                    "GRIEVANCE_INVALID_STATE_TRANSITION",
+                    "A work order must be issued before marking grievance resolved (current status: " + grievance.getStatus() + ")",
+                    HttpStatus.CONFLICT
+            );
+        }
+
+        String finalSms = req != null && req.smsMessage() != null && !req.smsMessage().isBlank()
+                ? req.smsMessage().trim()
+                : String.format(
+                        "GramDristi Update: Grievance #%s at %s has been resolved and closed. Track status: %s/report?ticket=%s",
+                        grievance.getTicketId(),
+                        grievance.getVillage(),
+                        portalPublicUrl,
+                        grievance.getTicketId()
+                );
+
+        grievance.markResolved(finalSms);
+        GrievanceEntity updated = grievanceRepository.save(grievance);
+
+        Map<String, Object> eventPayload = Map.of(
+                "ticketId", updated.getTicketId(),
+                "citizenName", updated.getCitizenName(),
+                "citizenPhone", updated.getCitizenPhone(),
+                "status", updated.getStatus(),
+                "stage", updated.getStage(),
+                "resolutionNotes", req != null && req.resolutionNotes() != null ? req.resolutionNotes() : "",
+                "smsMessage", finalSms
+        );
+        outboxService.enqueue(
+                EventTopic.NOTIFICATION_CREATED,
+                "Grievance",
+                updated.getId(),
+                null,
+                null,
+                eventPayload
+        );
+        sseBroadcaster.broadcast("grievance.resolved", eventPayload);
+
+        return GrievanceResponse.fromEntity(updated);
+    }
+
+    private String normalizeCategory(String rawCategory) {
+        String normalized = rawCategory == null ? "water" : rawCategory.trim().toLowerCase(Locale.ROOT);
+        return switch (normalized) {
+            case "water", "water_sanitation", "drinking_water", "sanitation" -> "water";
+            case "energy", "rural_energy_livelihood", "power", "solar" -> "energy";
+            case "irrigation", "agriculture", "agri" -> "irrigation";
+            case "health", "rural_healthcare", "healthcare", "phc" -> "health";
+            case "roads", "road", "infrastructure" -> "roads";
+            default -> normalized;
+        };
+    }
+
+    private String normalizePriority(String rawPriority) {
+        if (rawPriority == null || rawPriority.isBlank()) {
+            return "Normal";
+        }
+        return switch (rawPriority.trim().toUpperCase(Locale.ROOT)) {
+            case "EMERGENCY", "URGENT", "CRITICAL" -> "Emergency";
+            case "HIGH" -> "High";
+            case "NORMAL", "MEDIUM", "LOW" -> "Normal";
+            default -> rawPriority.trim();
+        };
     }
 
     private String generateUniqueTicketId() {

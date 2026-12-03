@@ -14,11 +14,14 @@ export interface OfficerGrievance {
   citizenPhone: string;
   village: string;
   ward: string;
-  category: 'water' | 'energy' | 'irrigation' | 'roads';
+  district: string;
+  category: 'water' | 'energy' | 'irrigation' | 'roads' | 'health';
   assetTag: string;
   infraTitle: string;
   scheme: string;
   description: string;
+  latitude?: number | null;
+  longitude?: number | null;
   submittedAt: string;
   status: 'pending' | 'dispatched' | 'work_order_issued' | 'resolved';
   priority: 'Normal' | 'High' | 'Emergency';
@@ -36,157 +39,70 @@ export interface OfficerGrievance {
   lastSmsSent?: string;
 }
 
-const INITIAL_GRIEVANCES: OfficerGrievance[] = [
-  {
-    id: 'GD-CIV-22535',
-    citizenName: 'Ramana',
-    citizenPhone: '9182586145',
-    village: 'Konaraopet Gram Panchayat',
-    ward: 'Ward 03',
-    category: 'water',
-    assetTag: 'BW-704',
-    infraTitle: 'Dual-Pump Borewell Standpost',
-    scheme: 'Jal Jeevan Mission (JJM)',
-    description: 'Borewell pump motor burned out after severe line voltage fluctuation. Drinking water supply cut off for 400+ residents.',
-    submittedAt: '03 Nov 2026, 20:13 IST',
-    status: 'dispatched',
-    priority: 'High',
-    aiRootCause: 'Phase unbalance on 11kV agricultural feeder caused thermal overload trip and secondary coil burnout.',
-    affectedPopulation: 420,
-    hasAudio: true,
-    audioDurationSec: 14,
-    assignedLineman: {
-      name: 'Ramesh Naik',
-      phone: '+91 94401 23456',
-      etaHours: 3,
-    },
-    workOrderId: 'GP-PIP-2026-089',
-    workOrderBudget: 14200,
-    lastSmsSent: '03 Nov 2026, 20:23 IST (via Android Gateway)',
-  },
-  {
-    id: 'GD-CIV-58291',
-    citizenName: 'Suresh Reddy',
-    citizenPhone: '9876543210',
-    village: 'Vemulawada Rural',
-    ward: 'North Feeder Zone',
-    category: 'energy',
-    assetTag: 'TX-102',
-    infraTitle: '25 kVA Distribution Transformer',
-    scheme: 'PM-KUSUM Feeder Solarization',
-    description: 'Transformer leaking dielectric oil and smoking during afternoon pump cycle. Entire agricultural feeder tripped.',
-    submittedAt: '02 Nov 2026, 14:45 IST',
-    status: 'work_order_issued',
-    priority: 'Emergency',
-    aiRootCause: 'Concurrent motor inductive startup surges exceeded rated 25 kVA thermal dissipation limits.',
-    affectedPopulation: 680,
-    hasAudio: false,
-    assignedLineman: {
-      name: 'Mohan Krishna',
-      phone: '+91 98480 11223',
-      etaHours: 1,
-    },
-    workOrderId: 'GP-VEM-2026-042',
-    workOrderBudget: 28500,
-    lastSmsSent: '03 Nov 2026, 16:35 IST',
-  },
-  {
-    id: 'GD-CIV-10943',
-    citizenName: 'Lakshmi Bai',
-    citizenPhone: '9988776655',
-    village: 'Rampur Panchayat',
-    ward: 'Ayacut Distributary',
-    category: 'irrigation',
-    assetTag: 'SG-405',
-    infraTitle: 'Canal Distributary Sluice Gate #04',
-    scheme: 'State Irrigation Ayacut Fund',
-    description: 'Sluice gate spindle stuck due to silt and weed block. Tail-end paddy crops dying from water starvation.',
-    submittedAt: '30 Oct 2026, 11:00 IST',
-    status: 'resolved',
-    priority: 'Normal',
-    aiRootCause: 'Monsoon silt accumulation around gear mechanism without scheduled desiltation.',
-    affectedPopulation: 290,
-    hasAudio: true,
-    audioDurationSec: 22,
-    assignedLineman: {
-      name: 'Anil Kumar',
-      phone: '+91 99490 88776',
-      etaHours: 0,
-    },
-    workOrderId: 'GP-RAM-2026-015',
-    workOrderBudget: 8400,
-    lastSmsSent: '02 Nov 2026, 17:10 IST',
-  },
-  {
-    id: 'GD-CIV-88312',
-    citizenName: 'B. Mallaiah',
-    citizenPhone: '9440212345',
-    village: 'Konaraopet Gram Panchayat',
-    ward: 'Ward 01',
-    category: 'roads',
-    assetTag: 'RD-209',
-    infraTitle: 'Gram Panchayat Approach Road Culvert',
-    scheme: 'PMGSY Rural Connectivity',
-    description: 'Heavy tractor traffic collapsed concrete pipe culvert wing wall. Narrow passage poses hazard to school bus.',
-    submittedAt: '04 Nov 2026, 08:30 IST',
-    status: 'pending',
-    priority: 'High',
-    aiRootCause: 'Subgrade soil scouring underneath reinforced culvert foundation after monsoon flash run-off.',
-    affectedPopulation: 550,
-    hasAudio: false,
-  },
-];
-
 export function OfficerGrievanceFeed() {
-  const [grievances, setGrievances] = useState<OfficerGrievance[]>(INITIAL_GRIEVANCES);
+  const [grievances, setGrievances] = useState<OfficerGrievance[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedGrievance, setSelectedGrievance] = useState<OfficerGrievance>(INITIAL_GRIEVANCES[0]);
+  const [selectedGrievance, setSelectedGrievance] = useState<OfficerGrievance | null>(null);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [audioProgress, setAudioProgress] = useState(0);
 
-  // Fetch live grievances from PostgreSQL core-backend on mount
-  React.useEffect(() => {
-    const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
-    fetch(`${backendUrl}/api/v1/grievances?size=50`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (payload?.data?.content && Array.isArray(payload.data.content) && payload.data.content.length > 0) {
-          const liveList: OfficerGrievance[] = payload.data.content.map((d: any) => ({
-            id: d.ticketId,
-            citizenName: d.citizenName,
-            citizenPhone: d.citizenPhone,
-            village: d.village,
-            ward: d.ward || 'Ward 01',
-            category: (d.category as any) || 'water',
-            assetTag: d.assetTag,
-            infraTitle: d.infraTitle,
-            scheme: d.scheme,
-            description: d.description,
-            submittedAt: d.createdAt ? new Date(d.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recently',
-            status: (d.status as any) || 'pending',
-            priority: (d.priority as any) || 'Normal',
-            aiRootCause: d.aiRootCause || 'Under inspection.',
-            affectedPopulation: d.affectedPopulation || 150,
-            hasAudio: Boolean(d.voiceUrl),
-            assignedLineman: d.assignedLineman ? {
+  const loadGrievances = React.useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetch('/api/grievances?size=50');
+      if (!res.ok) throw new Error(`Failed to fetch grievances (${res.status}).`);
+      const payload = await res.json();
+      const content = Array.isArray(payload?.data?.content) ? payload.data.content : [];
+      const liveList: OfficerGrievance[] = content.map((d: any) => ({
+        id: d.ticketId,
+        citizenName: d.citizenName,
+        citizenPhone: d.citizenPhone,
+        village: d.village,
+        ward: d.ward || 'Ward 01',
+        district: d.district || 'Rajanna Sircilla',
+        category: (d.category as OfficerGrievance['category']) || 'water',
+        assetTag: d.assetTag,
+        infraTitle: d.infraTitle,
+        scheme: d.scheme,
+        description: d.description,
+        latitude: d.latitude != null ? Number(d.latitude) : null,
+        longitude: d.longitude != null ? Number(d.longitude) : null,
+        submittedAt: d.createdAt ? new Date(d.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recently',
+        status: (d.status as OfficerGrievance['status']) || 'pending',
+        priority: (d.priority as OfficerGrievance['priority']) || 'Normal',
+        aiRootCause: d.aiRootCause || 'Under inspection.',
+        affectedPopulation: d.affectedPopulation || 150,
+        hasAudio: Boolean(d.voiceUrl),
+        assignedLineman: d.assignedLineman
+          ? {
               name: d.assignedLineman.name,
               phone: d.assignedLineman.phone,
               etaHours: d.linemanEtaHours || 3,
-            } : undefined,
-            workOrderId: d.stage >= 4 ? `GP-PIP-2026-${d.ticketId.slice(-3)}` : undefined,
-            workOrderBudget: 14200,
-            lastSmsSent: d.lastSmsSent,
-          }));
-          setGrievances(liveList);
-          setSelectedGrievance(liveList[0]);
-        }
-      })
-      .catch(() => {
-        // Keep initial mock list on connection failure
-      });
+            }
+          : undefined,
+        lastSmsSent: d.lastSmsSent,
+      }));
+      setGrievances(liveList);
+      setSelectedGrievance((prev) =>
+        prev ? liveList.find((item) => item.id === prev.id) || liveList[0] || null : liveList[0] || null,
+      );
+    } catch (err: unknown) {
+      setGrievances([]);
+      setSelectedGrievance(null);
+      setLoadError(err instanceof Error ? err.message : 'Unable to reach grievance backend.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  React.useEffect(() => {
+    void loadGrievances();
+  }, [loadGrievances]);
 
   // Work Order Modal State
   const [workOrderModalOpen, setWorkOrderModalOpen] = useState(false);
@@ -240,33 +156,18 @@ export function OfficerGrievanceFeed() {
   // Dispatch Lineman & Notify Citizen
   const handleDispatchLineman = async (grievance: OfficerGrievance) => {
     setIsSendingSms(true);
+    setLoadError(null);
     const updatedLineman = {
-      name: 'Ramesh Naik (Field Electrical Engg)',
+      name: 'Ramesh Naik',
       phone: '+91 94401 23456',
       etaHours: 2,
     };
 
-    const smsText = `GramDristi Update: Lineman Ramesh Naik (+91 9440123456) dispatched for ticket #${grievance.id} at ${grievance.village}. Expected arrival within 2 hours.`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const smsText = `GramDristi Update: Lineman ${updatedLineman.name} (${updatedLineman.phone}) dispatched for ticket #${grievance.id} at ${grievance.village}. ETA: 2 hours. Track: ${origin}/report?ticket=${grievance.id}`;
 
     try {
-      const gatewayUrl = typeof window !== 'undefined' ? localStorage.getItem('gramdristi_mobile_gateway_url') : null;
-      await fetch('/api/sms/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone: grievance.citizenPhone,
-          text: smsText,
-          gatewayUrl: gatewayUrl || undefined,
-        }),
-      });
-    } catch {
-      // Fallback intent
-    }
-
-    // Sync dispatch to Spring Boot backend
-    try {
-      const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
-      await fetch(`${backendUrl}/api/v1/grievances/${grievance.id}/dispatch`, {
+      const res = await fetch(`/api/grievances/${encodeURIComponent(grievance.id)}/dispatch`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -276,87 +177,139 @@ export function OfficerGrievanceFeed() {
           smsMessage: smsText,
         }),
       });
-    } catch {
-      // Offline fallback
-    }
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.error || 'Failed to dispatch lineman.');
+      }
 
-    setGrievances((prev) =>
-      prev.map((g) =>
-        g.id === grievance.id
-          ? {
-              ...g,
-              status: 'dispatched',
-              assignedLineman: updatedLineman,
-              lastSmsSent: `Just now via SMS Gateway (+91 ${g.citizenPhone})`,
-            }
-          : g
-      )
-    );
-
-    setSelectedGrievance((prev) =>
-      prev.id === grievance.id
-        ? {
-            ...prev,
-            status: 'dispatched',
-            assignedLineman: updatedLineman,
-            lastSmsSent: `Just now via SMS Gateway (+91 ${prev.citizenPhone})`,
-          }
-        : prev
-    );
-
-    setIsSendingSms(false);
-    setSmsNotification(`SMS dispatched to ${grievance.citizenName} (+91 ${grievance.citizenPhone})`);
-    setTimeout(() => setSmsNotification(null), 4000);
-  };
-
-  // Open Printable Work Order
-  const handleOpenWorkOrder = (grievance: OfficerGrievance) => {
-    const orderData: WorkOrderData = {
-      orderId: grievance.workOrderId || `GP-PIP-2026-${grievance.id.slice(-3)}`,
-      ticketId: grievance.id,
-      assetId: grievance.assetTag,
-      infraType: grievance.infraTitle,
-      scheme: grievance.scheme,
-      village: `${grievance.village}, ${grievance.ward}`,
-      district: 'Rajanna Sircilla',
-      coordinates: '18.48650 N, 78.76520 E',
-      complainantName: grievance.citizenName,
-      complainantPhone: `+91 ${grievance.citizenPhone}`,
-      rootCause: grievance.aiRootCause,
-      assignedContractor: grievance.assignedLineman?.name || 'Gram Panchayat Engineering Department',
-      contractorPhone: grievance.assignedLineman?.phone || '+91 94401 23456',
-      slaHours: grievance.priority === 'Emergency' ? 24 : 48,
-      dateIssued: '04 Nov 2026',
-      budgetBreakdown: [
-        { item: 'Component Replacement / Overhaul', cost: 7500 },
-        { item: 'Field Electrical Materials & Consumables', cost: 3200 },
-        { item: 'Certified Lineman / Masonry Labor', cost: 2500 },
-        { item: 'Site Inspection & Water Quality Audit', cost: 1000 },
-      ],
-      totalBudget: grievance.workOrderBudget || 14200,
-    };
-
-    // Persist work order to Spring Boot backend
-    try {
-      const backendUrl = process.env.NEXT_PUBLIC_CORE_BACKEND_URL || 'http://localhost:8080';
-      fetch(`${backendUrl}/api/v1/work-orders`, {
+      const gatewayUrl = typeof window !== 'undefined' ? localStorage.getItem('gramdristi_mobile_gateway_url') : null;
+      await fetch('/api/sms/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ticketId: grievance.id,
-          approvedBy: 'K. Venkateshwar Rao (Panchayat Secretary)',
-          totalBudget: grievance.workOrderBudget || 14200,
-          assignedContractor: grievance.assignedLineman?.name || 'Gram Panchayat Engineering Department',
-          contractorPhone: grievance.assignedLineman?.phone || '+91 94401 23456',
-          slaHours: grievance.priority === 'Emergency' ? 24 : 48,
+          phone: grievance.citizenPhone,
+          text: smsText,
+          gatewayUrl: gatewayUrl || undefined,
         }),
       }).catch(() => {});
-    } catch {
-      // Offline fallback
-    }
 
-    setCurrentWorkOrderData(orderData);
-    setWorkOrderModalOpen(true);
+      await loadGrievances();
+      setSmsNotification(`Lineman dispatched & SMS queued for ${grievance.citizenName} (+91 ${grievance.citizenPhone})`);
+      setTimeout(() => setSmsNotification(null), 4000);
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to dispatch lineman.');
+    } finally {
+      setIsSendingSms(false);
+    }
+  };
+
+  // Issue or Open Persisted Work Order
+  const handleOpenWorkOrder = async (grievance: OfficerGrievance) => {
+    setLoadError(null);
+    try {
+      let wo: any = null;
+      const existingRes = await fetch(`/api/work-orders/ticket/${encodeURIComponent(grievance.id)}`);
+      if (existingRes.ok) {
+        const existingJson = await existingRes.json();
+        wo = existingJson?.data ?? null;
+      } else if (existingRes.status === 404) {
+        const createRes = await fetch('/api/work-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticketId: grievance.id,
+            approvedBy: 'K. Venkateshwar Rao (Panchayat Secretary)',
+            totalBudget: grievance.workOrderBudget || 14200,
+            assignedContractor: grievance.assignedLineman?.name || 'Gram Panchayat Engineering Department',
+            contractorPhone: grievance.assignedLineman?.phone || '+91 94401 23456',
+            slaHours: grievance.priority === 'Emergency' ? 24 : 48,
+          }),
+        });
+        if (!createRes.ok) {
+          const errBody = await createRes.json().catch(() => null);
+          throw new Error(errBody?.message || errBody?.error || 'Failed to create work order.');
+        }
+        const createdJson = await createRes.json();
+        wo = createdJson?.data ?? null;
+        await loadGrievances();
+      } else {
+        throw new Error(`Work order lookup failed (${existingRes.status}).`);
+      }
+
+      if (!wo) {
+        throw new Error('Work order details were unavailable.');
+      }
+
+      let breakdown: Array<{ item: string; cost: number }> = [];
+      if (wo.budgetBreakdownJson) {
+        try {
+          const parsed = JSON.parse(String(wo.budgetBreakdownJson));
+          if (Array.isArray(parsed)) {
+            breakdown = parsed.map((row: { item?: string; cost?: number }) => ({
+              item: String(row.item || 'Component'),
+              cost: Number(row.cost || 0),
+            }));
+          }
+        } catch {
+          breakdown = [];
+        }
+      }
+
+      const fallbackCoords =
+        grievance.latitude != null && grievance.longitude != null
+          ? `${grievance.latitude.toFixed(5)} N, ${grievance.longitude.toFixed(5)} E`
+          : 'Coordinates not recorded';
+
+      const orderData: WorkOrderData = {
+        orderId: wo.orderId,
+        ticketId: wo.ticketId,
+        assetId: wo.assetId || grievance.assetTag,
+        infraType: wo.infraType || grievance.infraTitle,
+        scheme: wo.scheme || grievance.scheme,
+        village: wo.village || `${grievance.village}, ${grievance.ward}`,
+        district: wo.district || grievance.district,
+        coordinates: wo.coordinates || fallbackCoords,
+        complainantName: wo.complainantName || grievance.citizenName,
+        complainantPhone: wo.complainantPhone || `+91 ${grievance.citizenPhone}`,
+        rootCause: wo.rootCause || grievance.aiRootCause,
+        assignedContractor: wo.assignedContractor,
+        contractorPhone: wo.contractorPhone,
+        slaHours: wo.slaHours,
+        dateIssued: wo.dateIssued ? new Date(wo.dateIssued).toLocaleDateString('en-IN') : '',
+        budgetBreakdown: breakdown,
+        totalBudget: Number(wo.totalBudget) || 0,
+      };
+      setCurrentWorkOrderData(orderData);
+      setWorkOrderModalOpen(true);
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to open work order.');
+    }
+  };
+
+  const handleResolveGrievance = async (grievance: OfficerGrievance) => {
+    setLoadError(null);
+    setIsSendingSms(true);
+    try {
+      const res = await fetch(`/api/grievances/${encodeURIComponent(grievance.id)}/resolve`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resolutionNotes: 'Field repair completed and verified by officer.',
+          verifiedByCitizen: true,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || errBody?.error || 'Failed to mark grievance resolved.');
+      }
+      await loadGrievances();
+      setSmsNotification(`Ticket #${grievance.id} marked resolved and citizen notified.`);
+      setTimeout(() => setSmsNotification(null), 4000);
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to resolve grievance.');
+    } finally {
+      setIsSendingSms(false);
+    }
   };
 
   const getStatusBadge = (status: OfficerGrievance['status']) => {
@@ -518,12 +471,27 @@ export function OfficerGrievanceFeed() {
       </div>
 
       {/* Main Grid: List on Left, Detail & Actions on Right */}
+      {loadError && (
+        <div style={{ padding: '12px 16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, color: '#991b1b', fontSize: 13 }}>
+          {loadError}
+        </div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         {/* Left Column: Incident List */}
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+          {loading ? (
+            <div style={{ padding: 24, textAlign: 'center', color: '#64748b', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10 }}>
+              Loading live grievances from backend...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div style={{ padding: 24, textAlign: 'center', color: '#64748b', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10 }}>
+              No grievances match the current filters.
+            </div>
+          ) : null}
           {filtered.map((item) => {
             const badge = getStatusBadge(item.status);
-            const isSelected = selectedGrievance.id === item.id;
+            const isSelected = selectedGrievance?.id === item.id;
             return (
               <div
                 key={item.id}
@@ -771,7 +739,7 @@ export function OfficerGrievanceFeed() {
 
               <button
                 type="button"
-                onClick={() => handleOpenWorkOrder(selectedGrievance)}
+                onClick={() => void handleOpenWorkOrder(selectedGrievance)}
                 style={{
                   background: '#173D32',
                   color: '#ffffff',
@@ -789,6 +757,26 @@ export function OfficerGrievanceFeed() {
               >
                 <span>Generate Official Gram Panchayat Work Order (PDF)</span>
               </button>
+
+              {selectedGrievance.status === 'work_order_issued' && (
+                <button
+                  type="button"
+                  disabled={isSendingSms}
+                  onClick={() => void handleResolveGrievance(selectedGrievance)}
+                  style={{
+                    background: '#15803d',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '10px 16px',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Mark Grievance Resolved (Stage 5)
+                </button>
+              )}
 
               {selectedGrievance.lastSmsSent && (
                 <div style={{ fontSize: 11, color: '#166534', textAlign: 'center' }}>
