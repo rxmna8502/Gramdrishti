@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type WorkOrderDetails = {
   orderId: string;
@@ -51,7 +52,7 @@ export function GovernmentWorkOrderModal({
     window.print();
   };
 
-  return (
+  const modalOverlay = (
     <div
       role="dialog"
       aria-modal="true"
@@ -506,4 +507,9 @@ export function GovernmentWorkOrderModal({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalOverlay, document.body);
+  }
+  return modalOverlay;
 }

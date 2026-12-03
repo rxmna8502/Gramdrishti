@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { GovernmentWorkOrderModal, WorkOrderDetails } from './government-work-order-modal';
 
 interface GrievanceItem {
@@ -575,29 +576,31 @@ export function GrievanceWorkOrderCenter({
         </table>
       </div>
 
-      {/* Lineman Dispatch Modal */}
-      {dispatchModalTicket && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 23, 42, 0.7)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-          }}
-        >
-          <div
-            style={{
-              background: '#FFFFFF',
-              borderRadius: '10px',
-              maxWidth: '520px',
-              width: '100%',
+      {/* Lineman Dispatch Modal rendered in document.body to avoid transformed container clipping */}
+      {dispatchModalTicket &&
+        (() => {
+          const dispatchOverlay = (
+            <div
+              role="dialog"
+              aria-modal="true"
+              style={{
+                position: 'fixed',
+                inset: 0,
+                background: 'rgba(15, 23, 42, 0.7)',
+                backdropFilter: 'blur(4px)',
+                zIndex: 9999,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '1.5rem',
+              }}
+            >
+              <div
+                style={{
+                  background: '#FFFFFF',
+                  borderRadius: '10px',
+                  maxWidth: '520px',
+                  width: '100%',
               padding: '1.5rem',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
             }}
@@ -692,7 +695,11 @@ export function GrievanceWorkOrderCenter({
             </div>
           </div>
         </div>
-      )}
+          );
+          return typeof document !== 'undefined'
+            ? createPortal(dispatchOverlay, document.body)
+            : dispatchOverlay;
+        })()}
 
       {/* Official Government Work Order Modal */}
       {activeWorkOrderDoc && (

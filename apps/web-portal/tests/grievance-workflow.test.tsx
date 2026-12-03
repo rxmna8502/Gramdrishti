@@ -136,11 +136,17 @@ describe('GrievanceWorkOrderCenter', () => {
       expect(fetchMock.mock.calls.some(([url]) => String(url).includes('searchTerm=Konaraopet'))).toBe(true),
     );
 
-    // Verify Official PDF opens persisted work order data (not hardcoded defaults)
+    // Verify Official PDF opens persisted work order data (not hardcoded defaults) and renders in document.body
     fireEvent.click(screen.getByRole('button', { name: 'Official PDF' }));
     const woMatches = await screen.findAllByText(/GP-PIP-2026-089/);
     expect(woMatches.length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/18\.48650 N, 78\.76520 E/)).toBeTruthy();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.parentElement).toBe(document.body);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
 
     // Resolve Stage 4 -> Stage 5
     fireEvent.click(screen.getByRole('button', { name: 'Mark Resolved' }));
