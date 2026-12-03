@@ -127,14 +127,32 @@ export default function PublicReportPage() {
       setTrackedTicketId(pAssetId);
       setActiveMode('track');
     }
-    if (pType) setInfraType(pType);
+    if (pType) {
+      setInfraType(pType);
+      const normalizedType = pType.trim().toLowerCase();
+      if (normalizedType === 'water' || normalizedType === 'water_sanitation' || normalizedType === 'sanitation') {
+        setCategory('water');
+      } else if (normalizedType === 'energy' || normalizedType === 'rural_energy_livelihood' || normalizedType === 'power' || normalizedType === 'solar') {
+        setCategory('energy');
+      } else if (normalizedType === 'irrigation' || normalizedType === 'agriculture' || normalizedType === 'agri') {
+        setCategory('irrigation');
+      } else if (normalizedType === 'health' || normalizedType === 'rural_healthcare' || normalizedType === 'healthcare' || normalizedType === 'phc') {
+        setCategory('health');
+      } else if (normalizedType === 'roads' || normalizedType === 'road') {
+        setCategory('roads');
+      }
+    }
     if (pScheme) setScheme(pScheme);
     if (pVillage) setVillageName(pVillage);
     if (pDistrict) setDistrict(pDistrict);
     if (pLat && pLng) {
-      setLatitude(parseFloat(pLat));
-      setLongitude(parseFloat(pLng));
-      setGpsStatus('locked');
+      const parsedLat = parseFloat(pLat);
+      const parsedLng = parseFloat(pLng);
+      if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
+        setLatitude(parsedLat);
+        setLongitude(parsedLng);
+        setGpsStatus('locked');
+      }
     }
   }, []);
 
@@ -197,8 +215,16 @@ export default function PublicReportPage() {
     );
   }, []);
 
-  // Request GPS position on load
+  // Request GPS position on load unless explicit deep-link coordinates were provided
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const pLat = parseFloat(params.get('lat') || '');
+      const pLng = parseFloat(params.get('lng') || '');
+      if (Number.isFinite(pLat) && Number.isFinite(pLng)) {
+        return;
+      }
+    }
     acquireLocation(false);
   }, [acquireLocation]);
 

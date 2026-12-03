@@ -123,9 +123,14 @@ export function RuralGisMap({
     return null;
   });
 
+  const [mapReady, setMapReady] = useState(false);
+
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<import('leaflet').Map | null>(null);
   const markersLayerRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const shouldFitBoundsRef = useRef(true);
+  const hasSyncedLiveRef = useRef(false);
+  const prevSectorFilterRef = useRef(sectorFilter);
 
   const loadLivePins = useCallback(async () => {
     setIsRefreshing(true);
@@ -161,6 +166,10 @@ export function RuralGisMap({
         });
 
       if (mapped.length > 0) {
+        if (!hasSyncedLiveRef.current) {
+          hasSyncedLiveRef.current = true;
+          shouldFitBoundsRef.current = true;
+        }
         setPins(mapped);
         setIsLiveSynced(true);
         setLastSyncedAt(
@@ -230,6 +239,8 @@ export function RuralGisMap({
         const layerGroup = L.layerGroup().addTo(map);
         leafletMapRef.current = map;
         markersLayerRef.current = layerGroup;
+        shouldFitBoundsRef.current = true;
+        setMapReady(true);
       } catch {
         // Non-browser test environments (Node/jsdom without canvas) skip Leaflet mount safely
       }
@@ -237,6 +248,7 @@ export function RuralGisMap({
     void initMap();
     return () => {
       cancelled = true;
+      setMapReady(false);
       if (leafletMapRef.current) {
         leafletMapRef.current.remove();
         leafletMapRef.current = null;
@@ -248,10 +260,14 @@ export function RuralGisMap({
   // Plot and sync real-time pins onto the India OpenStreetMap layer
   useEffect(() => {
     let cancelled = false;
+    if (prevSectorFilterRef.current !== sectorFilter) {
+      prevSectorFilterRef.current = sectorFilter;
+      shouldFitBoundsRef.current = true;
+    }
     async function syncMarkers() {
       const map = leafletMapRef.current;
       const layer = markersLayerRef.current;
-      if (!map || !layer) return;
+      if (!map || !layer || !mapReady) return;
       try {
         const L = await import('leaflet');
         if (cancelled) return;
@@ -277,10 +293,13 @@ export function RuralGisMap({
           marker.addTo(layer);
           bounds.push([pin.lat, pin.lng]);
         }
-        if (bounds.length === 1) {
-          map.setView(bounds[0], 13);
-        } else if (bounds.length > 1) {
-          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+        if (shouldFitBoundsRef.current && bounds.length > 0) {
+          if (bounds.length === 1) {
+            map.setView(bounds[0], 13);
+          } else {
+            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+          }
+          shouldFitBoundsRef.current = false;
         }
       } catch {
         // ignore
@@ -290,7 +309,7 @@ export function RuralGisMap({
     return () => {
       cancelled = true;
     };
-  }, [filteredPins, activePin?.id, selectedAssetId, handlePinClick]);
+  }, [mapReady, filteredPins, sectorFilter, activePin?.id, selectedAssetId, handlePinClick]);
 
   return (
     <div
